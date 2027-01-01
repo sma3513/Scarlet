@@ -159,7 +159,7 @@ priv fn State.put_new(mut s: State, mut step: agent.Step, i: u64, rel: str, word
     s.tabs[i].put_blocks(text.blocks_between(s.tabs[i].doc.text(), then))
     s.saw(rel, agent.mark_of(then))
     let n = text.lines_in(then)
-    step.finish("已提议。使用者会看到新文件的差异对比，但尚未决定。", "Proposed the new file $rel${if n > 0 { "  +$n" } else { "" }}")
+    step.finish("已提议。使用者会看到新文件的差异对比，但尚未决定。", "已提议新文件 $rel${if n > 0 { "  +$n" } else { "" }}")
 }
 /// The tab is called by another place from now on.
 fn State.call_tab(mut s: State, i: u64, rel: str) {

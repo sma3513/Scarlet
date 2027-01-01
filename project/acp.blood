@@ -270,8 +270,8 @@ priv fn GuestClient.set_mode(mut c: GuestClient, id: str) {
 /// Time goes by.
 pub fn GuestClient.tick(mut c: GuestClient, now: u64) {
     c.now = std.num.max(now, 1)
-    if c.stops != 0 && c.now - std.num.min(c.stops, c.now) >= GUEST_STOP_NS { c.odd = "It didn't stop when it was told to, so it was ended." }
-    for x in c.owed { if !(x.want is .Say | .Set | .Login) && c.now - std.num.min(x.since, c.now) >= GUEST_START_NS { c.odd = "It didn't answer for a minute." } }
+    if c.stops != 0 && c.now - std.num.min(c.stops, c.now) >= GUEST_STOP_NS { c.odd = "它没有按要求停下，所以被结束了。" }
+    for x in c.owed { if !(x.want is .Say | .Set | .Login) && c.now - std.num.min(x.since, c.now) >= GUEST_START_NS { c.odd = "它一分钟没有回应。" } }
 }
 
 // What it says
@@ -583,7 +583,7 @@ priv fn GuestClient.answered(mut c: GuestClient, r: jsonrpc.Response) {
         }
     }
     let good = std.Result.ok(try c.went_well(x.want, std.json.Cursor.new(std.bytes.of_str(raw))))
-    if good.is_none() && x.want is .Hello | .Know | .New { c.odd = "It introduced itself with words that make no sense." }
+    if good.is_none() && x.want is .Hello | .Know | .New { c.odd = "它自报家门的话毫无意义。" }
     if good.is_none() && x.want is .Say { c.ended("") }
 }
 /// Its own words for what went wrong. Some hide the best ones.

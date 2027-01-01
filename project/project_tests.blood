@@ -132,7 +132,7 @@ test "a full disk or a held file leaves the old text whole" {
         provide { FullDisk } {
             let news = d.work(.Save { tab: 7, path: "/p/README.md", text: "much new text", known: known("# p\n"), anyway: false, point: 3 })
             let assert .NotSaved { tab: 7, why } = news[0]
-            assert why == "The disk is full."
+            assert why == "磁盘满了。"
         }
         assert std.sys.Fs.read_text("/p/README.md")? == "# p\n"
         provide { HeldFile } { assert d.work(.Save { tab: 7, path: "/p/README.md", text: "new", known: known("# p\n"), anyway: true, point: 3 })[0] is .NotSaved { .. } }

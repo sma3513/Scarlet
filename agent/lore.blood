@@ -140,7 +140,7 @@ fn Reading.read(mut r: Reading, root: str, rel: str, deep: u64) needs { std.sys.
         .None => {}
         // The person may wonder why it doesn't count.
         .Some(.Hidden) => {
-            r.less.push("$rel is not here, because Git leaves it out.")
+            r.less.push("$rel 不在这里，因为 Git 把它排除在外。")
             return
         }
         .Some(_) => return

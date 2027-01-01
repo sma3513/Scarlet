@@ -130,7 +130,7 @@ priv fn run_one(no: u64, dir: str, command: str, limit: u64, mark: str, asks: st
     out.add(wash.end())
     // Everything that it started ends with it, also what went on behind it.
     child.abort()
-    if !sweep(mark) { out.add("\nSome of what it started may still be running.\n") }
+    if !sweep(mark) { out.add("\n它启动的部分进程可能仍在运行。\n") }
     let _ = news.try_send(.Over { no, end, ms: since.elapsed_ms(), out })
     wake(window)
     next

@@ -26,7 +26,7 @@ test "nothing that can be pressed or written in is without a name" {
 
 test "a screen reader hears the line of the caret, and what only colours show" {
     let git = voiced("git")
-    assert git.contains("Code editor, main.rs, button,     for i in 0..files.len() - 1 {")
+    assert git.contains("代码编辑器，main.rs, button,     for i in 0..files.len() - 1 {")
     assert git.contains("src/scan.rs, list item, new, 3 of 6")
     assert git.contains("src/main.rs, list item, changed, selected, 6 of 6")
     assert git.contains("Hide what changed, button, 3 lines added, 1 taken away")

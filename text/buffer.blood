@@ -100,9 +100,13 @@ priv fn last_at_most(counts: Vec<u64>, x: u64) -> u64 {
     lo
 }
 
-/// What stands from `from` to `to`.
+/// What stands from `from` to `to`. A place that lies inside a character is taken back to the edge of it: Chinese
+/// characters take three bytes, and a text that is cut in the middle of one would be broken.
 pub fn Buffer.slice(b: Buffer, from: u64, to: u64) -> str {
     let out: str = ""
+    if from >= to { return out }
+    let from = b.snap(from)
+    let to = b.snap(to)
     if from >= to { return out }
     let i = last_at_most(b.starts, from)
     while i < b.blocks.len() && b.starts[i] < to {

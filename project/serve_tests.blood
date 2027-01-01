@@ -240,7 +240,7 @@ test "a slow server is waited for, but not for ever" {
     assert c.take_news().is_empty()
     c.tick(11_000_000_001)
     let assert .Nothing { q: 9, tab: 1, why } = c.take_news()[0]
-    assert why == "It didn't answer in time."
+    assert why == "它没有及时回应。"
     f.wakes()
     talk(mut c, mut f)
     assert c.take_news().is_empty() && c.odd.is_empty()
@@ -283,7 +283,7 @@ test "a server that talks nonsense does no harm" {
     let assert .Nothing { q: 2, .. } = news[1]
     let assert .Where { q: 3, places, .. } = news[2]
     let assert .Nothing { q: 4, why: b, .. } = news[3]
-    assert a == "Its answer made no sense." && b.contains("contradict") && places.is_empty()
+    assert a == "它的回答毫无意义。" && b.contains("contradict") && places.is_empty()
     // It may not change files, and what we don't know we say so.
     let told: Vec<str> = []
     for (m, p) in f.heard { if m == "answer" { told.push(p.clone()) } }
@@ -295,7 +295,7 @@ test "a server that talks nonsense does no harm" {
     assert faults == [Fault { from: 1, to: 3, grave: .Careful, words: "far" }]
     // But something that isn't the protocol at all can't be talked with.
     c.hear(std.bytes.of_str("Welcome to my server!\r\n\r\n"))
-    assert c.odd == "It doesn't speak the protocol."
+    assert c.odd == "它不说这个协议。"
 }
 
 test "one that has to be asked for errors is asked when the text rests" {
@@ -409,7 +409,7 @@ test "the next one gets the files, and answers" {
         // Asked before it had introduced itself: that is said, and the question isn't kept.
         let asked = tended([], 1, [.Text { tab: 1, path: "/r/no.ts", rev: 1, text: "" }, .Start("/r"), .Text { tab: 1, path: "/r/a.ts", rev: 1, text: "a." }, .About { q: 6, tab: 1, rev: 1, what: .Offers { at: 2, sign: "." } }]) { n, _ => n is .Nothing { .. } }
         let assert .Nothing { q: 6, why, .. } = asked[asked.len() - 1]
-        assert why == "It is still starting."
+        assert why == "它还在启动中。"
     }
 }
 
@@ -423,7 +423,7 @@ test "with two programs the second one is taken when the first can't begin" {
 
 test "of what a program complains only the line that says it is told" {
     assert last_words("node:internal/modules:1\n  throw err;\n\nError: Cannot find module 'x'\n    at Module._load (node:internal)\n  code: 'E'\n}\n\nNode.js v22.1.0\n") == "Error: Cannot find module 'x'"
-    assert last_words("error TS5023: Unknown compiler option '--lsp'.\n").contains("too old") && last_words(" \n") == "It ended without a word."
+    assert last_words("error TS5023: Unknown compiler option '--lsp'.\n").contains("太旧") && last_words(" \n") == "它结束时没有留下任何输出。"
 }
 
 /// Runs a shell with these words as if it was a server, for as many turns.

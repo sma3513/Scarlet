@@ -186,7 +186,7 @@ test "when the chosen service was removed by another window, the first one answe
         let there = saved_in(in_app("settings.json")) ?? Saved {}
         assert there.services.len() == 2 && there.at == 1
         b.turned_to()
-        assert b.r.s.settings.at == 1 && b.r.s.chat.service.url == made_up(0).url && (if b.r.s.note is .Some(n) { n.why.contains(" is not set up any more. From now on ") } else { false })
+        assert b.r.s.settings.at == 1 && b.r.s.chat.service.url == made_up(0).url && (if b.r.s.note is .Some(n) { n.why.contains("已不再配置。从现在起由 ") } else { false })
         // A file that was left so is mended at the start, and says it once.
         put("$APP/settings.json", before.replace("\"at\": 2", "\"at\": 77"))?
         let c = talk_desk()?
@@ -251,7 +251,7 @@ test "a service that only a newer version understands costs no other one, and st
         assert k.r.s.settings.mine.len() == 2 && k.r.s.settings.unread == 1 && !k.r.s.settings.newer
         // It was the chosen one. Here another one answers, and for the newer version it still is.
         assert k.r.s.settings.at == 2 && (if k.r.s.note is .Some(n) { n.why.contains("can't be read by this version") } else { false }) && in_app("settings.json") == json
-        assert file_words(k.r.s.settings).starts_with("One service was set up in a way")
+        assert file_words(k.r.s.settings).starts_with("有一个服务的配置方式")
         k.sets(.Open)
         k.sets(.Use(3))
         k.sets(.Add(4))
@@ -273,7 +273,7 @@ test "nothing is written into settings of a newer version, and the page says so"
         put("$APP/settings.json", json)?
         let k = next_desk()?
         k.sets(.Open)
-        assert k.r.s.settings.mine.len() == 3 && file_words(k.r.s.settings).contains("newer Scarlet")
+        assert k.r.s.settings.mine.len() == 3 && file_words(k.r.s.settings).contains("更新版本的 Scarlet")
         k.sets(.ThinkAll("high"))
         k.sets(.Use(2))
         // It counts here, and nowhere else.
@@ -296,7 +296,7 @@ test "a key of the environment without an address goes to nobody, and the page s
             assert !env.has_key() && !first_service(saved_in(json) ?? Saved {}, env).keyed && !k.r.s.chat.service.keyed
             // It doesn't make a start of its own: the chosen service stays.
             assert k.r.s.chat.service.url == made_up(0).url && (name.is_empty() || k.r.s.chat.service.model == name)
-            assert env_words(env).contains("SCARLET_AI_KEY is not used: SCARLET_AI_URL has to say")
+            assert env_words(env).contains("SCARLET_AI_KEY 未被使用：SCARLET_AI_URL 必须说明")
         }
         assert FromEnv { key: true, url: "https://a.example/v1" }.has_key() && !env_words(FromEnv { key: true, url: "https://a.example/v1" }).contains("not used")
     }

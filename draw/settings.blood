@@ -348,7 +348,7 @@ priv fn allowed_rows(mut v: ui.View<Msg>, look: Look, s: State, all: Vec<str>, n
         for i in first..std.num.min(first + fit, all.len()) {
             v.row_ix(i, ui.Box { h: px(36.0), gap: 8.0, align: .Center, pad: ui.Insets { left: 10.0, top: 0.0, right: 4.0, bottom: 0.0 }, style: v.style(ui.Style { radius: 8.0, bg: .Some(white(0.04)) }) }) { v =>
                 line(mut v, "t", all[i], .Fill, type_of(12.5, MONO, TEXT))
-                icon(mut v, look, "x", .Close, "$what 行：${all[i]}", .Settings(back(i)), 26.0, 12.0)
+                icon(mut v, look, "x", .Close, "$what：${all[i]}", .Settings(back(i)), 26.0, 12.0)
             }
             gap(mut v, "g$i", 4.0)
         }

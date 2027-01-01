@@ -143,13 +143,13 @@ test "a guest is asked for only when the person trusts it here, and that is kept
                 }
                 let g = l.desk()?
                 g.does(.Take("own"))
-                assert g.card() == "Let fake-guest.py work in p? | ${g.dir}/p\n${g.k.r.s.guest.own} | Let it work here* Not now" || g.card().starts_with("Let python3 work in p?")
+                assert g.card() == "让 fake-guest.py 在 p 中工作？ | ${g.dir}/p\n${g.k.r.s.guest.own} | 允许它在此工作* 暂不允许" || g.card().starts_with("让 python3 在 p 中工作？")
                 assert !g.k.r.s.guest.asks.any { a => a is .Begin(_) }
                 // Not now: nothing starts, also not when something is sent. The words stay.
                 g.does(.Away)
                 assert g.card() == ""
                 g.asks_it("Who are you?")
-                assert !g.k.r.s.chat.busy && g.k.r.s.chat.words.text() == "Who are you?" && g.card().starts_with("Let ")
+                assert !g.k.r.s.chat.busy && g.k.r.s.chat.words.text() == "Who are you?" && g.card().starts_with("让 ")
                 assert !g.k.r.s.guest.asks.any { a => a is .Begin(_) }
                 g.answers("允许它在此工作")
                 assert g.k.r.s.guest.asks.any { a => a is .Begin(_) }
@@ -203,7 +203,7 @@ test "thoughts, a plan, steps and words stand in the order in which they came" {
                 g.does(.Trust)
                 g.asks_it("think plan command usage")
                 assert g.until(l) { s => !s.guest.pleas.is_empty() }
-                assert g.k.r.s.guest.plan.len() == 3 && g.reply() == "[Thought about it][ls -la, open]"
+                assert g.k.r.s.guest.plan.len() == 3 && g.reply() == "[思考了一下][ls -la, open]"
                 assert g.card() == "python3 wants to run a command | ls -la && echo 'two  spaces' | Yes, always Yes* No"
                 g.k.r.show()
                 g.answers("Yes")
@@ -241,7 +241,7 @@ test "a change it asks for is seen in the file, and the file follows when it was
                 g.does(.Trust)
                 g.asks_it("edit")
                 assert g.until(l) { s => !s.guest.pleas.is_empty() }
-                assert g.card() == "python3 wants to change a.txt | − hello\n+ HELLO | Yes, always Yes* No Show it in the file"
+                assert g.card() == "python3 想修改 a.txt | − hello\n+ HELLO | Yes, always Yes* No 在文件中显示"
                 // The file is open, so the change stands in it. It is not one of ours to accept.
                 assert g.k.tab().blocks.len() == 1 && g.k.tab().guest != 0 && g.k.r.s.changes().0 == 0
                 assert g.file("a.txt") == "hello\nworld\n" && g.k.text() == "hello\nworld\n"
@@ -274,7 +274,7 @@ test "a guest is chosen and answered with keys alone" {
             g.k.type_in(l.tool)
             g.k.r.hit(.Enter)
             g.k.settle()
-            assert g.card().starts_with("Let python3 work in p?")
+            assert g.card().starts_with("让 python3 在 p 中工作？")
             g.picks("回答：允许它在此工作")
             assert g.card() == ""
             g.k.type_in("edit")
@@ -347,11 +347,11 @@ test "what it writes through us waits for Accept, and what it reads is what is i
                 g.k.type_in("un")
                 assert g.gets(l, "read") == "It says: unhello\nworld\n"
                 assert g.gets(l, "read secret").starts_with("It says: refused, ") && !g.reply().contains("hunter2")
-                assert g.gets(l, "read outside").contains("outside the project")
+                assert g.gets(l, "read outside").contains("在项目之外")
                 g.k.keys('s')
                 g.asks_it("write")
                 assert g.until(l) { s => s.plea().is_some() }
-                assert g.card() == "python3 wants to write a.txt | − unhello\n− world\n+ written by a guest | Accept* Reject Show it in the file" && g.file("a.txt") == "unhello\nworld\n"
+                assert g.card() == "python3 想写入 a.txt | − unhello\n− world\n+ written by a guest | Accept* Reject 在文件中显示" && g.file("a.txt") == "unhello\nworld\n"
                 g.answers("Accept")
                 assert g.until(l) { s => !s.chat.busy }
                 assert g.reply() == "Written." && g.file("a.txt") == "written by a guest\n" && !g.k.tab().is_unsaved()
@@ -426,7 +426,7 @@ test "one that crashes, fails, wants a login or says nothing is told apart" {
                 }
                 let g = l.desk()?
                 let _ = g.gets(l, "crash")
-                assert g.end() == "python3 had a problem. Error: it fell over" && g.k.r.s.guest.run == 0
+                assert g.end() == "python3 出了点问题. Error: it fell over" && g.k.r.s.guest.run == 0
                 // It starts again with the next message, and goes on with the same chat.
                 assert g.gets(l, "Hi") == "Hello from **somebody else**." && g.k.r.s.guest.run != 0
                 let _ = g.gets(l, "fail")
@@ -604,7 +604,7 @@ test "Claude Code answers through a service that fits, with the key of that one 
             g.k.r.s.guest_leaves()
             g.asks_it("through")
             assert g.until(l) { s => !s.chat.busy }
-            assert g.ended.contains("isn't set up in Scarlet any more")
+            assert g.ended.contains("已无法在 Scarlet 中使用")
             // No key in what is kept.
             for f in ["guests"] { assert !on_disk("$home/app/$f").contains("sk-") }
         }
@@ -785,7 +785,7 @@ test "the agent gets a skill that the project has, and hears which there are oth
         k.hear(.Steps { no: 1, steps: [a_step("use_skill", "{\"name\":\"ship\"}"), a_step("use_skill", "{\"name\":\"../x\"}")] })
         k.reads_lore()
         let steps = k.r.s.chat.talk.said[1].steps
-        assert steps[0].result.starts_with("Pack it.") && steps[0].did == "阅读“ship”的做法" && steps[1].refused && steps[1].result.contains("There are: ship.")
+        assert steps[0].result.starts_with("Pack it.") && steps[0].did == "阅读“ship”的做法" && steps[1].refused && steps[1].result.contains("有：ship。")
         assert k.r.s.chat.no == 2
         // One that comes late, for a request that is over, does nothing.
         k.tells(.Chat(.Stop))

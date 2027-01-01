@@ -153,7 +153,7 @@ fn State.heard_skill(mut s: State, nth: u64, no: u64, name: str, move words: std
 /// The commands there are, each with what it is about: the guest's own, or the project's.
 priv fn State.slashes(s: State) -> Vec<(str, str)> {
     let out: Vec<(str, str)> = []
-    if s.has_guest() { for x in s.guest.commands { out.push(("/${x.name}", if x.hint.is_empty() { x.about.clone() } else { "${x.hint} 行：${x.about}" })) } } else { for x in s.lore.skills { if x.typed { out.push(("/${x.name}", if x.hint.is_empty() { x.about.clone() } else { "${x.hint} 行：${x.about}" })) } } }
+    if s.has_guest() { for x in s.guest.commands { out.push(("/${x.name}", if x.hint.is_empty() { x.about.clone() } else { "${x.hint}：${x.about}" })) } } else { for x in s.lore.skills { if x.typed { out.push(("/${x.name}", if x.hint.is_empty() { x.about.clone() } else { "${x.hint}：${x.about}" })) } } }
     out
 }
 pub fn State.has_slashes(s: State) -> bool { !s.slashes().is_empty() }
@@ -162,7 +162,7 @@ const SLASHES: u64 = 8
 fn State.slash_hint(s: State) -> Option<Hint> {
     let b = s.chat.words.buf
     let caret = s.chat.words.sel.caret
-    if caret == 0 || caret > 80 || b.slice(0, 1) != "/" { return .None }
+    if caret == 0 || caret > 80 || b.byte(0) != '/' { return .None }
     let q = b.slice(1, caret)
     if q.contains(" ") || q.contains("\n") { return .None }
     let (names, about) = (Vec.new<str>(), Vec.new<str>())

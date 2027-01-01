@@ -71,7 +71,7 @@ fn paint_crowd(mut v: ui.View<Msg>, x: agent.Said, i: u64, k: u64, left: f32, y0
 fn draw_helper_button(mut v: ui.View<Msg>, s: State, i: u64, nth: u64, w: f32) {
     let x = s.chat.talk.said[i]
     let (name, facts, now) = standing_of(x.steps[nth], !(x.end is .Open))
-    v.stack("helper", ui.Box { w: px(w), h: px(HELPER_ROW - 2.0) }) { v => unseen(mut v, "b", "$name 行：$now${if facts.is_empty() { "" } else { ", $facts" }}", ui.Style { radius: 8.0, bg: .Some(clear()), hover_bg: .Some(white(0.07)), pressed_bg: .Some(white(0.12)) }, .Team(.Read { i, nth })) }
+    v.stack("helper", ui.Box { w: px(w), h: px(HELPER_ROW - 2.0) }) { v => unseen(mut v, "b", "$name：$now${if facts.is_empty() { "" } else { ", $facts" }}", ui.Style { radius: 8.0, bg: .Some(clear()), hover_bg: .Some(white(0.07)), pressed_bg: .Some(white(0.12)) }, .Team(.Read { i, nth })) }
     tip(mut v, "查看它的报告", v.hover_within(v.scope_id().child("helper")))
 }
 
@@ -122,7 +122,7 @@ priv fn found_all(mut v: ui.View<Msg>, s: State, x: Check, w: f32) -> (f32, f32)
 /// What is said under the title, and what under the findings.
 priv fn check_notes(x: Check) -> (str, str) {
     let less: str = ""
-    if x.lost > 0 { less.push("${if x.lost == 1 { "有 1 处" } else { "${x.lost} more were" }} 处被跳过：${if x.lost == 1 { "the line it quotes is" } else { "the lines they quote are" }} 在文件中未找到。") }
+    if x.lost > 0 { less.push("${if x.lost == 1 { "有 1 处" } else { "有 ${x.lost} 处" }} 被跳过：${if x.lost == 1 { "它引用的那一行" } else { "它们引用的那些行" }}在文件中未找到。") }
     if x.skipped > 0 { less.push("${if less.is_empty() { "" } else { " " }}其中 ${agent.count_of(x.skipped, "个文件")} 过长，未能完整发送。") }
     if x.no != 0 { return ("${x.now}${if x.looks > 0 { ", ${agent.count_of(x.looks, "处查看")}" } else { "" }}", "") }
     if x.trouble is .Some((_, why)) { return (why.clone(), "") }
@@ -140,7 +140,7 @@ fn draw_check(mut v: ui.View<Msg>, look: Look, s: State, w: f32) {
     let (over_, under) = check_notes(x)
     let fix: u64 = 0
     for (_, on_) in x.found { if on_ { fix += 1 } }
-    let name = if x.no != 0 { "正在检查 ${x.what}${if x.at.is_empty() { "" } else { " with ${x.at}" }}" } else if x.trouble is .Some((what, _)) { what } else if x.found.is_empty() { "未发现问题" } else { "${agent.count_of(x.found.len(), "处可能的问题")}" }
+    let name = if x.no != 0 { "正在检查 ${x.what}${if x.at.is_empty() { "" } else { "，位置 ${x.at}" }}" } else if x.trouble is .Some((what, _)) { what } else if x.found.is_empty() { "未发现问题" } else { "${agent.count_of(x.found.len(), "处可能的问题")}" }
     v.col("check", ui.Box { pad: ui.Insets { left: 12.0, top: 12.0, right: 12.0, bottom: 0.0 } }) { v =>
         v.col("card", ui.Box { pad: ui.Insets { left: 6.0, top: 0.0, right: 6.0, bottom: 8.0 }, style: v.style(ui.Style { radius: 10.0, bg: .Some(ink(RAISED)) }) }) { v =>
             v.row("head", ui.Box { h: px(38.0), gap: 8.0, align: .Center, pad: ui.Insets { left: 8.0, top: 0.0, right: 2.0, bottom: 0.0 } }) { v =>
@@ -156,7 +156,7 @@ fn draw_check(mut v: ui.View<Msg>, look: Look, s: State, w: f32) {
             draw_notes(mut v, "under", under, w, FAINT)
             if x.no == 0 {
                 v.row("who", ui.Box { h: px(28.0), align: .Center }) { v =>
-                    let told = "检查模型：${if x.model.is_empty() { "第一个可用模型" } else { x.model }}${if x.at.is_empty() { "" } else { " at ${x.at}" }}${tokens_of(x.used)}${if x.cost > 0 { ", ${money(x.cost)}" } else { "" }}"
+                    let told = "检查模型：${if x.model.is_empty() { "第一个可用模型" } else { x.model }}${if x.at.is_empty() { "" } else { "，位置 ${x.at}" }}${tokens_of(x.used)}${if x.cost > 0 { ", ${money(x.cost)}" } else { "" }}"
                     chooser(mut v, look, "by", told, "选择负责检查问题的模型", std.f32.min(wide(mut v, told, type_of(12.0, MEDIUM, DIM)) + 35.0, w - 40.0), false, .Team(.Checkers))
                 }
                 if s.team.checker.is_empty() { v.row("more", ui.Box { h: px(18.0), pad: ui.Insets.xy(8.0, 0.0) }) { v => line(mut v, "t", "换用更强的第二个模型能发现更多隐患。", .Fill, type_of(12.0, REGULAR, FAINT)) } }
@@ -248,7 +248,7 @@ fn checker_choices(s: State) -> Vec<Choice> {
     }
     for i in 0..others.len() {
         let to = others[i].to.clone()
-        out.push(Choice { label: "${called(to)} 行：${to.model}", msg: .Team(.CheckerAt(to.url.clone())), sign: if to.url == s.team.checker_at { .Some(.Check) } else { .None }, line: i == 0 })
+        out.push(Choice { label: "${called(to)}：${to.model}", msg: .Team(.CheckerAt(to.url.clone())), sign: if to.url == s.team.checker_at { .Some(.Check) } else { .None }, line: i == 0 })
     }
     out
 }

@@ -563,7 +563,7 @@ priv fn State.guest_says(mut s: State, no: u64, move says: project.GuestSays, mu
         .Writes { q, path, text: x } => {
             let place = agent.guest_place(s.root, path)
             let rel = place.clone().ok() ?? ""
-            let bar = if place is .Err(r) { if r is .Outside { "$path is outside the project. Scarlet writes files of the open project only." } else { r.words(path).0 } } else if agent.is_secret(rel) { "Scarlet 不会写入 $rel，因为它可能含有密钥或密码。" } else { "" }
+            let bar = if place is .Err(r) { if r is .Outside { "$path 在项目之外。Scarlet 只写入当前打开的项目中的文件。" } else { r.words(path).0 } } else if agent.is_secret(rel) { "Scarlet 不会写入 $rel，因为它可能含有密钥或密码。" } else { "" }
             if !bar.is_empty() || !live {
                 s.tell_guest(.Wrote { q, trouble: if bar.is_empty() { "使用者已中止此操作。" } else { bar } })
                 return
@@ -860,7 +860,7 @@ fn State.card_code(s: State, a: project.Act, answers: Vec<project.GuestChoice> =
     let n = c.words.len()
     if n > CARD_MOST {
         c.cut = true
-        c.words = "${c.words[0..c.words.floor_char_boundary(CARD_MOST)]}\n\nThere are ${(n - CARD_MOST) / 1000 + 1} KB more of this, which is too long to be shown."
+        c.words = "${c.words[0..c.words.floor_char_boundary(CARD_MOST)]}\n\n还有 ${(n - CARD_MOST) / 1000 + 1} KB 的内容，太长，无法完整显示。"
     }
     c.top = c.words.len()
     let named = a.diffs.len() > 1 || c.top > 0
@@ -894,11 +894,11 @@ priv fn State.card_rows_beside(s: State, a: project.Act) -> Vec<str> {
             "cwd" => !a.command.is_empty() && s.is_open_folder(x)
             _ => false
         }
-        if !there { rows.push("${agent.seen(name, "")} 行：${if x.is_empty() { "\"\"" } else { agent.seen(x, "") }}") }
+        if !there { rows.push("${agent.seen(name, "")}：${if x.is_empty() { "\"\"" } else { agent.seen(x, "") }}") }
     }
     for p in a.paths { if !a.diffs.any({ d => d.path == p }) && !a.given.any({ g => g.1 == p && g.0 != "cwd" }) { rows.push("File: ${s.place_shown(p)}") } }
     let long: Vec<(str, str)> = if titled { [("改动前的完整名称", a.before.clone())] } else { [("完整名称", a.whole.clone()), ("改动前的完整名称", a.before.clone()), ("关于它所说的全部", a.words.clone())] }
-    for (what, x) in long { if agent.as_said(x).ends_with("…”") { rows.push("$what 行：${agent.seen(x, "")}") } }
+    for (what, x) in long { if agent.as_said(x).ends_with("…”") { rows.push("$what：${agent.seen(x, "")}") } }
     rows
 }
 priv fn State.is_open_folder(s: State, path: str) -> bool { project.rel_of(s.root, "$path/x") == .Some("x") }
@@ -959,7 +959,7 @@ fn State.guest_plea(s: State) -> Option<Plea> {
             return .Some(Plea {
                 of: TRUST_CARD
                 sign: .Warning
-                title: "Let $name work in ${s.folder}吗？"
+                title: "让 $name 在 ${s.folder} 中工作？"
                 code: "${agent.seen(s.root, "")}\n$path"
                 words: "这是你自己的程序，不是 Scarlet 的组成部分。按它自己的规则，它可以读取和修改文件、运行命令，并遵循本项目设置中告知它的内容（含钩子与命令）。只对你信任的文件夹表示同意。"
                 choices: [PleaWay { name: "允许它在此工作", msg: .Guest(.Trust), main: true }, PleaWay { name: "暂不允许", msg: .Guest(.Away), safe: true }]
@@ -1015,8 +1015,8 @@ fn State.guest_plea(s: State) -> Option<Plea> {
     let fresh = if !p.act.diffs.any({ d => d.fresh }) { "" } else if p.act.diffs.len() == 1 { " 它写入整个文件：如果已有文件，其中的一切都会被替换。" } else { " “整个文件”所指之处，其中现有的一切都会被替换。" }
     let what = if p.rel.is_empty() { where_.clone() } else { project.name_of(where_) }
     let bar = if p.cut { "它太长，无法完整显示，因此不能允许。" } else { "" }
-    if !p.act.command.is_empty() { return .Some(Plea { of: guest_card(p.q), sign: .Terminal, title: if where_.is_empty() { "$name wants to run a command" } else { "$name wants to run a command and to change $what" }, code: p.shown.clone(), words: "${bar}It runs it itself${s.runs_where(p.act)}${if where_.is_empty() { "" } else { "，并自行写入 $where_" }}.$fresh$more$said", choices: see_too(choices, p), left }) }
-    if !where_.is_empty() { return .Some(Plea { of: guest_card(p.q), sign: .Pencil, title: "$name wants to change $what", whole: false, top: p.top, code: p.shown.clone(), words: "${bar}It writes $where_ itself when you say yes.$fresh$more$said", choices: see_too(choices, p), left }) }
+    if !p.act.command.is_empty() { return .Some(Plea { of: guest_card(p.q), sign: .Terminal, title: if where_.is_empty() { "$name 想运行一条命令" } else { "$name 想运行一条命令，并修改 $what" }, code: p.shown.clone(), words: "${bar}它会自行运行${s.runs_where(p.act)}${if where_.is_empty() { "" } else { "，并自行写入 $where_" }}.$fresh$more$said", choices: see_too(choices, p), left }) }
+    if !where_.is_empty() { return .Some(Plea { of: guest_card(p.q), sign: .Pencil, title: "$name 想修改 $what", whole: false, top: p.top, code: p.shown.clone(), words: "${bar}当你同意时，它会自行写入 $where_。$fresh$more$said", choices: see_too(choices, p), left }) }
     .Some(Plea { of: guest_card(p.q), sign: .Info, title: "$name 询问", code: p.shown.clone(), words: "$bar${more.trim()}$before".trim().clone(), choices, left })
 }
 /// Whether its title says more than its command or the name of a file that it changes, with one word before that. In doubt it does.

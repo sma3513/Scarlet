@@ -128,7 +128,7 @@ pub layer Programs(move env: Vec<str>, move home: str): Speak needs { std.sys.Pr
             }
             if over || unsaid.len() > UNHEARD_MOST {
                 child.abort()
-                return if over { last_words(std.text.from_utf8_lossy(last.view_of())) } else { "It didn't listen any more." }
+                return if over { last_words(std.text.from_utf8_lossy(last.view_of())) } else { "它不再响应了。" }
             }
         }
     }
@@ -156,8 +156,8 @@ pub fn last_words(all: str) -> str {
         // An error is worth more than what comes after it.
         if out.is_empty() || !out.lower().contains("error") || t.lower().contains("error") { out = t }
     }
-    if out.contains("Unknown compiler option") { return "This TypeScript is too old: from version 7 on it has a server." }
-    if out.is_empty() { "It ended without a word." } else if out.len() > 300 { "${out[0..out.floor_char_boundary(300)]}…" } else { out }
+    if out.contains("Unknown compiler option") { return "这个 TypeScript 版本太旧了：从第 7 版起才有配套的服务器。" }
+    if out.is_empty() { "它结束时没有留下任何输出。" } else if out.len() > 300 { "${out[0..out.floor_char_boundary(300)]}…" } else { out }
 }
 
 /// How often one that crashed is started again before the person has to do it.
@@ -259,7 +259,7 @@ priv fn hand(mut c: Client, no: u64, move all: Vec<(u64, LangAsk)>, tell: (u64, 
         if c.lang is .Python && c.ready && !c.can.forms { if a is .About { q, tab, rev, what: .Form { .. } } {
             if c.as_is(tab, rev) is .Some((path, text)) {
                 match Speak.tidy(c.root, path, text) {
-                    .NoTool => tell(no, .Nothing { q, tab, why: "Pyright leaves the form of a text alone. Scarlet takes Ruff for it: pip install ruff" })
+                    .NoTool => tell(no, .Nothing { q, tab, why: "Pyright 不管文本的格式。Scarlet 用 Ruff 来做：pip install ruff" })
                     .Not(why) => tell(no, .Nothing { q, tab, why })
                     .Text(new) => {
                         let edits: Vec<scarlet.text.Edit> = []

@@ -75,7 +75,7 @@ fn State.take_look(mut s: State, mut step: agent.Step, nth: u64, want: agent.Wan
 priv fn few_of(lines: Vec<str>) -> str {
     let first = lines.clone()
     first.truncate(FAULTS_TOLD)
-    "${std.text.join(first, "\n")}${if lines.len() > FAULTS_TOLD { "\nand ${lines.len() - FAULTS_TOLD} 处其他改动" } else { "" }}"
+    "${std.text.join(first, "\n")}${if lines.len() > FAULTS_TOLD { "\n还有 ${lines.len() - FAULTS_TOLD} 处改动" } else { "" }}"
 }
 /// "2 个错误，1 个警告"
 priv fn counted_faults(wrong: u64, careful: u64) -> str {
@@ -101,7 +101,7 @@ priv fn fault_line(rel: str, b: text.Buffer, x: project.Fault) -> str {
         while !words.is_char_boundary(at) { at -= 1 }
         words = "${words[..at]}…"
     }
-    "$rel:${line + 1} 行：${if x.grave is .Wrong { "error" } else { "warning" }} 行：$words"
+    "$rel:${line + 1}：${if x.grave is .Wrong { "错误" } else { "警告" }}：$words"
 }
 
 /// The file was looked up on the disk. It is opened beside the others, if it isn't open yet.
@@ -316,7 +316,7 @@ fn Checking.quiet_ms(k: Checking) -> i64 { if k.files.any({ f => f.pulled.is_non
 pub fn by_itself(x: agent.Said) -> Option<str> {
     if !x.mine || x.extras.len() != 1 || x.extras[0].name != NEW_FAULTS { return .None }
     let n: u64 = 0
-    for l in x.extras[0].text.split("\n") { if l.starts_with("and ") && l.ends_with(" more") { n += std.num.parse_u64(l[4..l.len() - 5]) ?? 1 } else { n += 1 } }
+    for l in x.extras[0].text.split("\n") { let parts = l.split(" "); if parts.len() >= 2 && parts[0] == "还有" { n += std.num.parse_u64(parts[1]) ?? 1 } else { n += 1 } }
     .Some("已检查改动：${agent.count_of(n, "处新问题")}")
 }
 /// What stands under the reply in place `said` about its check, and whether that is good news. None while there is nothing to say.

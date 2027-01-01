@@ -179,12 +179,12 @@ pub fn State.sizes(s: State) -> str {
     let said = !s.chat.talk.said.is_empty()
     let after: str = ""
     let cost = s.chat.talk.cost()
-    if cost > 0 { after.push(" · ${money(cost)} 行") }
-    if to.room > 0 && said { after.push(" · ${std.num.min(tokens * 100 / to.room, 100)}% full") }
+    if cost > 0 { after.push(" · 迄今 ${money(cost)}") }
+    if to.room > 0 && said { after.push(" · 已用 ${std.num.min(tokens * 100 / to.room, 100)}%") }
     // The project's words are there from the first message on.
     if files == 0 && !said { return if s.lore.words.is_empty() { "发给 ${to.called()}：仅包含你写下的内容" } else { "发给 ${to.called()}：项目规则，约 ${short(tokens)} tokens" } }
     // The line is short: that the chat goes along is said when there is room for it.
-    "To ${to.called()} 行：${if files == 0 { "" } else if files == 1 { "1 file, " } else { "$files files, " }}${if said && after.is_empty() { "this chat, " } else { "" }}约 ${short(tokens)} tokens$after"
+    "发给 ${to.called()}：${if files == 0 { "" } else if files == 1 { "1 个文件，" } else { "$files 个文件，" }}${if said && after.is_empty() { "本次对话，" } else { "" }}约 ${short(tokens)} tokens$after"
 }
 /// Dollars, from millionths of one.
 fn money(n: u64) -> str {

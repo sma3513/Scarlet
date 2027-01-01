@@ -156,14 +156,14 @@ fn State.on_team(mut s: State, move m: TeamMsg, mut c: ui.Cmds<Msg>) {
 fn State.take_helper(mut s: State, mut step: agent.Step, nth: u64, want: agent.Want) {
     let .Helper { name, orders, task, model } = want else { return }
     if task.trim().is_empty() || orders.len() + task.len() > agent.ORDERS_MOST * 2 {
-        step.finish(if task.trim().is_empty() { "拒绝：请在“任务”里说明助手要查清什么。" } else { "拒绝：这太长了。请用更少的话说。" }, "$name\n\nNot started: ${if task.trim().is_empty() { "it was given nothing to do" } else { "its instructions were too long" }}", true)
+        step.finish(if task.trim().is_empty() { "拒绝：请在“任务”里说明助手要查清什么。" } else { "拒绝：这太长了。请用更少的话说。" }, "$name\n\n未开始：${if task.trim().is_empty() { "没有给它任何任务" } else { "它的说明文字太长" }}", true)
         return
     }
     if s.chat.talk.helpers(nth) >= agent.HELPERS_MOST {
-        step.finish("拒绝：一次请求最多只能有 ${agent.HELPERS_MOST} 个助手，而它们已经用完了。请就凭已知的内容继续，或者自己去看。", "$name\n\nNot started: one request may have ${agent.HELPERS_MOST} 个助手", true)
+        step.finish("拒绝：一次请求最多只能有 ${agent.HELPERS_MOST} 个助手，而它们已经用完了。请就凭已知的内容继续，或者自己去看。", "$name\n\n未开始：一次请求最多只能有 ${agent.HELPERS_MOST} 个助手", true)
         return
     }
-    step.did = "$name\n\nWaiting for its turn"
+    step.did = "$name\n\n等待轮到它执行"
     s.team.asks.push(.Help { no: s.chat.no, nth, task: agent.Task { name: name.clone(), orders: orders.clone(), task: task.clone(), ..s.bare_task(s.served(s.model_for(model)), s.model()) } })
 }
 /// The one that was asked for, if the service has it. As long as its list isn't there, the service itself says when it hasn't.

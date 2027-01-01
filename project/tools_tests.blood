@@ -52,9 +52,9 @@ test "Git out of the project isn't started" {
             let env: Vec<str> = []
             for x in who() { env.push(if x.starts_with("PATH=") { "PATH=bin:$d/p/bin:${x[5..]}" } else { x.clone() }) }
             assert act("$d/p", .Stage(["a.txt"]), env) != "" && !(std.sys.Fs.exists("$d/ran") ?? true)
-            assert act("$d/p", .Stage(["a.txt"]), ["PATH=$d/p/bin"]) == "Is Git installed? It wasn't found."
+            assert act("$d/p", .Stage(["a.txt"]), ["PATH=$d/p/bin"]) == "安装 Git 了吗？没有找到它。"
             // From another folder's sight it is a program like others.
-            assert act("$d", .Stage(["p/a.txt"]), ["PATH=$d/p/bin"]) == "Is Git installed? It wasn't found."
+            assert act("$d", .Stage(["p/a.txt"]), ["PATH=$d/p/bin"]) == "安装 Git 了吗？没有找到它。"
             std.sys.Fs.make_dir_all("$d/q")?
             assert act("$d/q", .Stage(["b"]), ["PATH=$d/p/bin"]) == "" && std.sys.Fs.exists("$d/ran")?
         }?

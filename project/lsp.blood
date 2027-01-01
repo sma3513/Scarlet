@@ -360,13 +360,13 @@ priv fn Client.wonder(mut c: Client, q: u64, tab: u64, rev: u64, move what: Abou
     // It was asked about a text that is gone.
     if c.held[i].rev != rev { return }
     if !c.ready || !c.held[i].told {
-        c.news.push(.Nothing { q, tab, why: "It is still starting." })
+        c.news.push(.Nothing { q, tab, why: "它还在启动中。" })
         return
     }
     let doc = "\"textDocument\":{\"uri\":${j(c.held[i].uri)}}"
     let able = match what { .Offers { .. } => c.can.offers, .Says(_) => c.can.says, .Where(_) => c.can.finds, .Form { .. } => c.can.forms }
     if !able {
-        c.news.push(.Nothing { q, tab, why: "This server can't do that." })
+        c.news.push(.Nothing { q, tab, why: "这个服务器做不到这件事。" })
         return
     }
     let b = c.held[i].buf
@@ -395,9 +395,9 @@ pub fn Client.tick(mut c: Client, now: u64) {
             continue
         }
         let x = c.owed.remove(k) ?? return
-        if x.want is .Begin { c.odd = "It didn't answer for a minute." } else {
+        if x.want is .Begin { c.odd = "它一分钟没有回应。" } else {
             c.tell("$$/cancelRequest", "{\"id\":${x.id}}")
-            if x.q != 0 { c.news.push(.Nothing { q: x.q, tab: x.tab, why: "It didn't answer in time." }) }
+            if x.q != 0 { c.news.push(.Nothing { q: x.q, tab: x.tab, why: "它没有及时回应。" }) }
         }
     }
 }
@@ -410,7 +410,7 @@ pub fn Client.hear(mut c: Client, bytes: [u8]) {
     loop {
         let next = try { c.frames.next()? } catch {
             std.Malformed { .. } => {
-                c.odd = "It doesn't speak the protocol."
+                c.odd = "它不说这个协议。"
                 return
             }
         }
@@ -515,7 +515,7 @@ priv fn Client.answered(mut c: Client, r: jsonrpc.Response) {
     let raw = match r.outcome {
         .Result { raw } => raw.clone()
         .Error { error } => {
-            if x.want is .Begin { c.odd = if error.message.is_empty() { "It didn't want to start." } else { error.message.clone() } } else if x.q != 0 {
+            if x.want is .Begin { c.odd = if error.message.is_empty() { "它没有启动起来。" } else { error.message.clone() } } else if x.q != 0 {
                 // Given up, or the text changed meanwhile: that is no trouble.
                 c.news.push(.Nothing { q: x.q, tab: x.tab, why: if error.code <= -32800 && error.code >= -32803 { "" } else { error.message.clone() } })
             }
@@ -554,13 +554,13 @@ priv fn Client.answered(mut c: Client, r: jsonrpc.Response) {
             .Where => c.news.push(.Where { q, tab, rev, places: defined_in(c.flavor, p)? })
             .Form => {
                 let edits = edits_in(h.buf, p)?
-                if edits is .Some(e) { c.news.push(.Form { q, tab, rev, edits: e }) } else { c.news.push(.Nothing { q, tab, why: "Its changes contradict each other. Nothing was done." }) }
+                if edits is .Some(e) { c.news.push(.Form { q, tab, rev, edits: e }) } else { c.news.push(.Nothing { q, tab, why: "它的改动自相矛盾，什么都没有做。" }) }
             }
             .Faults => if p.str_or("kind", "full")? == "full" { if p.opt_field("items")? is .Some(all) { c.news.push(.Faults { tab, rev, pulled: true, faults: faults_in(h.buf, all)? }) } }
             .Begin => {}
         }
     } catch {
-        std.json.Bad { .. } => if x.want is .Begin { c.odd = "It introduced itself with words that make no sense." } else if x.q != 0 { c.news.push(.Nothing { q: x.q, tab: x.tab, why: "Its answer made no sense." }) }
+        std.json.Bad { .. } => if x.want is .Begin { c.odd = "它自报家门的话毫无意义。" } else if x.q != 0 { c.news.push(.Nothing { q: x.q, tab: x.tab, why: "它的回答毫无意义。" }) }
     }
 }
 

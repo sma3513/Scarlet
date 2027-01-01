@@ -226,7 +226,7 @@ priv fn shell_does(mut slots: Vec<Slot>, move a: ShellAsk, news: std.sync.Channe
                 slots.push(Slot { id, session: move session, since: std.time.Timer.start() })
                 return
             }
-            let _ = news.try_send(.Over { id, how: "No shell could be started here." })
+            let _ = news.try_send(.Over { id, how: "这里无法启动终端。" })
         }
         .Keys { id, bytes } => for i in 0..slots.len() { if slots[i].id == id { let _ = try slots[i].session.send(bytes) } }
         .Size { id, rows, cols } => for i in 0..slots.len() { if slots[i].id == id { let _ = try slots[i].session.resize(dots().grid_for(cols.to_f32(), rows.to_f32()), .None) } }
@@ -265,7 +265,7 @@ priv fn hear_shell(mut x: Slot, news: std.sync.Channel<ShellNews>) -> bool needs
     x.ended = true
     // One that ends as soon as it begins has something to say; one that somebody left has not.
     let code = (x.session.try_wait() ?? .Unknown).code() ?? 1
-    let _ = news.try_send(.Over { id: x.id, how: if code == 0 || x.since.elapsed_ns() > 3_000_000_000 { "" } else { "The shell ended at once, with number $code." } })
+    let _ = news.try_send(.Over { id: x.id, how: if code == 0 || x.since.elapsed_ns() > 3_000_000_000 { "" } else { "终端立即就结束了，退出码 $code。" } })
     true
 }
 

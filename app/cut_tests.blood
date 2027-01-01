@@ -26,7 +26,7 @@ test "a command of a guest whose end was never shown can't be allowed, wherever 
             k.has_a_guest()
             k.guest_tells(.Asks { q: 1, act: act.clone(), choices: [project.GuestChoice { id: "y", name: "Yes", kind: "allow_once" }, project.GuestChoice { id: "a", name: "Always", kind: "allow_always" }, project.GuestChoice { id: "n", name: "No", kind: "reject_once" }] })
             let assert .Some(c) = k.r.s.plea()
-            assert c.code.contains("KB more of this") == cut && c.code.ends_with(end) == !cut && c.words.contains("can't be allowed") == cut
+            assert c.code.contains("的内容，太长") == cut && c.code.ends_with(end) == !cut && c.words.contains("不能允许") == cut
             // Read as far as it can be, and after any time.
             k.tells(.Card(.All(false)))
             k.r.hit(.Escape)

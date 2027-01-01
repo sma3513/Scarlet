@@ -274,7 +274,7 @@ priv fn State.choose_another(mut s: State, named: u64) {
         return
     }
     s.settings.at = if s.owned(named).is_some() { named } else { s.settings.mine[0].id }
-    if s.settings.guest.is_none() { s.tell("另一个服务在应答", "原先选择的服务${if s.settings.unread > 0 { "can't be read by this version of Scarlet" } else { "is not set up any more" }}。从现在起由 ${called(s.base())} 负责回答。") }
+    if s.settings.guest.is_none() { s.tell("另一个服务在应答", "原先选择的服务${if s.settings.unread > 0 { "这个版本的 Scarlet 读不了它" } else { "也不再配置好了" }}。从现在起由 ${called(s.base())} 负责回答。") }
 }
 /// Nobody is left who was chosen: whatever answers on this computer does.
 priv fn State.nobody(mut s: State) {

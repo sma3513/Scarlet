@@ -27,7 +27,7 @@ fn guest_choices(s: State) -> Vec<Choice> {
         let ways = s.guest_ways()
         out.push(Choice { label: "回答经由", msg: .Nothing, line: true, quiet: true })
         out.push(Choice { label: "使用它自己的账号登录", msg: .Guest(.Through("")), sign: if s.guest.through.is_empty() { .Some(.Check) } else { .None } })
-        for to in ways { if out.len() < most + 4 { out.push(Choice { label: "${called(to)} 行：${to.model}", msg: .Guest(.Through(to.url.clone())), sign: if s.guest.through == to.url { .Some(.Check) } else { .None } }) } }
+        for to in ways { if out.len() < most + 4 { out.push(Choice { label: "${called(to)}：${to.model}", msg: .Guest(.Through(to.url.clone())), sign: if s.guest.through == to.url { .Some(.Check) } else { .None } }) } }
         // The program hands the key on to the commands it runs, so the person has to know before choosing.
         if ways.is_empty() { out.push(Choice { label: "没有可接入的其他服务", msg: .Nothing, quiet: true }) } else if ways.any({ x => x.keyed }) { out.push(Choice { label: "它与它执行的命令都会获得该密钥", msg: .Nothing, quiet: true }) }
     }

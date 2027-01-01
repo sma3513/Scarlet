@@ -40,7 +40,7 @@ pub fn on(mut s: State, move m: Msg, mut c: ui.Cmds<Msg>) {
         s.tabs[i].follow()
         if s.tabs[i].guest != 0 { s.tabs[i].dropped = 0 }
         if s.tabs[i].dropped > 0 {
-            s.tell(if s.tabs[i].dropped == 1 { "一项提议的改动已被丢弃" } else { "${s.tabs[i].dropped} proposed changes were dropped" }, "${s.tabs[i].name} 中与它有关的那些行已经改动。如果仍然需要，请再问一次智能体。")
+            s.tell(if s.tabs[i].dropped == 1 { "一项提议的改动已被丢弃" } else { "${s.tabs[i].dropped} 项提议的改动已被丢弃" }, "${s.tabs[i].name} 中与它有关的那些行已经改动。如果仍然需要，请再问一次智能体。")
             s.tabs[i].dropped = 0
             // What the person wrote in a new file is theirs.
             if s.tabs[i].fate is .New { s.tabs[i].fate = .Stays }

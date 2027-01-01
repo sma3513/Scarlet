@@ -14,6 +14,6 @@ priv fn choose_folder(from: str) -> Msg needs { WinFolder } {
     let n = 0u64
     let r = WinFolder.choose(std.bytes.of_str(from), mut room.slice_mut(0, PATH_MOST), mut n)
     if r == 1 { return .Nothing }
-    if r != 0 || n > PATH_MOST { return .Files(.NoDialog("Windows says no (${n})")) }
+    if r != 0 || n > PATH_MOST { return .Files(.NoDialog("Windows 拒绝了（${n}）")) }
     .Files(.Open(std.text.from_utf8_lossy(room.view_of()[0..n])))
 }

@@ -165,12 +165,12 @@ test "one that makes no sense, is too old, silent or won't stop is given up" {
     assert g.c.odd.contains("version 2")
     let h = guest_talk(GuestBegin { root: "/p" })
     h.answers("7")
-    assert h.c.odd.contains("no sense")
+    assert h.c.odd.contains("毫无意义")
     let k = guest_talk(GuestBegin { root: "/p" })
     k.c.tick(1_000_000_000)
     assert k.c.odd == ""
     k.c.tick(61_000_000_000)
-    assert k.c.odd.contains("a minute")
+    assert k.c.odd.contains("一分钟")
     let w = guest_at_work()
     w.c.tick(500_000_000_000)
     assert w.c.odd == ""
@@ -178,7 +178,7 @@ test "one that makes no sense, is too old, silent or won't stop is given up" {
     w.c.tick(504_000_000_000)
     assert w.c.odd == ""
     w.c.tick(506_000_000_000)
-    assert w.c.odd.contains("didn't stop")
+    assert w.c.odd.contains("没有按要求停下")
 }
 
 test "a login that is missing, and the way through another service" {

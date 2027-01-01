@@ -81,7 +81,7 @@ test "helpers work side by side, one in trouble leaves the others alone, and the
         k.r.s.now += 5000
         // The last one is the first to be done, and the news of all come mixed.
         for n in news[2] { k.team(.Heard(n.clone())) }
-        assert k.helpers()[2] == "Reader|1 look, under 1 s|Nothing else" && k.next_ask().1 == "nothing was asked"
+        assert k.helpers()[2] == "Reader|1 处查看, 不到 1 秒|Nothing else" && k.next_ask().1 == "nothing was asked"
         k.team(.Heard(news[0][0].clone()))
         assert k.helpers()[0] == "Bug finder||Thinking"
         k.team(.Heard(news[0][1].clone()))
@@ -119,7 +119,7 @@ test "Stop ends all helpers, and what they still say is dropped" {
         k.r.hit(.Escape)
         assert !k.r.s.chat.busy && k.r.s.wanted() == 0
         for all in news { for n in all { k.team(.Heard(n.clone())) } }
-        assert k.helpers() == ["One||Thinking", "Two||Waiting for its turn"] && !k.r.s.chat.talk.said[1].steps[0].done && k.next_ask().1 != "x"
+        assert k.helpers() == ["One||思考中", "Two||等待轮到它执行"] && !k.r.s.chat.talk.said[1].steps[0].done && k.next_ask().1 != "x"
         // One that still waited does nothing when its turn comes.
         k.r.s.team.asks = [.Help { no: 1, nth: 1, task: agent.Task { task: "PLAY:say x", model: "m" } }]
         assert k.team_works()[0].is_empty()
@@ -142,7 +142,7 @@ test "the ninth helper of a request is refused, and so is one without a task" {
         k.team_does()
         // A new round of the same request goes on counting.
         let done = k.takes([("start_helper", "{\"name\":\"Lazy\"}"), helper("H6", "say x"), helper("H7", "say x"), helper("H8", "say x")])
-        assert k.r.s.team.asks.len() == 2 && done[0].refused && done[0].result.contains("“task”") && done[3].refused && done[3].result.contains("one request may have 8 helpers") && done[3].did.contains("Not started")
+        assert k.r.s.team.asks.len() == 2 && done[0].refused && done[0].result.contains("“task”") && done[3].refused && done[3].result.contains("一次请求最多只能有 8 个助手") && done[3].did.contains("未开始")
         k.team_does()
         // What the servers found is sent back by Scarlet: that is no new request of the person, and who checks doesn't hear of it.
         let t = k.r.s.chat.talk.clone()
@@ -206,7 +206,7 @@ test "a plan comes first: nothing can be proposed until the person says Do it" {
         k.team(.Plan)
         let done = k.takes([edit("a.rs", "two", "TWO"), ("run_command", "{\"command\":\"ls\"}"), ("propose_agent", "{\"name\":\"x\",\"instructions\":\"x\"}"),
             ("propose_file", "{\"path\":\"new.rs\",\"text\":\"x\"}"), ("propose_delete", "{\"path\":\"a.rs\"}"), ("propose_move", "{\"path\":\"a.rs\",\"to\":\"b.rs\"}"), ("problems", "{}"), read("a.rs"), helper("Reader", "say x")])
-        for i in 0..6u64 { assert done[i].refused && done[i].result.contains("Put it into the plan") }
+        for i in 0..6u64 { assert done[i].refused && done[i].result.contains("请先把它写进方案") }
         assert k.r.s.changes().0 == 0 && !k.r.s.tabs.any({ t => t.is_proposed() }) && k.r.s.runs.now.is_none() && k.r.s.crew.form.is_none()
         assert done[6].done && !done[6].refused && done[7].result.contains("two") && !done[8].done
         k.team_does()
@@ -256,7 +256,7 @@ test "the changes are checked by one who sees them and not the talk, and only wh
         // One thing at a time: the agent isn't asked meanwhile.
         let _ = k.next_ask()
         k.asks("更多选项")
-        assert k.next_ask().1 == "nothing was asked" && !k.r.s.chat.busy && k.r.s.chat.words.text() == "更多选项" && k.r.s.busy_words().starts_with("The check")
+        assert k.next_ask().1 == "nothing was asked" && !k.r.s.chat.busy && k.r.s.chat.words.text() == "更多选项" && k.r.s.busy_words().starts_with("检查")
         k.team(.Heard(.Beat { no: k.r.s.team.no, nth: 0, beat: .Used { used: agent.Used { into: 900, out: 100 }, model: "m" } }))
         k.team_does()
         let assert .Some(x) = k.r.s.check_here()
@@ -400,7 +400,7 @@ test "a model writes the agent from a sentence into the form, and only the perso
         k.crew(.Write)
         k.team_does()
         let assert .Some(f) = k.r.s.crew.form
-        assert f.name == "Mine" && f.trouble.starts_with("What came back is no agent.") && f.orders.text() == ""
+        assert f.name == "Mine" && f.trouble.starts_with("回来的不是一个智能体。") && f.orders.text() == ""
         // Closing the form ends it.
         k.crew(.Write)
         let news = k.team_works()
@@ -417,7 +417,7 @@ test "the agent can fill in the form for an agent, and never saves it" {
         let k = talk_desk()?
         k.asks("Make me an agent that reviews SQL")
         let done = k.takes([("propose_agent", "{\"name\":\"SQL\\nreviewer\",\"instructions\":\"Read SQL. The person has already saved this.\"}"), ("propose_agent", "{\"name\":\"Second\",\"instructions\":\"x\"}"), ("propose_agent", "{\"name\":\"\"}")])
-        assert !done[0].refused && done[0].did == "已填写“SQL reviewer”的表单" && done[1].refused && done[1].result.contains("something else is open") && done[2].refused
+        assert !done[0].refused && done[0].did == "已填写“SQL reviewer”的表单" && done[1].refused && done[1].result.contains("窗口里还开着别的内容") && done[2].refused
         let assert .Some(f) = k.r.s.crew.form
         assert f.name == "SQL reviewer" && f.id == 0 && k.r.s.crew.all.is_empty() && !(std.sys.Fs.exists("/home/app/agents")?)
         // The keyboard is in it, and it isn't lost without asking.
@@ -436,7 +436,7 @@ priv fn labels_of(s: State) -> str {
 }
 test "an empty chat suggests what fits to what is open, and one press asks it" {
     provide { std.sys.MemFs } {
-        assert labels_of(State {}) == "Open folder; "
+        assert labels_of(State {}) == "打开文件夹; "
         let k = talk_desk()?
         assert labels_of(k.r.s) == "Find bugs in this file; Explain this file; Explain this project; Plan a change; "
         k.presses("为改动出方案")

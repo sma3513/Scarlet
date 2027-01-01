@@ -115,22 +115,22 @@ pub fn guest_program(id: str, own: str, root: str, env: Vec<str>, home: str) -> 
     let all = with_local(env, home)
     if id == "own" {
         let ws = words_of_command(own)
-        if ws.is_empty() { return .Err("There is no command for it.") }
+        if ws.is_empty() { return .Err("没有对应的命令。") }
         let name = command_name(own)
         let whole = has_place(ws[0])
         // Its place has to be named in full, for otherwise it would depend on where Scarlet was started.
-        if whole && !std.path.is_abs_in(std.path.host_flavor(), ws[0]) { return .Err("Name the full place of ${ws[0]}.") }
+        if whole && !std.path.is_abs_in(std.path.host_flavor(), ws[0]) { return .Err("请给出 ${ws[0]} 的完整路径。") }
         let path = if whole { if std.sys.Fs.exists(ws[0]) ?? false { ws[0].clone() } else { "" } } else { found(ws[0], root, all) ?? "" }
-        if path.is_empty() { return .Err("There is no program ${ws[0]}.") }
+        if path.is_empty() { return .Err("没有名为 ${ws[0]} 的程序。") }
         let args = ws[1..].to_vec()
         // The shell that runs scripts on Windows would break a word with a space in it.
         if std.path.host_flavor() is .Windows && is_script(path) { for i in 0..args.len() { if args[i].contains(" ") { args[i] = "\"${args[i]}\"" } } }
         return .Ok((Program { name, path, args }, all))
     }
-    let .Some(k) = kind_of_guest(id) else { return .Err("Scarlet doesn't know it.") }
+    let .Some(k) = kind_of_guest(id) else { return .Err("Scarlet 不认识它。") }
     let main = found(k.program, root, all)
     let speaks = if k.speaks.is_empty() { main.clone() } else { found(k.speaks, root, all) }
-    let .Some(path) = speaks else { return .Err(if main.is_none() { "${k.name} is not installed, or its program is not where the system looks for programs." } else { "A part is missing that lets ${k.name} work in an editor. Get it with: ${k.get}" }) }
+    let .Some(path) = speaks else { return .Err(if main.is_none() { "${k.name} 没有安装，或者它的程序不在系统查找程序的位置。" } else { "缺少一个让 ${k.name} 能在编辑器里工作的组件。用这个命令获取：${k.get}" }) }
     // The person's own one is used, and not one that came with the other program. Scripts can't be started that way on Windows.
     if main is .Some(p) { if !k.tells.is_empty() && !is_script(p) {
         let had = false

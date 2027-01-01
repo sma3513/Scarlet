@@ -97,7 +97,7 @@ test "the file is read again before it is written, and nothing else touches it" 
             // What can't be reached is said. A look that fails is no news.
             std.sys.Fs.remove(at)?
             std.sys.Fs.make_dir_all("$at/in the way")?
-            assert shares(mut disk, at, "/a\n", "/a\n/c\n") == "not reached, This choice was not kept"
+            assert shares(mut disk, at, "/a\n", "/a\n/c\n") == "not reached, 此项选择 was not kept"
             assert shares(mut disk, at, "/a\n", "/a\n") == "not reached"
         }?
     }

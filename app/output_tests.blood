@@ -39,12 +39,12 @@ test "of a loud program the beginning and the end are kept, with a word about wh
     let rows = told.split("\n")
     let at = for i in 0..rows.len() { if rows[i].starts_with("[") { break i } } else { 0u64 }
     let (before, after) = (std.num.parse_u64(rows[at - 1][5..]) ?? 0, std.num.parse_u64(rows[at + 1][5..]) ?? 0)
-    assert rows[at] == "[${after - before - 1} lines left out here]"
-    assert p.text().len() < 500_000 && p.text().contains("left out here")
+    assert rows[at] == "[此处省略 ${after - before - 1} 行]"
+    assert p.text().len() < 500_000 && p.text().contains("此处省略")
     // One endless line, and one that is short.
     let q = Printed {}
     for _ in 0..1000u64 { q.add("é".repeat(1000)) }
-    assert q.told().len() < 25_000 && q.told().contains("bytes left out here") && !q.told().contains("\u{fffd}") && q.last().len() <= 400
+    assert q.told().len() < 25_000 && q.told().contains("此处省略") && !q.told().contains("\u{fffd}") && q.last().len() <= 400
     let r = Printed {}
     r.add("just this")
     assert r.told() == "just this" && r.text() == "just this" && r.last() == "just this" && Printed {}.last() == "" && Printed {}.told() == ""

@@ -163,10 +163,10 @@ priv fn and_so_on(names: Vec<str>) -> str {
     let n = names.len()
     if n == 0 { return "" }
     if n == 1 { return names[0].clone() }
-    if n > 4 { return "${names[0]}, ${names[1]}, ${names[2]} and ${n - 3} more" }
+    if n > 4 { return "${names[0]}、${names[1]}、${names[2]}，还有 ${n - 3} 个" }
     let most = names.clone()
     most.truncate(n - 1)
-    "${std.text.join(most, ", ")} and ${names[n - 1]}"
+    "${std.text.join(most, "、")} 和 ${names[n - 1]}"
 }
 
 /// What the person is asked right now.

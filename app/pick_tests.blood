@@ -49,7 +49,7 @@ test "Ctrl+Shift+P runs a command and shows its keys" {
     let r = rig(made())
     r.ctrl_shift('p')
     assert picked(r).kind is .Commands
-    r.turn(.Commit { text: "hidefil" })
+    r.turn(.Commit { text: "隐藏" })
     assert picked(r).items[0] == .Command("隐藏文件栏")
     r.hit(.Enter)
     assert r.s.pick.is_none() && !r.s.files.shown

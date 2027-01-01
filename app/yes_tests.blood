@@ -21,7 +21,7 @@ test "a guest whose program is another one than the person said yes to asks agai
             g.k.type_in("around")
             g.k.r.hit(.Enter)
             assert g.until(l) { s => !s.chat.busy }
-            assert g.k.r.s.guest.run == 0 && g.card().0.starts_with("Let python3 work in p?") && g.card().1 == "${g.dir}/p\n${g.k.r.s.guest.own}\n$python"
+            assert g.k.r.s.guest.run == 0 && g.card().0.starts_with("让 python3 在 p 中工作？") && g.card().1 == "${g.dir}/p\n${g.k.r.s.guest.own}\n$python"
             assert g.k.r.s.chat.talk.said[1].end is .Failed(.Guest { .. }) && g.reply() == ""
             // A yes to this one is none for the other folder, where nobody was asked about it.
             g.presses("允许它在此工作")
@@ -51,7 +51,7 @@ test "a yes that is taken back ends the guest, also when another window did it" 
                 g.k.keys('l')
                 g.k.type_in("around")
                 g.k.r.hit(.Enter)
-                assert g.card().0.starts_with("Let python3 work in p?")
+                assert g.card().0.starts_with("让 python3 在 p 中工作？")
                 g.presses("允许它在此工作")
                 g.k.r.s.chat.words = text.Doc.new("")
             }

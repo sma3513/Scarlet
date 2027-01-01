@@ -192,7 +192,7 @@ test "the key that the environment gave stays when a service at the same address
         k.settle()
         k.keys(',')
         k.sets(.Drop(1))
-        assert k.r.spoken().any({ x => x.1.contains("Its key stays") })
+        assert k.r.spoken().any({ x => x.1.contains("密钥会保留") })
         k.does(.Yes)
         assert k.r.s.settings.mine.is_empty() && k.r.s.settings.guest.is_some() && !k.errands().contains("forget")
         // Without it the question says something else, and does it.

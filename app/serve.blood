@@ -557,7 +557,7 @@ fn State.tend_offers(mut s: State) {
     let .Some(k) = s.server_here() else { return }
     let .Some(can) = able(s.serve.all[k].stand) else { return }
     if !can.offers || !d.sel.is_empty() { return }
-    if can.signs.contains(typed) { s.ask_offers(k, typed, false) } else if word < caret && caret - word >= typed.len() && !(d.buf.slice(word, word + 1).byte(0) >= '0' && d.buf.slice(word, word + 1).byte(0) <= '9') { s.ask_offers(k, "", false) } else { s.serve.for_list = 0 }
+    if can.signs.contains(typed) { s.ask_offers(k, typed, false) } else if word < caret && caret - word >= typed.len() && !(d.buf.byte(word) >= '0' && d.buf.byte(word) <= '9') { s.ask_offers(k, "", false) } else { s.serve.for_list = 0 }
 }
 
 /// Shows those that go with what is written, or no list when none does.

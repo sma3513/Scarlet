@@ -365,7 +365,7 @@ test "without a server the keys say why, and typing never minds" {
         g.k.r.turn(.Focus { id: code_id() })
         g.types("a")
         g.hits(.F { n: 12 })
-        assert g.card().contains("isn't running")
+        assert g.card().contains("没有运行")
         g.there = false
         g.tells(.Serve(.Again))
         g.hits(.Space, ui.Mods { cmd: true })

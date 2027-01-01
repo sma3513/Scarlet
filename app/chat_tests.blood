@@ -57,12 +57,12 @@ test "Enter sends what is written with the open file, and the reply streams in" 
         // A second question waits until the reply is there.
         k.type_in("More")
         k.r.hit(.Enter)
-        assert k.question().0 == 0 && k.r.s.chat.words.text() == "更多选项"
+        assert k.question().0 == 0 && k.r.s.chat.words.text() == "More"
         k.hear(.Done { no: 1, end: .Whole })
         assert !k.r.s.chat.busy
         k.r.hit(.Enter)
         let (no, t) = k.question()
-        assert no == 2 && t.said.len() == 3 && t.said[2].text == "更多选项" && t.title == "Why?"
+        assert no == 2 && t.said.len() == 3 && t.said[2].text == "More" && t.title == "Why?"
     }
 }
 

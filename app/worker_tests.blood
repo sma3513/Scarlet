@@ -174,7 +174,7 @@ test "a loud program is read to its end, and little of it is kept" {
             let loud = here("cat big.txt; echo the end", "type big.txt& echo the end")
             let all = ran([(loud, 40)], "", env, false, d)
             assert all[0].end == .Code(0) && all[0].text.len() < 500_000 && all[0].told.len() < 25_000
-            assert all[0].told.starts_with("a line of nothing\n") && all[0].told.contains("lines left out here]") && all[0].told.ends_with("the end\n")
+            assert all[0].told.starts_with("a line of nothing\n") && all[0].told.contains("此处省略") && all[0].told.ends_with("the end\n")
         }?
     }
 }

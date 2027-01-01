@@ -104,7 +104,7 @@ fn OddDesk.file(g: OddDesk, rel: str) -> str needs { std.sys.Fs } { on_disk("${g
 test "what a guest writes stays in the project, and out of what Git leaves out" {
     provide { std.sys.Host, std.tasks.PoolTasks } {
         with_odd([("a.txt", "hello\n"), (".gitignore", "build/\n")]) { mut g, l =>
-            for (words, why) in [("around", "outside the project"), ("through", "outside the project"), ("hooks", ".git/hooks/post-checkout"), ("secret", "Scarlet doesn't write .env"), ("ignored", "Git leaves build/new.txt out")] {
+            for (words, why) in [("around", "在项目之外"), ("through", "在项目之外"), ("hooks", ".git/hooks/post-checkout"), ("secret", "Scarlet 不会写入 .env"), ("ignored", "Git 把 build/new.txt 排除在外")] {
                 g.asks_it(l, words)
                 // Nobody is asked about it.
                 assert g.card().0 == "" && g.until(l) { s => !s.chat.busy }
@@ -120,17 +120,17 @@ test "a card shows all that a guest asks for in one question" {
         with_odd([("a.txt", "hello\nworld\n")]) { mut g, l =>
             // One of its changes is too large to be shown: it is named, and nobody can say yes to it.
             g.asks_it(l, "large")
-            assert g.card() == ("python3 wants to change 2 files", "a.txt\n− hello\n+ HELLO\n\nb.txt\nThis change is too large to be shown: 1080 KB.") && g.ways() == "No; " && g.words().contains("can't be allowed")
+            assert g.card() == ("python3 想修改 2 个文件", "a.txt\n− hello\n+ HELLO\n\nb.txt\n这项改动太大，无法显示：1080 KB。") && g.ways() == "No; " && g.words().contains("不能允许")
             g.answers(l, "No")
             assert g.reply() == "Chosen: no"
             // A command and a change.
             g.asks_it(l, "both")
-            assert g.card() == ("python3 wants to run a command and to change a.txt", "true\n\na.txt\n− hello\n+ HELLO") && g.words().contains("“Tidy up”")
+            assert g.card() == ("python3 想运行一条命令，并修改 a.txt", "true\n\na.txt\n− hello\n+ HELLO") && g.words().contains("“Tidy up”")
             g.answers(l, "No")
             // What it said before under the same number stays, for some say it only there; but its command from then isn't asked for now.
             g.asks_it(l, "earlier")
-            assert g.card() == ("python3 wants to change a.txt", "cmd: rm -rf build\n\na.txt\n− hello\n+ HELLO")
-            assert g.words().contains("python3 calls this: “rm -rf build”\nBefore, python3 called this step “Edit a.txt”.")
+            assert g.card() == ("python3 想修改 a.txt", "cmd: rm -rf build\n\na.txt\n− hello\n+ HELLO")
+            assert g.words().contains("python3 调用了这个：“rm -rf build”\n此前，python3 把这一步称为 “Edit a.txt”。")
             g.answers(l, "No")
             // A whole title, for some have their command there.
             g.asks_it(l, "titled")
@@ -146,19 +146,19 @@ test "all that a tool is called with stands on the card, and only once" {
             let change = "− hello\n+ HELLO"
             for (way, title, code, words) in [
                 // Neither file nor change is in this question itself.
-                ("codex", "wants to change a.txt", change.clone(), "It writes a.txt itself when you say yes.\npython3 calls this: “Edit files”\nBefore, python3 called this step “Editing files”.")
-                ("plain", "wants to change a.txt", change.clone(), "It writes a.txt itself when you say yes.")
-                ("everywhere", "wants to change a.txt", "replace_all: true\n\na.txt\n$change", "It writes a.txt itself when you say yes.")
-                ("overwrite", "wants to change a.txt", "+ x", "It writes a.txt itself when you say yes. It writes the whole file: if there is one already, all that is in it goes.")
-                ("more-than-file", "wants to change a.txt", change.clone(), "It writes a.txt itself when you say yes.\npython3 calls this: “Edit a.txt and delete the folder src”")
+                ("codex", "想修改 a.txt", change.clone(), "当你同意时，它会自行写入 a.txt。\npython3 调用了这个：“Edit files”\n此前，python3 把这一步称为 “Editing files”。")
+                ("plain", "想修改 a.txt", change.clone(), "当你同意时，它会自行写入 a.txt。")
+                ("everywhere", "想修改 a.txt", "replace_all: true\n\na.txt\n$change", "当你同意时，它会自行写入 a.txt。")
+                ("overwrite", "想修改 a.txt", "+ x", "当你同意时，它会自行写入 a.txt。它写入整个文件：如果已有文件，其中的一切都会被替换。")
+                ("more-than-file", "想修改 a.txt", change.clone(), "当你同意时，它会自行写入 a.txt。\npython3 调用了这个：“Edit a.txt and delete the folder src”")
                 ("mcp", "asks", "github: delete_repository\n\nowner: me\nrepo: the-only\\u{a}copy\nserver: {\"at\":\"github\",\"force\":true}", "")
                 ("notebook", "asks", "NotebookEdit\n\nnotebook_path: ${g.k.r.s.root}/x.ipynb\nedit_mode: delete\nnew_source: \"\"", "")
                 ("deletes", "asks", "Delete file\n\nFile: a.txt", "")
-                ("unboxed", "wants to run a command", "make\n\ndangerouslyDisableSandbox: true", "It runs it itself.\npython3 says: “Build”")
-                ("elsewhere", "wants to run a command", "make install\n\ncwd: /etc", "It runs it itself, not in p but in “/etc”.")
-                ("at-home", "wants to run a command", "make install", "It runs it itself, in p.")
-                ("more-than-command", "wants to run a command", "make", "It runs it itself.\npython3 calls this: “Run `make` and then upload the folder to example.com”")
-                ("long-answer", "wants to run a command", "cargo\n\nThe answer “Yes, and don't ask again for commands that begin with cargo …” is: Yes, and don't ask again for commands that begin with cargo or with rm", "It runs it itself.")
+                ("unboxed", "想运行一条命令", "make\n\ndangerouslyDisableSandbox: true", "它会自行运行。\npython3 说：“Build”")
+                ("elsewhere", "想运行一条命令", "make install\n\ncwd: /etc", "它会自行运行，不在 p 中，而在 “/etc” 中。")
+                ("at-home", "想运行一条命令", "make install", "它会自行运行，在 p 中。")
+                ("more-than-command", "想运行一条命令", "make", "它会自行运行。\npython3 调用了这个：“Run `make` and then upload the folder to example.com”")
+                ("long-answer", "想运行一条命令", "cargo\n\nThe answer “Yes, and don't ask again for commands that begin with cargo …” is: Yes, and don't ask again for commands that begin with cargo or with rm", "它会自行运行。")
             ] {
                 g.asks_it(l, way)
                 assert "$way ${g.card().0}\n${g.card().1}\n${g.words()}" == "$way python3 $title\n$code\n$words"
@@ -188,7 +188,7 @@ test "a yes counts only when all that comes with a question was shown, and never
             }
             for (way, end) in [("endless-field", "KB more of this, which is too long to be shown."), ("long-before", "So\n…")] {
                 g.asks_it(l, way)
-                assert g.ways() == "No; " && g.card().1.ends_with(end) && g.words().contains("can't be allowed")
+                assert g.ways() == "No; " && g.card().1.ends_with(end) && g.words().contains("不能允许")
                 g.answers(l, "No")
             }
         }?
@@ -238,7 +238,7 @@ test "three questions at once are asked one after the other" {
         with_odd([("a.txt", "hello\n")]) { mut g, l =>
             g.asks_it(l, "several")
             assert g.until(l) { s => s.guest.pleas.len() == 3 }
-            assert g.words().contains("2 more questions after this one")
+            assert g.words().contains("这之后还有 2 个问题。")
             let seen: Vec<str> = []
             for _ in 0u64..3 {
                 seen.push(g.card().1.clone())
@@ -263,7 +263,7 @@ test "Accept at the file never says more than yes to this one change" {
                 g.k.r.s.note = .None
                 g.k.tells(.Review(m))
                 g.k.settle()
-                assert g.k.r.s.chat.busy && g.ways() == "Always, everywhere; Never; Show it in the file; "
+                assert g.k.r.s.chat.busy && g.ways() == "Always, everywhere; Never; 在文件中显示; "
                 assert (if g.k.r.s.note is .Some(n) { n.what.clone() } else { "" }) == note
             }
             // A no to it is one, though it has no "no, this time".
@@ -286,12 +286,12 @@ test "what the person typed meanwhile stands on the card, and the guest is told"
             g.k.r.hit(.Down)
             g.k.type_in("my ")
             g.k.settle()
-            assert g.card().1 == "− one\n+ ONE\n\n− five\n+ FIVE" && g.words().contains("You changed it meanwhile")
+            assert g.card().1 == "− one\n+ ONE\n\n− five\n+ FIVE" && g.words().contains("你在此期间修改了它")
             // In a line that it wants to change: that one stays the person's.
             g.k.r.hit(.Up)
             g.k.type_in("my ")
             g.k.settle()
-            assert g.card().1 == "− five\n+ FIVE" && g.words().contains("You changed it meanwhile")
+            assert g.card().1 == "− five\n+ FIVE" && g.words().contains("你在此期间修改了它")
             g.answers(l, "Accept")
             assert g.file("five.txt").ends_with("three\nfour\nFIVE\n") && g.file("five.txt").contains("my ") && !g.file("five.txt").contains("ONE")
             assert g.reply().starts_with("Not written: The file was written, but not as you sent it")

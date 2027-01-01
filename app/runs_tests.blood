@@ -270,7 +270,7 @@ test "all that was printed can be read, while it runs and after it" {
         let long: str = ""
         for i in 0u64..5000 { long.push("line number $i of many\n") }
         k.ends(.Code(0), long)
-        assert !k.step(0).result.contains("line number 2500 ") && k.step(0).result.contains("lines left out here]")
+        assert !k.step(0).result.contains("line number 2500 ") && k.step(0).result.contains("此处省略")
         k.tells(.Run(.Read { said: at, nth: 0 }))
         let x = k.sheet()
         assert x.contains("line number 2500 ") && (if k.r.s.sheet is .Some(y) { y.top > 1000.0 } else { false })

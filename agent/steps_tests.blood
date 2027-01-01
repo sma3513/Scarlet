@@ -74,7 +74,7 @@ test "the agent reads what belongs to the project, and nothing else" {
     provide { std.sys.MemFs } {
         project_with_secrets()?
         let x = looked("read_file", "{\"path\":\"a.rs\"}")
-        assert !x.step.refused && x.step.result.contains("one\ntwo\n") && x.saw == .Some(("a.rs", mark_of("one\r\ntwo\r\n"))) && x.step.did == "Read a.rs"
+        assert !x.step.refused && x.step.result.contains("one\ntwo\n") && x.saw == .Some(("a.rs", mark_of("one\r\ntwo\r\n"))) && x.step.did == "已读取 a.rs"
         for (path, why) in [(".env", Refusal.Secret), (".ENV", .Secret), ("private.txt", .Hidden), ("build/out.txt", .Hidden), (".git/config", .Hidden), ("link/x.txt", .Link), ("x.txt", .Link), ("nobody.rs", .NotThere), ("src", .Folder), ("pic", .NotText), ("A.RS", .NotThere), ("a.rs.", if std.os.windows() { .Name } else { .NotThere }), ("src/deep/c.rs/x", .NotThere)] {
             let y = looked("read_file", "{\"path\":\"$path\"}")
             assert y.step.refused && y.step.done && y.saw.is_none() && y.step.result == why.words(path).0 && !y.step.result.contains("two")
@@ -95,7 +95,7 @@ test "lists and searches leave out what may not be seen" {
         let x = looked("list_files", "{}").step
         assert x.result.contains("\nsrc/deep/c.rs\nsrc/b.rs\n.gitignore\na.rs\npic\n")
         for hidden in [".env", "private.txt", "out.txt", "config", "x.txt"] { assert !x.result.contains(hidden) }
-        assert looked("list_files", "{\"path\":\"src\"}").step.did == "Listed 2 files in src" && looked("list_files", "{\"path\":\"none\"}").step.did == "Listed 0 files in none"
+        assert looked("list_files", "{\"path\":\"src\"}").step.did == "已列出 2 个文件（位于 src）" && looked("list_files", "{\"path\":\"none\"}").step.did == "Listed 0 files in none"
         let x = looked("search", "{\"words\":\"two\"}").step
         assert x.result.contains("a.rs:2: two") && x.result.contains("src/b.rs:1: Two too") && x.did == "Looked for “two”: 2 places in 2 files" && !x.result.contains("KEY") && !x.result.contains("x.txt") && !x.result.contains("private")
         assert looked("search", "{\"words\":\"two\",\"path\":\"src\"}").step.did == "Looked for “two”: 1 place in 1 file"
@@ -113,7 +113,7 @@ test "a long file is read in parts" {
         std.sys.Fs.write("/p/long", std.bytes.of_str(all))?
         std.sys.Fs.write("/p/wide", std.bytes.of_str("é".repeat(200_000)))?
         let x = looked("read_file", "{\"path\":\"long\"}").step
-        assert x.result.contains("line 2000\n") && !x.result.contains("\nline 2001") && x.result.contains("lines=\"1-2000\"") && x.result.ends_with("The file has 5000 lines. Go on with from_line 2001.") && x.did == "Read long, lines 1 to 2000"
+        assert x.result.contains("line 2000\n") && !x.result.contains("\nline 2001") && x.result.contains("lines=\"1-2000\"") && x.result.ends_with("The file has 5000 lines. Go on with from_line 2001.") && x.did == "已读取 long，第 1 到 2000 行"
         let x = looked("read_file", "{\"path\":\"long\",\"from_line\":4999}").step
         assert x.result.contains("\nline 4999\nline 5000\n") && x.result.ends_with("The file has 5000 lines.")
         let x = looked("read_file", "{\"path\":\"long\",\"from_line\":7,\"to_line\":7}").step
@@ -190,7 +190,7 @@ test "a new file that is only proposed is read, listed and found; a hidden text 
         assert looked("read_file", "{\"path\":\"src/new.rs\"}", [], open).step.result.contains("two new")
         for path in ["private2/.env", "private.txt", "build/new.txt"] { assert looked("read_file", "{\"path\":\"$path\"}", [], open).step.refused }
         let x = looked("search", "{\"words\":\"two\"}", [], open).step
-        assert x.did == "Looked for “two”: 3 places in 3 files" && x.result.contains("src/new.rs:1: two new") && !x.result.contains("KEY") && !x.result.contains("build")
+        assert x.did == "已查找 “two”：3 处，位于 3 个文件" && x.result.contains("src/new.rs:1: two new") && !x.result.contains("KEY") && !x.result.contains("build")
         let x = looked("list_files", "{}", [], open).step
         assert x.result.contains("src/new.rs") && !x.result.contains("private") && !x.result.contains("build")
         assert !looked("list_files", "{\"path\":\"src/deep\"}", [], open).step.result.contains("new.rs")

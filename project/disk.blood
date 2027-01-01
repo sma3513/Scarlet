@@ -207,12 +207,12 @@ pub fn whereabouts(root: str, rel: str) -> Whereabouts needs { std.sys.Fs } {
 }
 /// Where the way leads when every link is followed; "" when that can't be told. What isn't there yet has a place, too.
 priv fn led_to(path: str) -> str needs { std.sys.Fs } { std.Result.ok(try std.sys.Fs.resolve(path)) ?? "" }
-priv const ELSEWHERE: str = "The way to it leads to another place now"
+priv const ELSEWHERE: str = "通往它的路径变了"
 
 /// What is no longer as it was shown when the person said yes. None: it still is that file.
 priv fn differs(path: str, shown: Shown) -> Option<str> needs { std.sys.Fs } fails { std.sys.IoError } {
     let kind = std.sys.Fs.lstat(path)?.kind
-    if kind is .Dir { return .Some("There is a folder with that name now.") }
+    if kind is .Dir { return .Some("现在有一个同名的文件夹。") }
     let led = led_to(path)
     if led.is_empty() || led != shown.led { return .Some("$ELSEWHERE${if led.is_empty() { "" } else { ": $led" }}.") }
     let same = match content_of(path) {
@@ -220,7 +220,7 @@ priv fn differs(path: str, shown: Shown) -> Option<str> needs { std.sys.Fs } fai
         .Gone => false
         .Failed(w) => return .Some(w.clone())
     }
-    if same { .None } else { .Some("It was changed since you saw it.") }
+    if same { .None } else { .Some("在你看到它之后，它被改动了。") }
 }
 
 /// How a place in the folder stands to somebody who may only see what belongs to the project.
@@ -364,7 +364,7 @@ priv fn first_of(path: str, n: u64) -> Vec<u8> needs { std.sys.Fs } fails { std.
 /// Saves by writing a new file beside the old one and swapping it in. When the file is not what it was, nothing is written.
 priv fn save(tab: u64, path: str, text: str, known: Option<Stamp>, anyway: bool, point: u64, led: Option<str>) -> News needs { std.sys.Fs } {
     let now = led_to(path)
-    if led is .Some(x) { if now.is_empty() || now != x { return .NotSaved { tab, why: "$ELSEWHERE${if now.is_empty() { "" } else { ": $now" }}. Nothing was written there." } } }
+    if led is .Some(x) { if now.is_empty() || now != x { return .NotSaved { tab, why: "$ELSEWHERE${if now.is_empty() { "" } else { "，现在指向 $now" }}。那里什么也没有写入。" } } }
     // The swap would put a file in the place of a link, so it goes to where the link points.
     let to = if now.is_empty() { path.clone() } else { now }
     if !anyway {
@@ -405,13 +405,13 @@ priv fn Disk.rename(mut d: Disk, no: u64, from: str, to: str, shown: Option<Show
         // What is in it doesn't matter, for a new name loses nothing.
         let kind = std.sys.Fs.lstat(a)?.kind
         let led = led_to(a)
-        if kind is .Dir { return [News.NotDone { what: not, why: "There is a folder with that name now.", rel: from.clone() }] }
+        if kind is .Dir { return [News.NotDone { what: not, why: "现在有一个同名的文件夹。", rel: from.clone() }] }
         if led.is_empty() || led != x.led { return [News.NotDone { what: not, why: "$ELSEWHERE${if led.is_empty() { "" } else { ": $led" }}.", rel: from.clone() }] }
         let bar = match stands_at(d.root, to, false) {
             .Missing => ""
-            .Link => "The way to $to leads through a link now, to another place."
+            .Link => "通往 $to 的路径现在经过一个链接，指向别处。"
             .File | .Folder => TAKEN
-            .Hidden | .Shut => "Something else is in the way to $to."
+            .Hidden | .Shut => "通往 $to 的路径上有别的东西挡着。"
         }
         if !bar.is_empty() { return [News.NotDone { what: not, why: bar, rel: from.clone() }] }
     }
@@ -438,17 +438,17 @@ priv fn Disk.remove(mut d: Disk, no: u64, rel: str, shown: Option<Shown>) -> Vec
     [News.Removed { no, rel: rel.clone() }, News.Listed { no, rel: folder_of(rel), entries: d.list(folder_of(rel))? }]
 }
 
-priv const TAKEN: str = "There already is something with that name."
+priv const TAKEN: str = "已经有同名的东西了。"
 /// What went wrong, for people.
 pub fn why(kind: std.sys.IoKind) -> str {
     match kind {
         .NotFound => "它已经不在那里了。"
-        .Denied => "You are not allowed to do that here, or another program is using it."
+        .Denied => "这里不允许这样做，或者别的程序正在使用它。"
         .Exists => TAKEN
-        .NotPermitted => "This place can only be read."
-        .NotDir | .IsDir => "A folder and a file were mixed up: something changed on the disk."
-        .NotEmpty => "The folder is not empty."
-        .Other { code } => if code == 28 || code == 112 { "The disk is full." } else if code == 32 || code == 33 { "Another program is using it." } else if code == 30 || code == 19 { "This place can only be read." } else { "The system said: error $code." }
-        _ => "The system said: $kind."
+        .NotPermitted => "这个位置只能读取。"
+        .NotDir | .IsDir => "文件夹和文件弄混了：磁盘上的东西变了。"
+        .NotEmpty => "文件夹不是空的。"
+        .Other { code } => if code == 28 || code == 112 { "磁盘满了。" } else if code == 32 || code == 33 { "别的程序正在使用它。" } else if code == 30 || code == 19 { "这个位置只能读取。" } else { "系统说：错误 $code。" }
+        _ => "系统说：$kind。"
     }
 }

@@ -361,7 +361,7 @@ test "two clicks lead from Claude to the model on this computer, but not in the 
         let names: Vec<str> = []
         for c in all { names.push(c.label.clone()) }
         // The models as ever, then the other services, then the settings.
-        assert names == ["claude-opus-5-6", "claude-haiku-5-5", "OpenAI", "Ollama", "Settings"]
+        assert names == ["claude-opus-5-6", "claude-haiku-5-5", "OpenAI", "Ollama", "设置"]
         k.tells(.Settings(.Use(3)))
         k.settle()
         assert k.went() == "turn localhost qwen3-coder:30b, models" && k.r.s.menu.is_none() && k.r.s.chat.service.url == agent.LOCAL && k.r.s.chat.models.is_empty()
@@ -383,7 +383,7 @@ test "a list of models that doesn't come still leaves the way to the other servi
         k.tells(.Chat(.Models))
         k.hear(.Models { names: [], trouble: .Some(.WrongKey), known: [] })
         let all = model_choices(k.r.s)
-        assert k.r.s.menu.is_some() && all[0].quiet && all[0].label.contains("refused the key") && all[1].label == "OpenAI"
+        assert k.r.s.menu.is_some() && all[0].quiet && all[0].label.contains("拒绝了该密钥") && all[1].label == "OpenAI"
     }
 }
 
@@ -395,7 +395,7 @@ test "the environment counts more than the file, and is never written into it" {
         k.r.s.recall(json, env)
         assert k.r.s.chat.service.url == "https://api.example.com/v1" && k.r.s.chat.service.model == "special" && k.r.s.chat.service.keyed
         assert first_service(understood(json), env) == k.r.s.chat.service
-        assert env_words(env) == "SCARLET_AI_URL, SCARLET_AI_MODEL and SCARLET_AI_KEY are set. At every start they count more than what is chosen here."
+        assert env_words(env) == "环境变量 SCARLET_AI_URL, SCARLET_AI_MODEL 和 SCARLET_AI_KEY 已设置，每次启动时优先于此处所选服务。"
         k.sets(.Open)
         k.sets(.ThinkAll("high"))
         assert !k.kept().contains("example.com") && !k.kept().contains("special") && understood(k.kept()).effort == "high"

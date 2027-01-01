@@ -15,13 +15,13 @@ priv fn Desk.talks(mut k: Desk, move m: ChatMsg) needs { std.sys.Fs } {
 test "one line says what is sent, what it cost and how full the model is" {
     provide { std.sys.MemFs } {
         let k = paid_desk()?
-        assert k.r.s.sizes() == "To Claude: 1 file, about ${short(k.r.s.outgoing().1)} tokens"
+        assert k.r.s.sizes() == "发给 Claude：1 个文件，约 ${short(k.r.s.outgoing().1)} tokens"
         k.asks("Why?")
         k.hear(.Used { no: 1, used: agent.Used { into: 50_000, cached: 10_000, written: 20_000, out: 1000 } })
         k.hear(.Words { no: 1, text: "So." })
         k.hear(.Done { no: 1, end: .Whole })
         // 20,000 new, 10,000 read again, 20,000 kept and 1,000 written: 8 + 0.2 + 10 + 2 cents.
-        assert k.r.s.chat.talk.cost() == 202_000 && k.r.s.sizes().contains(" · $$0.20 so far · 25% full") && k.r.s.sizes().starts_with("To Claude: 1 file, about 51")
+        assert k.r.s.chat.talk.cost() == 202_000 && k.r.s.sizes().contains(" · 迄今 $$0.20 · 已用 25%") && k.r.s.sizes().starts_with("发给 Claude：1 个文件，约 51")
         // What an older question took doesn't count for this one.
         k.hear(.Used { no: 7, used: agent.Used { into: 50_000 } })
         assert k.r.s.chat.talk.cost() == 202_000
@@ -45,7 +45,7 @@ test "a reply that is asked for again was paid for all the same" {
         k.hear(.Done { no: 1, end: .Failed(.Cut) })
         k.talks(.Retry)
         k.hear(.Used { no: 2, used: agent.Used { into: 1000 } })
-        assert k.r.s.chat.talk.said.len() == 2 && k.r.s.chat.talk.cost() == 8000 && k.r.s.sizes().contains(" · $$0.01 so far · ")
+        assert k.r.s.chat.talk.said.len() == 2 && k.r.s.chat.talk.cost() == 8000 && k.r.s.sizes().contains(" · 迄今 $$0.01 · ")
     }
 }
 
@@ -55,7 +55,7 @@ test "while a busy service is waited for, the window says so, and Escape ends it
         k.asks("Why?")
         assert k.r.s.waiting() == "正在等待 m"
         k.hear(.Waits { no: 1, seconds: 7, busy: true })
-        assert k.r.s.waiting() == "Waiting 7 seconds, api.anthropic.com is busy"
+        assert k.r.s.waiting() == "正在等待 7 秒，api.anthropic.com 正忙"
         k.hear(.Waits { no: 1, seconds: 0, busy: true })
         assert k.r.s.waiting() == "正在等待 m"
         k.hear(.Waits { no: 1, seconds: 1, busy: false })

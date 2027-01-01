@@ -100,7 +100,7 @@ fn state_of(root: str, ends: bool = loose_ends()) -> Option<RepoState> needs { s
     let .Some(r) = (try git.discover(root)).ok() else { return .None }
     let .Some(all) = (try git.status.status(r, git.status.Options {})).ok() else { return .None }
     let at = head_of(r)
-    let branch = ((try git.refs.head_branch(r)).ok() ?? .None) ?? (if at.len() > 8 { at[0..8].clone() } else { "no branch" })
+    let branch = ((try git.refs.head_branch(r)).ok() ?? .None) ?? (if at.len() > 8 { at[0..8].clone() } else { "无分支" })
     let out = RepoState { branch, first: at.is_empty(), changes: [], more: 0, words: "" }
     let same: std.Set<str> = if ends { only_ends(r, all) } else { std.Set.new() }
     for x in all {
@@ -214,10 +214,10 @@ fn marks_between(old: str, new: str) -> Vec<Mark> {
 
 /// Has the installed Git do it. Answers what went wrong, in its words; "" when nothing did.
 fn act(root: str, deed: Deed, env: Vec<str>) -> str needs { std.sys.Fs, std.sys.Process } {
-    if deed is .Stage(rels) { for x in rels { if unsettled(root, x) { return "${name_of(x)} still has the marks of the conflict in it: <<<<<<< and >>>>>>>. Settle them first." } } }
+    if deed is .Stage(rels) { for x in rels { if unsettled(root, x) { return "${name_of(x)} 里还留着冲突的标记：<<<<<<< 和 >>>>>>>。请先解决冲突。" } } }
     let tools = tools_here(["git"], env)
     tools.roots = .Some([root.clone()])
-    let .Some(program) = tools.place("git") else { return "Is Git installed? It wasn't found." }
+    let .Some(program) = tools.place("git") else { return "安装 Git 了吗？没有找到它。" }
     let first = (try git.discover(root)).ok().map({ move r => head_of(r).is_empty() }) ?? false
     for args in words_for(deed, first) {
         let c = std.sys.command(program)
@@ -234,7 +234,7 @@ fn act(root: str, deed: Deed, env: Vec<str>) -> str needs { std.sys.Fs, std.sys.
         } catch {
             std.sys.Nonzero { output } => {
                 let said = std.text.trim(if output.stderr.trim().is_empty() { output.stdout } else { output.stderr })
-                if said.is_empty() { "It ended without a word." } else if said.len() > 600 { "${said[0..said.floor_char_boundary(600)]}…" } else { said }
+                if said.is_empty() { "它结束时没有留下任何输出。" } else if said.len() > 600 { "${said[0..said.floor_char_boundary(600)]}…" } else { said }
             }
             std.sys.IoError { kind, .. } => why(kind)
         }
