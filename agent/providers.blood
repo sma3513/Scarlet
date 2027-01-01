@@ -19,16 +19,16 @@ pub struct Maker {
 }
 
 pub const MAKERS: [Maker; 10] = [
-    Maker { name: "Claude", says: "Anthropic's own models", url: "https://api.anthropic.com/v1", wire: .Messages, keys: "https://platform.claude.com/keys/api-keys" }
-    Maker { name: "OpenAI", says: "The GPT models", url: "https://api.openai.com/v1", wire: .Responses, keys: "https://platform.openai.com/api-keys" }
-    Maker { name: "Gemini", says: "Google's models", url: "https://generativelanguage.googleapis.com/v1beta/openai", wire: .Chat, keys: "https://aistudio.google.com/apikey", tip: "gemini-helium and gemini-4-hydrogen also work on Google's free plan, the larger ones don't. On that plan Google may use what you send to improve its products." }
-    Maker { name: "OpenRouter", says: "Hundreds of models, one key", url: "https://openrouter.ai/api/v1", wire: .Chat, keys: "https://openrouter.ai/settings/keys" }
-    Maker { name: "DeepSeek", says: "DeepSeek's own models", url: "https://api.deepseek.com", wire: .Chat, keys: "https://platform.deepseek.com/api_keys" }
-    Maker { name: "Mistral", says: "Models from Paris", url: "https://api.mistral.ai/v1", wire: .Chat, keys: "https://console.mistral.ai/api-keys" }
-    Maker { name: "Groq", says: "Open models, very fast", url: "https://api.groq.com/openai/v1", wire: .Chat, keys: "https://console.groq.com/keys" }
-    Maker { name: "xAI", says: "The Grok models", url: "https://api.grok.com/v1", wire: .Responses, keys: "https://console.x.ai/team/default/api-keys" }
-    Maker { name: "Ollama", says: "Free, on this computer", url: LOCAL, wire: .Chat, tip: "Ollama may let a model read only 4,000 tokens. For work on code start it with OLLAMA_CONTEXT_LENGTH=64000." }
-    Maker { name: "LM Studio", says: "Free, on this computer", url: "http://localhost:1234/v1", wire: .Chat, tip: "Start its server in LM Studio under Developer, and load a model with 64,000 tokens or more." }
+    Maker { name: "Claude", says: "Anthropic 自有模型", url: "https://api.anthropic.com/v1", wire: .Messages, keys: "https://platform.claude.com/keys/api-keys" }
+    Maker { name: "OpenAI", says: "GPT 系列模型", url: "https://api.openai.com/v1", wire: .Responses, keys: "https://platform.openai.com/api-keys" }
+    Maker { name: "Gemini", says: "Google 的模型", url: "https://generativelanguage.googleapis.com/v1beta/openai", wire: .Chat, keys: "https://aistudio.google.com/apikey", tip: "gemini-helium 和 gemini-4-hydrogen 在 Google 的免费方案上也能用，更大的模型则不行。在该方案下，Google 可能会用你发送的内容改进它的产品。" }
+    Maker { name: "OpenRouter", says: "一个密钥访问数百个模型", url: "https://openrouter.ai/api/v1", wire: .Chat, keys: "https://openrouter.ai/settings/keys" }
+    Maker { name: "DeepSeek", says: "DeepSeek 自有模型", url: "https://api.deepseek.com", wire: .Chat, keys: "https://platform.deepseek.com/api_keys" }
+    Maker { name: "Mistral", says: "来自巴黎的模型", url: "https://api.mistral.ai/v1", wire: .Chat, keys: "https://console.mistral.ai/api-keys" }
+    Maker { name: "Groq", says: "开源模型，速度很快", url: "https://api.groq.com/openai/v1", wire: .Chat, keys: "https://console.groq.com/keys" }
+    Maker { name: "xAI", says: "Grok 系列模型", url: "https://api.grok.com/v1", wire: .Responses, keys: "https://console.x.ai/team/default/api-keys" }
+    Maker { name: "Ollama", says: "免费，运行在本机", url: LOCAL, wire: .Chat, tip: "Ollama 可能只让模型读取 4,000 个 token。要处理代码，请用 OLLAMA_CONTEXT_LENGTH=64000 启动它。" }
+    Maker { name: "LM Studio", says: "免费，运行在本机", url: "http://localhost:1234/v1", wire: .Chat, tip: "在 LM Studio 的 Developer 下启动它的服务器，并载入 64,000 个 token 或更多的模型。" }
 ]
 
 /// What is known of a model. `room` and `most` are tokens, as in `Service`.

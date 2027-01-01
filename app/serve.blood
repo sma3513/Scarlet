@@ -322,10 +322,10 @@ priv fn State.ask_server(mut s: State, k: u64, move what: project.About) -> u64 
 priv fn State.not_there(mut s: State, k: u64) {
     let name = project.lang_name(LANGS[k])
     let words = match s.serve.all[k].stand {
-        .Missing => "There is no server for $name here. To get one: ${project.how_to_get(LANGS[k])}"
-        .Starting | .Again(_) => "The server for $name is still starting."
-        .Broken(why) => "The server for $name ended too often: $why"
-        _ => "The server for $name isn't running. It can be started at the foot of the window."
+        .Missing => "这里没有 $name 的服务器。要获取：${project.how_to_get(LANGS[k])}"
+        .Starting | .Again(_) => "$name 的服务器还在启动中。"
+        .Broken(why) => "$name 的服务器结束得太频繁：$why"
+        _ => "$name 的服务器没有运行。可以在窗口底部启动它。"
     }
     s.say_here(words)
 }
@@ -337,7 +337,7 @@ priv fn State.heard_server(mut s: State, k: u64, move n: project.LangNews, mut c
         .Stand(x) => {
             // One that was stopped here still talks for a moment.
             if s.serve.all[k].unwanted && is_up(x) { return }
-            if x is .Broken(why) { s.tell("The server for ${project.lang_name(LANGS[k])} has ended", "$why It was started again three times. You can start it at the foot of the window.") }
+            if x is .Broken(why) { s.tell("${project.lang_name(LANGS[k])} 的服务器已结束", "$why It was started again three times. You can start it at the foot of the window.") }
             s.serve.all[k].stand = x
             if !is_up(s.serve.all[k].stand) { for i in 0..s.tabs.len() { if s.tabs[i].server() == .Some(k) { s.tabs[i].put_faults([]) } } }
         }
@@ -357,14 +357,14 @@ priv fn State.heard_server(mut s: State, k: u64, move n: project.LangNews, mut c
             let l = Offered { tab, start, asked: d.sel.caret, all: offers, whole: all }
             if s.serve.list is .Some(was) { if was.start == start { l.at = was.at } }
             s.rank_offers(move l)
-            if s.serve.list.is_none() && s.serve.by_key { s.say_here("There is nothing to offer here.") }
+            if s.serve.list.is_none() && s.serve.by_key { s.say_here("这里没有可提供的内容。") }
         }
         .Says { q, tab, rev, from, to, words } => if q == s.serve.for_card {
             s.serve.for_card = 0
             if !s.is_now(tab, rev) { return }
             let by_key = s.serve.by_key
             if words.is_empty() {
-                if by_key && s.serve.card.is_none() { s.say_here("There is nothing to say about this.") }
+                if by_key && s.serve.card.is_none() { s.say_here("关于这个没有什么可说的。") }
                 return
             }
             let t = s.tabs[s.at]
@@ -383,7 +383,7 @@ priv fn State.heard_server(mut s: State, k: u64, move n: project.LangNews, mut c
             s.serve.for_place = 0
             if !s.is_now(tab, rev) { return }
             if places.is_empty() {
-                s.say_here("Nobody knows where this comes from.")
+                s.say_here("没人知道它是从哪来的。")
                 return
             }
             s.open_file(places[0].0, mut c, Place { point: .Some(places[0].1) })
@@ -392,7 +392,7 @@ priv fn State.heard_server(mut s: State, k: u64, move n: project.LangNews, mut c
             s.serve.for_form = 0
             if !s.is_now(tab, rev) { return }
             if edits.is_empty() {
-                s.say_here("There is nothing to change.")
+                s.say_here("没有可改动的内容。")
                 return
             }
             let i = s.at
@@ -400,13 +400,13 @@ priv fn State.heard_server(mut s: State, k: u64, move n: project.LangNews, mut c
             let ours: Vec<text.Edit> = []
             for x in edits { ours.push(text.Edit { from: x.from, to: x.to, text: s.tabs[i].doc.ends_of(x.text) }) }
             let after = text.Sel { anchor: text.moved(sel.anchor, ours), caret: text.moved(sel.caret, ours) }
-            if (try s.tabs[i].doc.apply(rev, ours, after, .Other)).ok().is_none() { s.tell("The text was left as it is", "The server's changes don't fit it.") }
+            if (try s.tabs[i].doc.apply(rev, ours, after, .Other)).ok().is_none() { s.tell("文本保持原样", "服务器的改动与它不相容。") }
         }
         .Nothing { q, tab, why } => {
             let here = s.has_tab() && s.tabs[s.at].id == tab
             if q == s.serve.for_form {
                 s.serve.for_form = 0
-                if here && !why.is_empty() { s.tell("The text was left as it is", why) }
+                if here && !why.is_empty() { s.tell("文本保持原样", why) }
             } else if q == s.serve.for_place || (s.serve.by_key && (q == s.serve.for_card || q == s.serve.for_list)) {
                 if q == s.serve.for_place { s.serve.for_place = 0 }
                 if here && !why.is_empty() { s.say_here(why) }

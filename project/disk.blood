@@ -339,7 +339,7 @@ priv fn is_folder(path: str) -> bool needs { std.sys.Fs } { if (try std.sys.Fs.s
 /// Reads a file. Never fails: what went wrong is an answer too.
 pub fn content_of(path: str) -> Content needs { std.sys.Fs } {
     let st = try { std.sys.Fs.stat(path)? } catch { std.sys.IoError { kind, .. } => return if kind is .NotFound { .Gone } else { .Failed(why(kind)) } }
-    if st.kind is .Dir { return .Failed("It is a folder.") }
+    if st.kind is .Dir { return .Failed("它是一个文件夹。") }
     if st.len > LARGE {
         let head = try { first_of(path, LARGE_SHOWN)? } catch { std.sys.IoError { kind, .. } => return .Failed(why(kind)) }
         // The cut may go through a character.
@@ -442,7 +442,7 @@ priv const TAKEN: str = "There already is something with that name."
 /// What went wrong, for people.
 pub fn why(kind: std.sys.IoKind) -> str {
     match kind {
-        .NotFound => "It is not there any more."
+        .NotFound => "它已经不在那里了。"
         .Denied => "You are not allowed to do that here, or another program is using it."
         .Exists => TAKEN
         .NotPermitted => "This place can only be read."

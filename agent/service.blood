@@ -60,7 +60,7 @@ pub struct Service {
     pub counts: bool = true
 }
 /// What the person calls it.
-pub fn Service.called(s: Service) -> str { if !s.name.is_empty() { s.name.clone() } else if is_here(s.url) { "this computer" } else { host_of(s.url) } }
+pub fn Service.called(s: Service) -> str { if !s.name.is_empty() { s.name.clone() } else if is_here(s.url) { "本机" } else { host_of(s.url) } }
 
 pub const LOCAL: str = "http://localhost:11434/v1"
 

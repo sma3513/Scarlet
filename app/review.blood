@@ -162,7 +162,7 @@ priv fn State.review_does(mut s: State, m: ReviewMsg, mut c: ui.Cmds<Msg>) {
             c.focus(code_id())
         } else {
             // The key that takes one change after the other deletes no file.
-            if yes && s.tabs[s.at].fate is .Goes { s.tell("${s.tabs[s.at].name} is still there", "To delete it, press “Delete the file” under its text.") } else { s.settle_fate(s.at, yes) }
+            if yes && s.tabs[s.at].fate is .Goes { s.tell("${s.tabs[s.at].name} is still there", "要删除它，请按在它文字下方的“删除文件”。") } else { s.settle_fate(s.at, yes) }
             c.focus(code_id())
         } }
         .File { id, yes } => if s.tab_of(id) is .Some(i) {
@@ -300,7 +300,7 @@ fn State.propose(mut s: State, mut step: agent.Step, rel: str, old: str, new: st
     if went { s.tabs[i].fate = .Stays }
     s.tabs[i].put_blocks(text.blocks_between(s.tabs[i].doc.text(), then))
     s.saw(rel, agent.mark_of(then))
-    step.finish("Proposed. ${if went { "It is no longer proposed to delete the file. " } else { "" }}The person sees it as a diff and hasn't decided yet.", "Proposed a change to $rel ${if more > 0 { " +$more" } else { "" }}${if less > 0 { " −$less" } else { "" }}")
+    step.finish("已提议。${if went { "已不再提议删除该文件。" } else { "" }}使用者会看到差异对比，但尚未决定。", "提议改动 $rel ${if more > 0 { " +$more" } else { "" }}${if less > 0 { " −$less" } else { "" }}")
     true
 }
 fn State.mark_seen(s: State, rel: str) -> Option<u64> {
@@ -348,13 +348,13 @@ fn State.on_quick(mut s: State, move m: QuickMsg, mut c: ui.Cmds<Msg>) {
             s.pick = .None
             let rel = project.rel_of(s.root, s.tabs[i].path) ?? s.tabs[i].name.clone()
             if s.tabs[i].at.hidden || agent.is_secret(rel) {
-                s.tell("$rel is not sent", "It may hold secrets, or Git leaves it out. Add it to a chat if the agent should see it.")
+                s.tell("$rel is not sent", "它可能含有密钥，或被 Git 排除在外。如果智能体需要看到它，请把它加入对话。")
                 return
             }
             let span = s.tabs[i].lines_chosen()
             s.tabs[i].follow()
             if !s.tabs[i].is_free(span) {
-                s.tell("There is a proposed change in these lines", "Accept or reject it first.")
+                s.tell("这些行中有提议的改动", "请先接受或拒绝它。")
                 return
             }
             s.tabs[i].quick = .Some(Quick { span: .Some(span) })
@@ -371,7 +371,7 @@ fn State.on_quick(mut s: State, move m: QuickMsg, mut c: ui.Cmds<Msg>) {
         .Send => {
             let .Some(q) = std.mem.take(mut s.tabs[i].quick) else { return }
             if q.no == 0 && !q.words.trim().is_empty() {
-                if s.chat.busy || s.team_wants() != 0 { q.trouble = .Some(("The agent is busy", "Wait for its reply, or stop it.")) } else if q.span is .Some((a, z)) { if !s.tabs[i].is_free((a, z)) { q.trouble = .Some(("There is a proposed change in these lines", "Accept or reject it first.")) } else {
+                if s.chat.busy || s.team_wants() != 0 { q.trouble = .Some(("智能体正忙", "请等待它的回复，或者先把它停下来。")) } else if q.span is .Some((a, z)) { if !s.tabs[i].is_free((a, z)) { q.trouble = .Some(("这些行中有提议的改动", "请先接受或拒绝它。")) } else {
                     s.chat.no += 1
                     q.no = s.chat.no
                     q.reply = ""
@@ -389,7 +389,7 @@ fn State.on_quick(mut s: State, move m: QuickMsg, mut c: ui.Cmds<Msg>) {
         }
     }
 }
-const LOST: (str, str) = ("The lines have changed", "Close this, and choose them again.")
+const LOST: (str, str) = ("这些行已经改动", "请关闭这里，再重新选择。")
 
 /// The chosen lines, or the one with the caret, whole.
 priv fn Tab.lines_chosen(t: Tab) -> (u64, u64) {
@@ -416,7 +416,7 @@ priv fn Tab.quick_talk(t: Tab, root: str, a: u64, z: u64, words: str) -> agent.T
     let last = if z + AROUND < b.len() { b.line_of(b.snap(z + AROUND)) } else { b.lines() - 1 }
     let whole = first == 0 && last + 1 == b.lines()
     let around = agent.Extra { name: name.clone(), from: if whole { 0 } else { first + 1 }, to: if whole { 0 } else { last + 1 }, text: b.slice(b.line_start(first), b.line_end(last)).replace("\r\n", "\n") }
-    agent.Talk { said: [agent.Said { mine: true, text: "Change ${if from == to { "line $from" } else { "lines $from to $to" }} of $name: ${words.trim()}", extras: [around, agent.Extra { name, from, to, text: b.slice(a, z).replace("\r\n", "\n") }] }] }
+    agent.Talk { said: [agent.Said { mine: true, text: "改动 $name 的${if from == to { "第 $from 行" } else { "第 $from 到 $to 行" }}：${words.trim()}", extras: [around, agent.Extra { name, from, to, text: b.slice(a, z).replace("\r\n", "\n") }] }] }
 }
 
 /// News for the box. False when it isn't about it.
@@ -429,7 +429,7 @@ fn State.heard_quick(mut s: State, n: agent.News) -> bool {
         .Model { no, name } => if no == q.no { s.model_heard(name) } else { mine = false }
         .Steps { no, .. } => if no == q.no {
             q.no = 0
-            q.trouble = .Some(("No code came back", "The model asked for something else."))
+            q.trouble = .Some(("没有返回代码", "模型要了别的东西。"))
         } else { mine = false }
         .Done { no, end } => if no == q.no {
             q.no = 0
@@ -456,14 +456,14 @@ priv fn State.take_lines(mut s: State, i: u64, mut q: Quick) -> bool {
     let old = s.tabs[i].doc.buf.slice(a, z)
     let new = agent.code_in(q.reply)
     if new.trim().is_empty() && !q.reply.contains("```") {
-        q.trouble = .Some(("No code came back", "Say it in other words, or try another model."))
+        q.trouble = .Some(("没有返回代码", "请换一种说法，或者试试别的模型。"))
         return false
     }
     // The lines end as they did before.
     if old.ends_with("\n") { if !new.is_empty() && !new.ends_with("\n") { new.push("\n") } } else if new.ends_with("\n") { new = new[0..new.len() - 1].clone() }
     new = s.tabs[i].doc.ends_of(new)
     if new == old {
-        q.trouble = .Some(("Nothing would change", "The model gave back the same lines."))
+        q.trouble = .Some(("不会有任何改动", "模型返回的还是同样那些行。"))
         return false
     }
     let all: Vec<text.Block> = []

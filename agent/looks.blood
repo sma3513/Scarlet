@@ -78,7 +78,7 @@ pub fn look(l: Look, move step: Step, on: () -> bool) -> Option<Seen> needs { st
             let less = a > 1 || z < all
             let out = tagged(Extra { name: rel.clone(), from: if less { a } else { 0 }, to: if less { z } else { 0 }, text: part }, false)
             if less { out.push("The file has $all lines.${if z < all && (to == 0 || z < to) { " Go on with from_line ${z + 1}." } else { "" }}") }
-            step.finish(out.trim(), "Read $rel${if less { ", lines $a to $z" } else { "" }}")
+            step.finish(out.trim(), "已读取 $rel${if less { "，第 $a 到 $z 行" } else { "" }}")
             .Some(Seen { step, saw: .Some((rel.clone(), mark_of(whole))) })
         }
         .List { folder } => {
@@ -96,9 +96,9 @@ pub fn look(l: Look, move step: Step, on: () -> bool) -> Option<Seen> needs { st
                 n += 1
                 if names.len() < LIST_MOST { names.push(rel.clone()) }
             }
-            let out = tagged(Extra { name: if folder.is_empty() { "the files of the project" } else { "the files in $folder" }, text: std.text.join(names, "\n") }, false)
+            let out = tagged(Extra { name: if folder.is_empty() { "项目的文件" } else { "$folder 中的文件" }, text: std.text.join(names, "\n") }, false)
             if n > names.len() { out.push("These are the first $LIST_MOST of $n files. List a folder to see the others.") }
-            step.finish(if n == 0 { "There are no files${place_words(folder)}." } else { out.trim() }, "Listed ${count_of(n, "file")}${place_words(folder)}")
+            step.finish(if n == 0 { "There are no files${place_words(folder)}." } else { out.trim() }, "已列出 ${count_of(n, "个文件")}${place_words(folder)}")
             .Some(Seen { step })
         }
         .Search { words, folder } => {
@@ -114,7 +114,7 @@ pub fn look(l: Look, move step: Step, on: () -> bool) -> Option<Seen> needs { st
             let more = n > PLACES_MOST
             let told = tagged(Extra { name: "places", text: out }, false)
             if more { told.push("There are more than $PLACES_MOST. Look for something rarer, or in one folder.") }
-            step.finish(if n == 0 { "Nothing found." } else { told.trim() }, "Looked for ${in_marks(words)}: ${if more { "more than $PLACES_MOST places" } else if n == 0 { "nothing" } else { "${count_of(n, "place")} in ${count_of(files, "file")}" }}")
+            step.finish(if n == 0 { "Nothing found." } else { told.trim() }, "已查找 ${in_marks(words)}：${if more { "超过 $PLACES_MOST 处" } else if n == 0 { "没有找到" } else { "${count_of(n, "处")}，位于 ${count_of(files, "个文件")}" }}")
             .Some(Seen { step })
         }
         .Not(r, rel) => {
@@ -146,7 +146,13 @@ priv fn put_places(found: scarlet.project.Found, rel: str, mut out: str, mut n: 
     }
 }
 priv fn inside(rel: str, folder: str) -> bool { folder.is_empty() || scarlet.project.is_within(rel, folder) }
-pub fn count_of(n: u64, what: str) -> str { if n == 1 { "1 $what" } else { "$n ${what}s" } }
+/// Counts in words: English nouns get their plural "s", Chinese ones do not need one.
+pub fn count_of(n: u64, what: str) -> str {
+    if n == 1 { return "1 $what" }
+    let last = 0u8
+    for c in std.bytes.of_str(what) { last = c }
+    if (last >= 'a' && last <= 'z') || (last >= 'A' && last <= 'Z') { "$n ${what}s" } else { "$n $what" }
+}
 
 /// The lines from `from` to `to`, as many as are read at once: their text, the first and the last one, and how many there are.
 priv fn lines_of(text: str, from: u64, to: u64) -> (str, u64, u64, u64) {

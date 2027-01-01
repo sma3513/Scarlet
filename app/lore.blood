@@ -93,9 +93,9 @@ fn State.lore_plea(s: State) -> Option<Plea> {
     .Some(Plea {
         of: LORE_CARD
         sign: .Info
-        title: "Use what this project says about itself?"
+        title: "要采用本项目对自身的说明吗？"
         code: std.text.join(s.lore.here, "\n")
-        words: "The agent then follows these files in ${s.folder}. They go along with every question, after Scarlet's own rules, and can't allow the agent anything. Say yes if you trust who wrote them."
+        words: "智能体随后会遵循 ${s.folder} 中的这些文件。它们排在 Scarlet 自身规则之后，随每个问题一同生效，且不允许智能体做任何事。如果你信任它们的作者，请表示同意。"
         choices: [PleaWay { name: "使用它们", msg: .Guest(.Lore(true)), main: true }, PleaWay { name: "此处不启用", msg: .Guest(.Lore(false)), safe: true }]
     })
 }
@@ -116,7 +116,7 @@ fn State.take_skill(mut s: State, mut step: agent.Step, nth: u64, want: agent.Wa
         }
         names.push(x.name.clone())
     } }
-    step.finish(if names.is_empty() { "This project has no skills that you may read." } else { "There is no skill of that name. There are: ${std.text.join(names, ", ")}." }, "There is no such skill in this project", true)
+    step.finish(if names.is_empty() { "此项目没有你可读取的技能。" } else { "没有该名称的技能。有：${std.text.join(names, ", ")}。" }, "此项目中没有该技能", true)
 }
 /// Its text was read, for a step or for the message that begins with its name.
 fn State.heard_skill(mut s: State, nth: u64, no: u64, name: str, move words: std.Result<str, agent.Refusal>, mut c: ui.Cmds<Msg>) {
@@ -141,7 +141,7 @@ fn State.heard_skill(mut s: State, nth: u64, no: u64, name: str, move words: std
     if nth >= s.chat.talk.said[last].steps.len() { return }
     let step = s.chat.talk.said[last].steps[nth].clone()
     match words {
-        .Ok(t) => step.finish(t, "Read how “$name” is done")
+        .Ok(t) => step.finish(t, "阅读“$name”的做法")
         .Err(r) => step.refuse(r, name)
     }
     s.chat.talk.said[last].steps[nth] = step

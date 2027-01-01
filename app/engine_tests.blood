@@ -53,11 +53,11 @@ test "while a busy service is waited for, the window says so, and Escape ends it
     provide { std.sys.MemFs } {
         let k = paid_desk()?
         k.asks("Why?")
-        assert k.r.s.waiting() == "Waiting for m"
+        assert k.r.s.waiting() == "正在等待 m"
         k.hear(.Waits { no: 1, seconds: 7, busy: true })
         assert k.r.s.waiting() == "Waiting 7 seconds, api.anthropic.com is busy"
         k.hear(.Waits { no: 1, seconds: 0, busy: true })
-        assert k.r.s.waiting() == "Waiting for m"
+        assert k.r.s.waiting() == "正在等待 m"
         k.hear(.Waits { no: 1, seconds: 1, busy: false })
         assert k.r.s.waiting() == "Waiting 1 second, api.anthropic.com can't be reached"
         k.r.hit(.Escape)
@@ -108,6 +108,6 @@ test "a talk that is too long isn't sent, and old results go before that" {
             k.hear(.Seen { no, nth: 0, seen: agent.Seen { step } })
         }
         let (_, t) = k.question()
-        assert t.said[1].steps[0].result.starts_with("Taken out to make room: 12 KB of what read_file gave. Read a.rs.") && t.said[t.said.len() - 1].steps[0].result.len() == 12_000
+        assert t.said[1].steps[0].result.starts_with("为腾出空间已移除：read_file 返回的 12 KB 已被移除。Read a.rs。") && t.said[t.said.len() - 1].steps[0].result.len() == 12_000
     }
 }

@@ -56,7 +56,7 @@ test "the page opens from the keyboard, from the commands, from the menu of mode
     provide { std.sys.MemFs } {
         let k = set_desk()?
         k.keys(',')
-        assert k.r.s.settings.open && k.at().contains("Models")
+        assert k.r.s.settings.open && k.at().contains("模型服务")
         k.r.hit(.Escape)
         assert !k.r.s.settings.open && k.r.w.focused() == code_id()
         k.r.ctrl_shift('p')

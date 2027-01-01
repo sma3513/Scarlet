@@ -188,7 +188,7 @@ priv fn draw_status(mut v: ui.View<Msg>, look: Look, s: State) {
         if s.has_tab() && (s.tabs[s.at].page is .Text | .Large(_)) {
             let d = s.tabs[s.at].doc
             let line = d.buf.line_of(d.sel.caret)
-            word(mut v, "at", "Ln ${line + 1}, Col ${d.buf.nth_in_line(d.sel.caret) + 1}", st)
+            word(mut v, "at", "第 ${line + 1} 行，第 ${d.buf.nth_in_line(d.sel.caret) + 1} 列", st)
             let many = d.buf.slice(d.sel.from(), std.num.min(d.sel.to(), d.sel.from() + 100_000))
             if !many.is_empty() { word(mut v, "many", "${count(many)} 项已选中", st) }
             draw_counted(mut v, look, s.tabs[s.at])

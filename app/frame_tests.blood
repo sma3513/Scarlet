@@ -120,7 +120,7 @@ test "the editor keeps its room at every size, whatever the panels were pulled t
 test "a name shows only after the pointer has rested, and goes with it" {
     let r = rig(pretend_state())
     r.turn(.Move { x: 270.0, y: 21.0 })
-    assert r.s.tip.label == "Hide the files" && !r.s.tip.shown
+    assert r.s.tip.label == "隐藏文件栏" && !r.s.tip.shown
     r.turn(.Tick { now_ns: 5_000_000_000 })
     r.turn(.Tick { now_ns: 6_000_000_000 })
     assert r.s.tip.shown

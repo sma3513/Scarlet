@@ -253,7 +253,7 @@ priv fn GuestClient.cancel(mut c: GuestClient) {
 /// Its questions get the answer that there is none.
 priv fn GuestClient.forget_asked(mut c: GuestClient) {
     for (q, id, kind) in std.mem.replace(mut c.asked, []) {
-        if kind is .Choice { c.answer(id, "{\"outcome\":{\"outcome\":\"cancelled\"}}") } else { c.deny(id, -32800, "The person stopped this.") }
+        if kind is .Choice { c.answer(id, "{\"outcome\":{\"outcome\":\"cancelled\"}}") } else { c.deny(id, -32800, "使用者已中止此操作。") }
         c.say(.Never(q))
     }
 }
@@ -339,7 +339,7 @@ priv fn GuestClient.asks(mut c: GuestClient, id: jsonrpc.Id, method: str, p: std
         "fs/read_text_file" => {
             let (path, line, limit) = (p.field("path")?.as_str()?, number_in(p, "line")?, number_in(p, "limit")?)
             if idle {
-                c.deny(id, -32800, "The person stopped this.")
+                c.deny(id, -32800, "使用者已中止此操作。")
                 return true
             }
             c.last_q += 1
@@ -349,7 +349,7 @@ priv fn GuestClient.asks(mut c: GuestClient, id: jsonrpc.Id, method: str, p: std
         _ => {
             let (path, text) = (p.field("path")?.as_str()?, p.field("content")?.as_str()?)
             if idle {
-                c.deny(id, -32800, "The person stopped this.")
+                c.deny(id, -32800, "使用者已中止此操作。")
                 return true
             }
             c.last_q += 1

@@ -64,7 +64,7 @@ test "a command runs after the yes to exactly these words, and the agent gets wh
         let before = all_in("/p")
         let done = k.takes([a_run("cargo test -- --quiet", "To see whether it works"), read("b.rs")])
         assert done[0].did == "Wants to run “cargo test -- --quiet”" && !done[0].done && !done[1].done
-        assert k.asked().0 == "cargo test -- --quiet" && k.asked().1 == "The agent says: “To see whether it works”"
+        assert k.asked().0 == "cargo test -- --quiet" && k.asked().1 == "智能体说：“To see whether it works”"
         assert k.card() == "Run* | Always run this here | Don't run" && k.ran() == "" && k.question().0 == 0
         k.press_card(0)
         assert k.ran() == "[1 /p 120 cargo test -- --quiet]" && k.card() == "" && k.step(0).did == "Running “cargo test -- --quiet”"
@@ -96,7 +96,7 @@ test "a no is told, and nothing ran; a yes to an earlier command doesn't count f
         k.tells(.Run(.Answer(2, .Yes)))
         assert k.ran() == ""
         k.ends(.NotRun("There is no shell."), "")
-        assert k.step(1).refused && k.step(1).result == "It couldn't be started. There is no shell." && k.question().0 > 0
+        assert k.step(1).refused && k.step(1).result == "无法启动。There is no shell." && k.question().0 > 0
     }
 }
 
@@ -110,7 +110,7 @@ test "always is for exactly these words in exactly this project, kept beside the
         k.press_card(1)
         assert k.ran() == "[1 /p 120 npm test]" && k.r.s.allowed_commands() == ["npm test"] && on_disk("/home/app/commands") == "{\"folder\":\"/p\",\"command\":\"npm test\"}\n"
         k.ends(.Code(0), "")
-        assert k.step(0).result == "Exit code 0 after 3.2 s. It printed nothing."
+        assert k.step(0).result == "退出码 0，耗时 3.2 s. It printed nothing。"
         let _ = k.question()
         let done = k.takes([a_run("npm test")])
         assert done[0].did == "Running “npm test”" && k.card() == "" && k.ran() == "[2 /p 120 npm test]"
@@ -225,16 +225,16 @@ test "Stop ends the command, also before it began, and its last words change not
         let k = review_desk()?
         let _ = k.takes([a_run("make")])
         k.tells(.Chat(.Stop))
-        assert k.ran() == "" && k.card() == "" && k.step(0).did == "Not run: “make”" && !k.r.s.chat.busy
+        assert k.ran() == "" && k.card() == "" && k.step(0).did == "未运行：“make”" && !k.r.s.chat.busy
         k.asks("Again")
         let _ = k.question()
         let _ = k.takes([a_run("make all")])
         k.press_card(0)
         assert k.ran() == "[2 /p 120 make all]"
         k.tells(.Chat(.Stop))
-        assert k.ran() == "[stop]" && k.step(0).did == "Stopped “make all”" && k.r.s.chat.talk.said[k.r.s.chat.talk.said.len() - 1].end is .Stopped
+        assert k.ran() == "[stop]" && k.step(0).did == "已停止 “make all”" && k.r.s.chat.talk.said[k.r.s.chat.talk.said.len() - 1].end is .Stopped
         k.ends(.Stopped, "half")
-        assert k.question().0 == 0 && k.step(0).result == "The person stopped it before it ended." && k.r.s.runs.now.is_none() && k.r.s.runs.outs[0].2 == "half"
+        assert k.question().0 == 0 && k.step(0).result == "使用者在它结束之前中止了它。" && k.r.s.runs.now.is_none() && k.r.s.runs.outs[0].2 == "half"
         // Another chat ends one, too.
         k.asks("Again")
         let _ = k.question()
@@ -290,7 +290,7 @@ test "the list of commands has the answers of the card, as long as the card can 
         let k = review_desk()?
         assert answers_listed(k.r.s).is_empty()
         let _ = k.takes([a_run("npm test")])
-        assert answers_listed(k.r.s) == ["Run", "Always run this here", "Don't run"]
+        assert answers_listed(k.r.s) == ["Run", "始终允许在此运行", "Don't run"]
         // Each name means one thing.
         let seen: Vec<str> = []
         for x in commands(k.r.s) {
@@ -313,7 +313,7 @@ test "a command of several lines comes on a card, or back with a reason where th
     provide { std.sys.MemFs } {
         let k = review_desk()?
         let done = k.takes([a_run("echo one\necho two")])
-        assert if std.os.windows() { done[0].refused && done[0].did == "Not run. Here a command has to be one line." && k.card() == "" } else { !done[0].done && k.asked().0 == "echo one\necho two" }
+        assert if std.os.windows() { done[0].refused && done[0].did == "未运行。此处的命令必须是单行。" && k.card() == "" } else { !done[0].done && k.asked().0 == "echo one\necho two" }
         assert k.ran() == ""
     }
 }

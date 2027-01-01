@@ -96,10 +96,10 @@ pub fn State.model(s: State) -> str {
 /// What keeps the form from being kept; "" when nothing does.
 pub fn State.lacks(s: State, f: Form) -> str {
     let p = f.persona()
-    if p.name.is_empty() { return "Give it a name." }
-    for x in s.crew.all { if x.id != p.id && x.name.lower() == p.name.lower() { return "There is already one by this name." } }
-    if p.orders.is_empty() { return "Say what it should do." }
-    if p.orders.len() > agent.ORDERS_MOST { return "The instructions are ${p.orders.len() - agent.ORDERS_MOST} bytes too long." }
+    if p.name.is_empty() { return "给它起个名字。" }
+    for x in s.crew.all { if x.id != p.id && x.name.lower() == p.name.lower() { return "已经有同名的了。" } }
+    if p.orders.is_empty() { return "说明它该做什么。" }
+    if p.orders.len() > agent.ORDERS_MOST { return "说明文字超出了 ${p.orders.len() - agent.ORDERS_MOST} 字节。" }
     ""
 }
 
@@ -170,12 +170,12 @@ priv fn State.open_form(mut s: State, move p: agent.Persona, mut c: ui.Cmds<Msg>
 priv fn State.write_agent(mut s: State) {
     let .Some(f) = std.mem.take(mut s.crew.form) else { return }
     if !f.writing && !f.wish.trim().is_empty() {
-        if s.wanted() != 0 { f.trouble = if s.chat.busy { "The agent is busy. Wait for its reply, or stop it." } else { s.busy_words() } } else {
+        if s.wanted() != 0 { f.trouble = if s.chat.busy { "智能体正忙。请等待它的回复，或者先把它停下来。" } else { s.busy_words() } } else {
             s.chat.no += 1
             s.team.no = s.chat.no
             f.writing = true
             f.trouble = ""
-            s.team.asks.push(.Write { no: s.team.no, task: agent.Task { orders: agent.WRITER.clone(), name: "a writer of instructions", task: f.wish.trim().clone(), hands: .None, to: s.chat.service.clone(), model: s.chat.service.model.clone() } })
+            s.team.asks.push(.Write { no: s.team.no, task: agent.Task { orders: agent.WRITER.clone(), name: "一名指令撰写者", task: f.wish.trim().clone(), hands: .None, to: s.chat.service.clone(), model: s.chat.service.model.clone() } })
         }
     }
     s.crew.form = .Some(f)
@@ -190,7 +190,7 @@ priv fn State.stop_writing(mut s: State) {
 fn State.agent_written(mut s: State, r: agent.Report) {
     let .Some(f) = std.mem.take(mut s.crew.form) else { return }
     f.writing = false
-    if r.trouble.is_some() { f.trouble = trouble_words(r.trouble, s.chat.service) } else if agent.agent_in(r.text) is .Some((name, orders)) { f.take(name, orders) } else { f.trouble = "What came back is no agent. Say it in other words, or try another model." }
+    if r.trouble.is_some() { f.trouble = trouble_words(r.trouble, s.chat.service) } else if agent.agent_in(r.text) is .Some((name, orders)) { f.take(name, orders) } else { f.trouble = "回来的不是一个智能体。请换一种说法，或者试试别的模型。" }
     s.crew.form = .Some(f)
 }
 /// The instructions from before can be had back with Ctrl+Z.
@@ -206,11 +206,11 @@ fn State.take_agent(mut s: State, mut step: agent.Step, want: agent.Want) {
     let .Agent { name, orders } = want else { return }
     let p = agent.Persona { id: 0, name: name.clone(), orders: orders.clone() }.tidy()
     if p.name.is_empty() || p.orders.is_empty() || p.orders.len() > agent.ORDERS_MOST {
-        step.finish("Refused: it needs a name, and instructions of at most ${agent.ORDERS_MOST} bytes.", "No agent was filled in: ${if p.orders.len() > agent.ORDERS_MOST { "its instructions are too long" } else { "its name or its instructions are missing" }}", true)
+        step.finish("拒绝：它需要一个名字，以及不超过 ${agent.ORDERS_MOST} 字节的说明文字。", "未填写智能体：${if p.orders.len() > agent.ORDERS_MOST { "它的说明文字太长" } else { "缺少它的名字或说明文字" }}", true)
         return
     }
     if s.crew.form.is_some() || s.ask.is_some() || s.key.is_some() {
-        step.finish("Refused: something else is open in the window. Show the person the name and the instructions in your answer instead.", "The form for “${p.name}” was not opened, for something else is open", true)
+        step.finish("拒绝：窗口里还开着别的内容。请在回答中直接把名字和说明文字展示给使用者。", "未打开“${p.name}”的表单，因为窗口里还开着别的内容", true)
         return
     }
     s.menu = .None
@@ -221,7 +221,7 @@ fn State.take_agent(mut s: State, mut step: agent.Step, want: agent.Want) {
     f.take(p.name, p.orders)
     s.crew.form = .Some(f)
     s.crew.came = true
-    step.finish("The form for the agent is open, with this name and these instructions in it. The person may change it, and saves it or not.", "Filled in the form for “${p.name}”")
+    step.finish("智能体表单已打开，里面已有这个名字和这些说明文字。使用者可以修改，也可以选择保存或不保存。", "已填写“${p.name}”的表单")
 }
 /// The keyboard follows a form that came by itself.
 fn State.form_came(mut s: State, mut c: ui.Cmds<Msg>) { if std.mem.replace(mut s.crew.came, false) && s.crew.form.is_some() { c.focus(orders_id()) } }

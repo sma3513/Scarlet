@@ -118,14 +118,14 @@ fn draw_plea(mut v: ui.View<Msg>, look: Look, s: State, w: f32) {
                     }
                 } }
             }
-            if p.left > 0 { v.stack("left", ui.Box { h: px(MORE_ROW) }) { v => note_more(mut v, "以及 ${agent.count_of(p.left, "more answer")} 条回复因篇幅原因未列出", 0.0, 0.0, room) } }
+            if p.left > 0 { v.stack("left", ui.Box { h: px(MORE_ROW) }) { v => note_more(mut v, "以及 ${agent.count_of(p.left, "条回复")}因篇幅原因未列出", 0.0, 0.0, room) } }
         }
     }
 }
 priv fn note_more(mut v: ui.View<Msg>, words: str, x: f32, y: f32, room: f32) {
     let _ = v.paint_text(words, ui.PaintText { at: ui.Rect { x, y, w: room, h: MORE_ROW }, color: ink(AMBER), font: card_words_font() })
 }
-priv fn more_rows(n: u64) -> str { "以及 ${agent.count_of(n, "more line")}" }
+priv fn more_rows(n: u64) -> str { "以及 ${agent.count_of(n, "行")}" }
 
 /// A row of something that is shown letter for letter. Letters of scripts that run from right to left turn round what stands between
 /// them, and the font a letter comes from can be wider than ours: so each such run stands by itself, in the order in which it is

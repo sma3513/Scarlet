@@ -50,7 +50,7 @@ priv fn draw_row(mut v: ui.View<Msg>, look: Look, s: State, r: project.Row, i: u
     }
     v.describe_label(r.name)
     let state = if s.git.kinds.get_cloned(r.rel) is .Some(k) { say_kind(k) } else if r.ignored { "被 Git 忽略" } else { "" }
-    v.describe((if on { ui.SELECTED } else { ui.SELECTABLE }) | (if r.dir && r.open { ui.EXPANDED } else { 0u8 }), if r.dir { "${if r.open { "open folder" } else { "folder" }}${if state.is_empty() { "" } else { ", $state" }}" } else { state })
+    v.describe((if on { ui.SELECTED } else { ui.SELECTABLE }) | (if r.dir && r.open { ui.EXPANDED } else { 0u8 }), if r.dir { "${if r.open { "已展开的文件夹" } else { "文件夹" }}${if state.is_empty() { "" } else { "，$state" }}" } else { state })
     let (rel, dir) = (r.rel.clone(), r.dir)
     v.on_input { move e => if e.kind is .Down { button: .Right, .. } { .Send(.MenuOpen { x: e.rect.x + e.x, y: e.rect.y + e.y, of: .Row { rel: rel.clone(), dir } }) } else { .Pass } }
 }

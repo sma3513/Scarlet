@@ -228,7 +228,7 @@ priv fn State.set_aside(mut s: State, json: str) -> str {
     let new = s.settings_words()
     s.jobs.push(.Hold { path: project.in_dir(s.shelf, name), what: "已损坏的设置文件", text: .Some(json.clone()) })
     s.jobs.push(.Hold { path: Shared.Settings.path(s.shelf), what: "此项设置", text: .Some(new.clone()) })
-    s.tell("Your settings could not be read", "设置文件已损坏。Scarlet 将${if s.settings.mine.is_empty() { "starts with fresh settings" } else { "goes on with the settings of this window" }}，原文件已备份为 $name in ${s.shelf}.")
+    s.tell("无法读取你的设置", "设置文件已损坏。Scarlet 将${if s.settings.mine.is_empty() { "starts with fresh settings" } else { "goes on with the settings of this window" }}，原文件已备份为 $name in ${s.shelf}.")
     new
 }
 fn State.settings_words(s: State) -> str { std.json.encode_pretty(Saved { at: s.settings.at, services: s.settings.mine.clone(), effort: s.settings.effort.clone(), start: s.settings.start }) }
@@ -274,7 +274,7 @@ priv fn State.choose_another(mut s: State, named: u64) {
         return
     }
     s.settings.at = if s.owned(named).is_some() { named } else { s.settings.mine[0].id }
-    if s.settings.guest.is_none() { s.tell("Another service answers", "原先选择的服务${if s.settings.unread > 0 { "can't be read by this version of Scarlet" } else { "is not set up any more" }}。从现在起由 ${called(s.base())} 负责回答。") }
+    if s.settings.guest.is_none() { s.tell("另一个服务在应答", "原先选择的服务${if s.settings.unread > 0 { "can't be read by this version of Scarlet" } else { "is not set up any more" }}。从现在起由 ${called(s.base())} 负责回答。") }
 }
 /// Nobody is left who was chosen: whatever answers on this computer does.
 priv fn State.nobody(mut s: State) {
@@ -425,12 +425,12 @@ priv fn Setup.is_changed(f: Setup) -> bool { !f.key.words.is_empty() || !same_se
 /// What keeps it from being used, and where; None when nothing does.
 pub fn Setup.lacks(f: Setup) -> Option<(str, Blank)> {
     let u = tidy_url(f.url).lower()
-    if u.is_empty() { return .Some(("It needs an address.", .Url)) }
-    if !(u.starts_with("https://") || u.starts_with("http://")) || agent.host_of(u).is_empty() || u.contains(" ") { return .Some(("An address looks like https://api.example.com/v1.", .Url)) }
-    if u.starts_with("http://") && !agent.is_here(u) && f.service().keyed { return .Some(("With a key the address has to begin with https.", .Url)) }
-    if f.model.trim().contains(" ") { return .Some(("A model's name has no spaces.", .Model)) }
-    for (i, b) in [(0u64, Blank.Room), (1, Blank.Most)] { if !f.nums[i].trim().is_empty() && tokens_in(f.nums[i]).is_none() { return .Some(("Write a number of tokens, as in 200,000 or 200K.", b)) } }
-    for (i, b) in [(2u64, Blank.Into), (3, Blank.Cached), (4, Blank.Written), (5, Blank.Out)] { if !f.nums[i].trim().is_empty() && agent.millionths(f.nums[i]).is_none() { return .Some(("Write a price in dollars, as in 2.50.", b)) } }
+    if u.is_empty() { return .Some(("需要一个地址。", .Url)) }
+    if !(u.starts_with("https://") || u.starts_with("http://")) || agent.host_of(u).is_empty() || u.contains(" ") { return .Some(("地址应形如 https://api.example.com/v1。", .Url)) }
+    if u.starts_with("http://") && !agent.is_here(u) && f.service().keyed { return .Some(("带密钥时，地址必须以 https 开头。", .Url)) }
+    if f.model.trim().contains(" ") { return .Some(("模型名称中不能有空格。", .Model)) }
+    for (i, b) in [(0u64, Blank.Room), (1, Blank.Most)] { if !f.nums[i].trim().is_empty() && tokens_in(f.nums[i]).is_none() { return .Some(("请填写 token 数量，例如 200,000 或 200K。", b)) } }
+    for (i, b) in [(2u64, Blank.Into), (3, Blank.Cached), (4, Blank.Written), (5, Blank.Out)] { if !f.nums[i].trim().is_empty() && agent.millionths(f.nums[i]).is_none() { return .Some(("请填写以美元计的价格，例如 2.50。", b)) } }
     .None
 }
 /// Which models go into the list: all, or those with all the words that are written.
@@ -487,18 +487,18 @@ pub fn verdict(t: agent.Trial, to: agent.Service) -> Verdict {
             let took = "${std.num.max((ms + 50) / 100, 1) / 10}.${std.num.max((ms + 50) / 100, 1) % 10} s"
             return if tools { Verdict { what: "连接正常。响应耗时 $took，支持工具调用。", fine: true } } else { Verdict { what: "连接正常，但无法调用工具。", why: "它只能谈论代码，无法真正处理代码。若要在项目上工作，请换一个模型。" } }
         }
-        .Names(all) => return Verdict { what: "$who 可正常回答，共有 ${agent.count_of(all.len(), "model")}.", fine: true }
+        .Names(all) => return Verdict { what: "$who 可正常回答，共有 ${agent.count_of(all.len(), "个模型")}。", fine: true }
         .Late => ("未在规定时间内收到回应", if here { "该模型对本机而言可能过大，请改用更小的模型。" } else { "请稍后重试，或改用其他模型。" })
         .Learned(_) => ("$who 要求使用不同的接口格式", "Scarlet 现已按此方式处理。")
         .Stopped => ("测试被中断", "期间执行了其他操作，请再次点击“测试”。")
         .Bad(x) => match x {
-            .NoServer if here => ("Nothing answers on this computer", "是否正在运行 $who？请先启动它，然后再次点击“测试”。")
-            .NoKey => ("$who 需要填写 API 密钥", "Paste one above.")
+            .NoServer if here => ("本机没有响应", "是否正在运行 $who？请先启动它，然后再次点击“测试”。")
+            .NoKey => ("$who 需要填写 API 密钥", "请在上方粘贴一个。")
             .WrongKey => ("$who 拒绝了该密钥（鉴权失败）", "密钥是否完整，且适用于 $who？请重新粘贴，或重新生成一个新密钥。")
             .BadKey => ("该 API 密钥不可能正确", "其中包含密钥不可能含有的字符，请重新粘贴。")
             .BadUrl => ("该接口地址不可能正确", "它应当形如 https://api.example.com/v1。")
-            .NoModel(name) => if name.is_empty() { ("$who 尚未指定模型", if here { "Get one there first, then press Test again." } else { "Write the name of one above." }) } else { ("$who 没有名为 $name", "Choose one from the list.") }
-            .Server(404, _) => ("Nothing is found at this address", "Is it whole, as in https://api.example.com/v1? The format under More may be another one, too.")
+            .NoModel(name) => if name.is_empty() { ("$who 尚未指定模型", if here { "请先在那里获取一个，然后再按“测试”。" } else { "请填写上面某一项的名称。" }) } else { ("$who 没有名为 $name", "请从列表中选一个。") }
+            .Server(404, _) => ("此地址下找不到任何内容", "是否完整（如 https://api.example.com/v1）？“更多”下面的格式也可能另有其他。")
             _ => x.words(to)
         }
     }
@@ -562,7 +562,7 @@ fn State.on_settings(mut s: State, move m: SettingsMsg, mut c: ui.Cmds<Msg>) {
         .Use(id) => {
             s.menu = .None
             if busy {
-                s.tell("The agent is still answering", "Choose another service when it is done.")
+                s.tell("智能体还在回答", "等它结束后请另选一个服务。")
                 return
             }
             s.use_service(id)
@@ -586,7 +586,7 @@ fn State.on_settings(mut s: State, move m: SettingsMsg, mut c: ui.Cmds<Msg>) {
         }
         .Drop(id) => if s.owned(id).is_some() {
             if busy && id == s.settings.at {
-                s.tell("The agent is still answering", "Remove the service when it is done.")
+                s.tell("智能体还在回答", "等它结束后请移除该服务。")
                 return
             }
             s.ask(.Service(id), mut c)
@@ -758,7 +758,7 @@ fn State.holds_up(s: State, f: Setup) -> str {
     if f.lacks() is .Some((why, _)) { return why }
     let why = f.key.lacks()
     if !why.is_empty() { return why }
-    if s.chat.busy && (f.id == 0 || f.id == s.settings.at) { return "The agent is still answering. Save it when that is done." }
+    if s.chat.busy && (f.id == 0 || f.id == s.settings.at) { return "智能体还在回答。等它结束后再保存。" }
     ""
 }
 fn State.save_setup(mut s: State, mut c: ui.Cmds<Msg>) {

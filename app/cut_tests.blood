@@ -51,6 +51,6 @@ test "a card without a no still has one when its command is too long" {
         k.guest_tells(.Asks { q: 1, act: project.Act { id: "t", title: "Build", kind: "execute", command: "x".repeat(CARD_MOST + 1) }, choices: [project.GuestChoice { id: "y", name: "Yes", kind: "allow_once" }] })
         let names: Vec<str> = []
         if k.r.s.plea() is .Some(c) { for x in c.choices { names.push(x.name.clone()) } }
-        assert names == ["Don't allow it"]
+        assert names == ["不允许"]
     }
 }

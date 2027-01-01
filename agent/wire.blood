@@ -124,7 +124,7 @@ priv fn tagged(e: Extra, again: bool) -> str {
     let mark = tag_number(e.text)
     let lines = if e.from == 0 { "" } else { " lines=\"${e.from}-${e.to}\"" }
     let name = e.name.replace("\"", "'").replace("\n", " ")
-    if again { "<file-$mark name=\"$name\"$lines>The same as above.</file-$mark>\n\n" } else { "<file-$mark name=\"$name\"$lines>\n${e.text}${if e.text.ends_with("\n") { "" } else { "\n" }}</file-$mark>\n\n" }
+    if again { "<file-$mark name=\"$name\"$lines>与上面相同。</file-$mark>\n\n" } else { "<file-$mark name=\"$name\"$lines>\n${e.text}${if e.text.ends_with("\n") { "" } else { "\n" }}</file-$mark>\n\n" }
 }
 
 /// A question as it goes out: the end of its address, its body, and a mark of all that the model reads in it.
@@ -448,14 +448,14 @@ pub fn Reader.end(mut r: Reader, gone: Gone, model: str, key: Key, mut out: str)
         return .Failed(.Server(if r.status >= 300 { r.status } else { 0 }, r.quoted(key)))
     }
     // A page of the hotel's network, for one.
-    if r.odd && !r.streamed { return .Failed(.Server(0, "What came back is not a reply.")) }
+    if r.odd && !r.streamed { return .Failed(.Server(0, "回来的内容不是一个回复。")) }
     // A piece is missing, whatever the end says.
     if r.odd { return .Failed(.Cut) }
     match r.finish {
         "" => .Failed(.Cut)
         "length" => .Failed(.Full)
         "window" => .Failed(.TooLong)
-        "content_filter" => .Failed(.Server(0, if r.told.is_empty() { "It held the reply back." } else { r.quoted(key) }))
+        "content_filter" => .Failed(.Server(0, if r.told.is_empty() { "它把回复拦下了。" } else { r.quoted(key) }))
         _ => .Whole
     }
 }

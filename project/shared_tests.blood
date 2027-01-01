@@ -74,7 +74,7 @@ test "an entry is the same however it is written, and comes back as it was" {
 
 priv fn shares(mut d: Disk, path: str, was: str, text: str) -> str needs { std.sys.Fs } {
     let out: str = ""
-    for n in d.work(.Share { path: path.clone(), what: "This choice", was: was.clone(), text: text.clone(), shape: .Lines([]) }) {
+    for n in d.work(.Share { path: path.clone(), what: "此项选择", was: was.clone(), text: text.clone(), shape: .Lines([]) }) {
         out.push(match n { .Shared { text: x, .. } => "holds $x", .NotShared { .. } => "not reached", .NotDone { what, .. } => ", $what", _ => "?" })
     }
     out

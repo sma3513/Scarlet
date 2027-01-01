@@ -85,7 +85,7 @@ test "new problems in the changes go back to the agent before it is done, twice 
         k.done()
         let at = k.r.s.chat.talk.said.len() - 1
         // The new file is empty for the server, and it hasn't said a word about that.
-        assert k.r.s.chat.busy && k.r.s.check_row(at).map({ move x => x.0 }) == .Some("Checking the changes") && k.given_texts().is_empty()
+        assert k.r.s.chat.busy && k.r.s.check_row(at).map({ move x => x.0 }) == .Some("正在检查改动") && k.given_texts().is_empty()
         k.finds("n.rs", [])
         let given = k.given_texts()
         assert given.len() == 2 && given[0].2 == "one\n2\nthree\n" && given[1].2 == "fn n() {}\n" && given[0].1 == given[1].1
@@ -100,7 +100,7 @@ test "new problems in the changes go back to the agent before it is done, twice 
         let (no, talk) = k.question()
         let last = talk.said[talk.said.len() - 1].clone()
         assert no > 0 && last.mine && last.text.contains("These problems are new") && last.extras[0].text == "a.rs:2: error: old trouble\na.rs:2: error: 2 is no word"
-        assert by_itself(last) == .Some("Checked the changes: 2 new problems") && talk.said[at].end is .Whole
+        assert by_itself(last) == .Some("已检查改动：2 new problems") && talk.said[at].end is .Whole
         // The server has the real texts again.
         let back = k.given_texts()
         assert back.len() == 2 && back[0].2 == "one\ntwo\nthree\n" && back[0].1 == k.tab().doc.rev()
@@ -120,7 +120,7 @@ test "new problems in the changes go back to the agent before it is done, twice 
             assert "$round ${k.r.s.chat.busy} ${k.question().0 > 0}" == "$round ${round == 0} ${round == 0}"
         }
         let n = k.r.s.chat.talk.said.len()
-        assert k.r.s.check_row(n - 1) == .Some(("Checked the changes: 1 new problem", false)) && k.r.s.chat.talk.said[n - 1].end is .Whole
+        assert k.r.s.check_row(n - 1) == .Some(("已检查改动：1 new problem", false)) && k.r.s.chat.talk.said[n - 1].end is .Whole
         k.r.show()
     }
 }
@@ -134,7 +134,7 @@ test "changes without new problems are done, with a word about it; a question is
         let rev = k.given_texts()[0].1
         // An answer to a question is there at once.
         k.finds("a.rs", ["old trouble"], rev, true)
-        assert !k.r.s.chat.busy && k.r.s.check_row(k.r.s.chat.talk.said.len() - 1) == .Some(("Checked the changes: no new problems", true)) && k.question().0 == 0
+        assert !k.r.s.chat.busy && k.r.s.check_row(k.r.s.chat.talk.said.len() - 1) == .Some(("已检查改动：no new problems", true)) && k.question().0 == 0
         k.finds("a.rs", ["old trouble"])
         // The proposal still waits, but this reply has nothing to do with it.
         k.asks("Why?")

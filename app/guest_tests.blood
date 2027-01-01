@@ -151,7 +151,7 @@ test "a guest is asked for only when the person trusts it here, and that is kept
                 g.asks_it("Who are you?")
                 assert !g.k.r.s.chat.busy && g.k.r.s.chat.words.text() == "Who are you?" && g.card().starts_with("Let ")
                 assert !g.k.r.s.guest.asks.any { a => a is .Begin(_) }
-                g.answers("Let it work here")
+                g.answers("允许它在此工作")
                 assert g.k.r.s.guest.asks.any { a => a is .Begin(_) }
                 g.k.r.hit(.Enter)
                 assert g.until(l) { s => !s.chat.busy && s.chat.talk.said.len() == 2 }
@@ -270,30 +270,30 @@ test "a guest is chosen and answered with keys alone" {
             }
             let g = l.desk()?
             g.k.r.s.guest.own = ""
-            g.picks("Ask another program")
+            g.picks("询问另一个程序")
             g.k.type_in(l.tool)
             g.k.r.hit(.Enter)
             g.k.settle()
             assert g.card().starts_with("Let python3 work in p?")
-            g.picks("Answer: Let it work here")
+            g.picks("回答：允许它在此工作")
             assert g.card() == ""
             g.k.type_in("edit")
             g.k.r.hit(.Enter)
             assert g.until(l) { s => !s.guest.pleas.is_empty() }
             // A yes that comes with the card was meant for something else: it stands there, and does nothing.
-            g.picks_at_once("Answer: Yes")
-            assert g.k.r.s.is_resting("Answer: Yes") && !g.k.r.s.is_resting("Answer: No") && !g.k.r.s.guest.pleas.is_empty() && g.file("a.txt") == "hello\nworld\n"
+            g.picks_at_once("回答：Yes")
+            assert g.k.r.s.is_resting("回答：Yes") && !g.k.r.s.is_resting("回答：No") && !g.k.r.s.guest.pleas.is_empty() && g.file("a.txt") == "hello\nworld\n"
             g.k.r.hit(.Escape)
             // "Yes, always" stands before it, and isn't what was typed.
-            g.picks("Answer: Yes")
+            g.picks("回答：Yes")
             assert g.until(l) { s => !s.chat.busy }
             assert g.reply() == "[Edit a.txt +1 −1]Chosen: allow" && g.file("a.txt") == "HELLO\nworld\n"
             // Without a card there is nothing to answer, and a program's words never stand alone.
-            for x in commands(g.k.r.s) { assert !x.name.starts_with("Answer: ") }
+            for x in commands(g.k.r.s) { assert !x.name.starts_with("回答：") }
             g.asks_it("edit")
             assert g.until(l) { s => !s.guest.pleas.is_empty() }
             for x in commands(g.k.r.s) { assert x.name != "Yes" && x.name != "No" && x.name != "Yes, always" }
-            g.picks("Answer: No")
+            g.picks("回答：No")
             assert g.until(l) { s => !s.chat.busy }
             assert g.reply().ends_with("Chosen: no") && g.file("a.txt") == "HELLO\nworld\n"
         }
@@ -742,7 +742,7 @@ test "a folder whose programs may run needs no second yes for its words" {
         assert k.r.s.lore.words == "" && k.r.s.plea().is_some()
         k.r.s.serve.trusted.push("/p")
         // A no weighs more, also one from the list of commands.
-        let no = for x in commands(k.r.s) { if x.name == "Don't follow this project's instructions" { break x.msg.clone() } } else { Msg.Nothing }
+        let no = for x in commands(k.r.s) { if x.name == "不遵循本项目的指令文件" { break x.msg.clone() } } else { Msg.Nothing }
         k.tells(no)
         k.reads_lore()
         assert k.r.s.lore.words == "" && k.r.s.lore_allowed() == .Some(false)
@@ -785,7 +785,7 @@ test "the agent gets a skill that the project has, and hears which there are oth
         k.hear(.Steps { no: 1, steps: [a_step("use_skill", "{\"name\":\"ship\"}"), a_step("use_skill", "{\"name\":\"../x\"}")] })
         k.reads_lore()
         let steps = k.r.s.chat.talk.said[1].steps
-        assert steps[0].result.starts_with("Pack it.") && steps[0].did == "Read how “ship” is done" && steps[1].refused && steps[1].result.contains("There are: ship.")
+        assert steps[0].result.starts_with("Pack it.") && steps[0].did == "阅读“ship”的做法" && steps[1].refused && steps[1].result.contains("There are: ship.")
         assert k.r.s.chat.no == 2
         // One that comes late, for a request that is over, does nothing.
         k.tells(.Chat(.Stop))
@@ -807,7 +807,7 @@ test "an agent of the project answers with its own words, only looks when it say
         // Its model is not one that this service has, so the chosen one answers.
         assert ok
         k.hear(.Steps { no: 1, steps: [a_step("run_command", "{\"command\":\"ls\"}"), a_step("propose_file", "{\"path\":\"n.rs\",\"text\":\"\"}")] })
-        for x in k.r.s.chat.talk.said[1].steps { assert x.refused && x.did == "Not done: this agent only looks" }
+        for x in k.r.s.chat.talk.said[1].steps { assert x.refused && x.did == "未完成：该智能体只能查看" }
         assert k.r.s.plea().is_none() && k.r.s.tabs.len() == 1
         for c in crew_choices(k.r.s) { assert !c.label.starts_with("Edit reader") && !c.label.starts_with("Delete") }
         k.tells(.Chat(.Stop))

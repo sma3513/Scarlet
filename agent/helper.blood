@@ -110,7 +110,7 @@ pub fn help(t: Task, to: Service, key: Key, on: () -> bool, tell: (move Beat) ->
                 .Learned { to: x, .. } => way = x
                 .Kept { thoughts: x, .. } => thoughts = x
                 .Forget { .. } => for i in 0..talk.said.len() { talk.said[i].thoughts = Thoughts {} }
-                .Waits { seconds, .. } => if seconds > 0 { tell(.Looks { looks: out.looked.len(), now: "Waiting ${count_of(seconds, "second")} for the service" }) } else { tell(.Looks { looks: out.looked.len(), now: "思考中" }) }
+                .Waits { seconds, .. } => if seconds > 0 { tell(.Looks { looks: out.looked.len(), now: "正在等待服务（${count_of(seconds, "秒")}）" }) } else { tell(.Looks { looks: out.looked.len(), now: "思考中" }) }
                 .Plain { .. } => out.blind = looks_too
                 .Done { end: x, .. } => end = x
                 _ => {}
@@ -158,7 +158,7 @@ pub fn Report.told(r: Report, name: str, why: str) -> str {
     if !why.is_empty() { out.push("The helper did not come to an end: $why${if r.text.is_empty() { "" } else { " This is how far it came:" }}\n\n") }
     if !r.text.is_empty() {
         let cut = r.text.len() > REPORT_MOST
-        out.push(tagged(Extra { name: "report of $name", text: if cut { r.text[0..r.text.floor_char_boundary(REPORT_MOST)].clone() } else { r.text.clone() } }, false))
+        out.push(tagged(Extra { name: "$name 的报告", text: if cut { r.text[0..r.text.floor_char_boundary(REPORT_MOST)].clone() } else { r.text.clone() } }, false))
         if cut { out.push("The report was longer than this.") }
     }
     std.text.trim(out)

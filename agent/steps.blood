@@ -37,18 +37,18 @@ pub fn Step.refuse(mut s: Step, r: Refusal, rel: str) {
     // Where it wanted to go should be seen.
     let name = seen_words(if r is .Outside && !rel.is_empty() { rel.clone() } else { short_name(rel) })
     // Only who may change files has the tool for new ones.
-    let more = if s.name == "propose_edit" && r is .NotThere { " A new file is made with propose_file." } else { "" }
+    let more = if s.name == "propose_edit" && r is .NotThere { " 将通过 propose_file 新建文件。" } else { "" }
     s.finish("$told$more", "${match s.name {
-        "propose_edit" => "No change to $name"
-        "propose_file" => "Not made: $name"
-        "propose_delete" => "Not deleted: $name"
-        "propose_move" => "Not renamed: $name"
-        "run_command" => "Not run"
-        "problems" => "Not looked at: $name"
-        _ => "Not read: $name"
+        "propose_edit" => "未改动 $name"
+        "propose_file" => "未新建：$name"
+        "propose_delete" => "未删除：$name"
+        "propose_move" => "未改名：$name"
+        "run_command" => "未运行"
+        "problems" => "未检查：$name"
+        _ => "未读取：$name"
     }}. $why", true)
 }
-priv fn short_name(rel: str) -> str { if rel.is_empty() { "a file" } else { scarlet.project.name_of(rel) } }
+priv fn short_name(rel: str) -> str { if rel.is_empty() { "一个文件" } else { scarlet.project.name_of(rel) } }
 
 /// A step in Scarlet's own words. The places are inside the project; whether they may be seen is still to be checked.
 @derive(Eq, Show)
@@ -123,30 +123,30 @@ pub enum Refusal {
 /// For the model, and for the person.
 pub fn Refusal.words(r: Refusal, rel: str) -> (str, str) {
     match r {
-        .Outside => ("Refused: \"$rel\" is outside the project. Paths begin in the project's folder, like \"src/main.rs\".", "The path leaves the project.")
-        .Secret => ("Refused: $rel may hold a key or a password. Only the person can add it to the chat.", "It may hold secrets.")
-        .Hidden => ("Refused: Git leaves $rel out, so it isn't shown to you. Only the person can add it to the chat.", "Git leaves it out.")
-        .Link => ("Refused: $rel is a link, and links are not followed.", "It is a link.")
-        .NotThere => ("There is no file $rel. list_files tells which there are.", "There is no such file.")
-        .There => ("Refused: $rel is there already. To change a file, read it and use propose_edit.", "It is there already.")
-        .Name => ("Refused: $rel can't be the place of a file here. Write folders exactly as list_files does, and leave out what some systems don't allow in names.", "No file can have that name here.")
-        .Folder => ("$rel is a folder. Use list_files.", "It is a folder.")
-        .NotText => ("$rel is not a text file.", "It is not text.")
-        .TooLarge => ("$rel is too large for this.", "It is too large.")
-        .NotRead => ("Refused: read $rel with read_file before you change it.", "The agent hadn't read it.")
-        .Changed => ("Refused: $rel changed since you read it. Read it again, then propose the change anew.", "It changed since the agent read it.")
-        .Torn => ("Refused: $rel changed on the disk while it was being edited. The person has to choose first which one counts.", "It changed on the disk, too.")
-        .Missing => ("Refused: old_text is not in $rel. It has to be there letter for letter, spaces and line ends included. Read the file again.", "The old text is not in the file.")
-        .Many(n) => ("Refused: old_text is in $rel $n times. Give more lines around it, so that it is there only once.", "The old text is there $n times.")
-        .NoOld => ("Refused: old_text is empty. Give the exact lines that shall be replaced.", "It didn't say what to replace.")
-        .Same => ("Refused: new_text is the same as old_text.", "Nothing would change.")
-        .Unseen => ("Refused: the command holds characters that the person couldn't see, like tabs, escapes, special spaces or marks that turn the direction of writing. Write it with plain letters, spaces and line breaks.", "The command holds something that can't be shown.")
-        .Device => ("Refused: Windows keeps names like CON, PRN, AUX, NUL, COM1 and LPT1 for devices, also with an ending, and a project should work there too. Choose another name than $rel.", "Windows keeps that name for a device.")
-        .Signs => ("Refused: the name holds characters that the person couldn't see, or marks that turn the direction of writing. Write it with plain letters.", "The name holds something that can't be shown.")
-        .Long => ("Refused: the command is longer than ${COMMAND_MOST / 1000} KB, and the person has to read all of it before it runs. Propose a script with propose_file and run that, or take smaller steps.", "The command is too long to read before saying yes.")
-        .Lines => ("Refused: on this system a command is one line. Join the parts with &&.", "Here a command has to be one line.")
-        .Odd => ("The arguments can't be read. They have to be JSON with the fields of the tool.", "The step can't be understood.")
-        .Enough => ("Not done: one request may take $STEPS_MOST steps, and they are used up. Say what you found so far.", "One request may take $STEPS_MOST steps.")
+        .Outside => ("Refused: \"$rel\" is outside the project. Paths begin in the project's folder, like \"src/main.rs\".", "这个路径超出了项目范围。")
+        .Secret => ("Refused: $rel may hold a key or a password. Only the person can add it to the chat.", "它可能含有密钥。")
+        .Hidden => ("Refused: Git leaves $rel out, so it isn't shown to you. Only the person can add it to the chat.", "Git 把它排除在外。")
+        .Link => ("Refused: $rel is a link, and links are not followed.", "它是一个链接。")
+        .NotThere => ("There is no file $rel. list_files tells which there are.", "没有这样的文件。")
+        .There => ("Refused: $rel is there already. To change a file, read it and use propose_edit.", "它已经存在了。")
+        .Name => ("Refused: $rel can't be the place of a file here. Write folders exactly as list_files does, and leave out what some systems don't allow in names.", "这里不能用那个名字作为文件名。")
+        .Folder => ("$rel is a folder. Use list_files.", "它是一个文件夹。")
+        .NotText => ("$rel is not a text file.", "它不是文本。")
+        .TooLarge => ("$rel is too large for this.", "它太大了。")
+        .NotRead => ("Refused: read $rel with read_file before you change it.", "智能体还没有读过它。")
+        .Changed => ("Refused: $rel changed since you read it. Read it again, then propose the change anew.", "智能体读过之后它又变了。")
+        .Torn => ("Refused: $rel changed on the disk while it was being edited. The person has to choose first which one counts.", "它在磁盘上也变了。")
+        .Missing => ("Refused: old_text is not in $rel. It has to be there letter for letter, spaces and line ends included. Read the file again.", "旧文本不在文件里。")
+        .Many(n) => ("Refused: old_text is in $rel $n times. Give more lines around it, so that it is there only once.", "旧文本在文件里出现了 $n 次。")
+        .NoOld => ("Refused: old_text is empty. Give the exact lines that shall be replaced.", "它没说清要替换什么。")
+        .Same => ("Refused: new_text is the same as old_text.", "不会有任何改动。")
+        .Unseen => ("Refused: the command holds characters that the person couldn't see, like tabs, escapes, special spaces or marks that turn the direction of writing. Write it with plain letters, spaces and line breaks.", "命令中含有无法显示的内容。")
+        .Device => ("Refused: Windows keeps names like CON, PRN, AUX, NUL, COM1 and LPT1 for devices, also with an ending, and a project should work there too. Choose another name than $rel.", "Windows 把那个名字留给设备了。")
+        .Signs => ("Refused: the name holds characters that the person couldn't see, or marks that turn the direction of writing. Write it with plain letters.", "名字中含有无法显示的内容。")
+        .Long => ("Refused: the command is longer than ${COMMAND_MOST / 1000} KB, and the person has to read all of it before it runs. Propose a script with propose_file and run that, or take smaller steps.", "命令太长，得先读完才能决定。")
+        .Lines => ("Refused: on this system a command is one line. Join the parts with &&.", "在这里命令必须写成一行。")
+        .Odd => ("The arguments can't be read. They have to be JSON with the fields of the tool.", "无法理解这一步。")
+        .Enough => ("Not done: one request may take $STEPS_MOST steps, and they are used up. Say what you found so far.", "一次请求最多 $STEPS_MOST 步。")
     }
 }
 
@@ -290,24 +290,24 @@ priv fn number(c: std.json.Cursor, key: str) -> u64 fails { std.json.Bad } {
 /// What is being done, for the person, while it is.
 pub fn Want.doing(w: Want) -> str {
     match w {
-        .List { folder } => "Listing the files${place_words(folder)}"
-        .Read { rel, .. } => "Reading $rel"
-        .Search { words, .. } => "Looking for ${in_marks(words)}"
-        .Edit { rel, .. } => "Proposing a change to $rel"
-        .Make { rel, .. } => "Proposing the new file $rel"
-        .Remove { rel } => "Proposing to delete $rel"
-        .Move { rel, to } => "Proposing to rename $rel to $to"
-        .Run { command, .. } => "Running ${in_marks(command)}"
-        .Problems { rel } => if rel.is_empty() { "Looking for problems" } else { "Looking for problems in $rel" }
-        .Helper { name, .. } => "$name is at work"
-        .Agent { .. } => "Filling in the form for an agent"
-        .Skill { name } => "Reading how ${in_marks(name)} is done"
-        .Not(_, _) => "Checking a step"
+        .List { folder } => "正在列出文件${place_words(folder)}"
+        .Read { rel, .. } => "正在读取 $rel"
+        .Search { words, .. } => "正在查找 ${in_marks(words)}"
+        .Edit { rel, .. } => "正在提出对 $rel 的改动"
+        .Make { rel, .. } => "正在提出新文件 $rel"
+        .Remove { rel } => "正在提出删除 $rel"
+        .Move { rel, to } => "正在提出将 $rel 改名为 $to"
+        .Run { command, .. } => "正在运行 ${in_marks(command)}"
+        .Problems { rel } => if rel.is_empty() { "正在查找问题" } else { "正在查找 $rel 中的问题" }
+        .Helper { name, .. } => "$name 正在干活"
+        .Agent { .. } => "正在填写智能体表单"
+        .Skill { name } => "正在阅读 ${in_marks(name)} 的实现方式"
+        .Not(_, _) => "正在检查一个步骤"
     }
 }
 /// Whether the next steps may begin before this one is done.
 pub fn Want.is_apart(w: Want) -> bool { w is .List { .. } | .Read { .. } | .Search { .. } | .Helper { .. } }
-fn place_words(folder: str) -> str { if folder.is_empty() { "" } else { " in $folder" } }
+fn place_words(folder: str) -> str { if folder.is_empty() { "" } else { "（位于 $folder）" } }
 /// Words that somebody else wrote, on one line and not too long.
 pub fn in_marks(words: str) -> str {
     let w = std.text.join(std.text.split_whitespace(words), " ")
@@ -389,9 +389,9 @@ pub struct Tool { pub name: str, pub about: str, pub takes: str }
 pub fn tools(h: Hands) -> Vec<Tool> {
     if h is .None | .Lines { return [] }
     let out = [
-        Tool { name: "list_files", about: "The files of the open project, or of one folder in it.", takes: "{\"type\":\"object\",\"properties\":{\"path\":{\"type\":\"string\",\"description\":\"A folder of the project, like src. Leave it out for all files.\"}}}" }
-        Tool { name: "read_file", about: "The text of a file of the project.", takes: "{\"type\":\"object\",\"properties\":{\"path\":{\"type\":\"string\",\"description\":\"The file, like src/main.rs\"},\"from_line\":{\"type\":\"integer\",\"description\":\"The first line, counted from 1. Leave it out to begin at the top.\"},\"to_line\":{\"type\":\"integer\",\"description\":\"The last line. Leave it out to read on to the end.\"}},\"required\":[\"path\"]}" }
-        Tool { name: "search", about: "The lines of the project that hold some words. Capitals don't matter.", takes: "{\"type\":\"object\",\"properties\":{\"words\":{\"type\":\"string\",\"description\":\"The words, exactly as they stand in the file. No patterns.\"},\"path\":{\"type\":\"string\",\"description\":\"A folder to look in. Leave it out to look everywhere.\"}},\"required\":[\"words\"]}" }
+        Tool { name: "list_files", about: "当前打开项目中的文件，或其中某个文件夹里的文件。", takes: "{\"type\":\"object\",\"properties\":{\"path\":{\"type\":\"string\",\"description\":\"A folder of the project, like src. Leave it out for all files.\"}}}" }
+        Tool { name: "read_file", about: "项目中某个文件的文本内容。", takes: "{\"type\":\"object\",\"properties\":{\"path\":{\"type\":\"string\",\"description\":\"The file, like src/main.rs\"},\"from_line\":{\"type\":\"integer\",\"description\":\"The first line, counted from 1. Leave it out to begin at the top.\"},\"to_line\":{\"type\":\"integer\",\"description\":\"The last line. Leave it out to read on to the end.\"}},\"required\":[\"path\"]}" }
+        Tool { name: "search", about: "项目中包含指定词语的代码行。不区分大小写。", takes: "{\"type\":\"object\",\"properties\":{\"words\":{\"type\":\"string\",\"description\":\"The words, exactly as they stand in the file. No patterns.\"},\"path\":{\"type\":\"string\",\"description\":\"A folder to look in. Leave it out to look everywhere.\"}},\"required\":[\"words\"]}" }
     ]
     if h is .Reads { return out }
     out.push(helper_tool())
@@ -400,18 +400,18 @@ pub fn tools(h: Hands) -> Vec<Tool> {
         return out
     }
     out.push(agent_tool())
-    out.push(Tool { name: "propose_edit", about: "Proposes a change to a file that you have read. The person sees it as a diff and accepts or rejects it; the file on the disk stays as it is.", takes: "{\"type\":\"object\",\"properties\":{\"path\":{\"type\":\"string\",\"description\":\"The file, like src/main.rs\"},\"old_text\":{\"type\":\"string\",\"description\":\"The exact text to replace, letter for letter, with enough lines around it that it is in the file only once.\"},\"new_text\":{\"type\":\"string\",\"description\":\"The text to put in its place.\"}},\"required\":[\"path\",\"old_text\",\"new_text\"]}" })
+    out.push(Tool { name: "propose_edit", about: "对你已读过的文件提出改动。用户会以差异对比的形式看到它，并决定接受或拒绝；磁盘上的文件保持不变。", takes: "{\"type\":\"object\",\"properties\":{\"path\":{\"type\":\"string\",\"description\":\"The file, like src/main.rs\"},\"old_text\":{\"type\":\"string\",\"description\":\"The exact text to replace, letter for letter, with enough lines around it that it is in the file only once.\"},\"new_text\":{\"type\":\"string\",\"description\":\"The text to put in its place.\"}},\"required\":[\"path\",\"old_text\",\"new_text\"]}" })
     for x in [
-        Tool { name: "propose_file", about: "Proposes a new file with its whole text. The person sees it as a diff, and it is on the disk only after they accepted and saved it.", takes: "{\"type\":\"object\",\"properties\":{\"path\":{\"type\":\"string\",\"description\":\"Where it shall be, like src/new.rs. Folders that aren't there are made.\"},\"text\":{\"type\":\"string\",\"description\":\"All that shall be in it.\"}},\"required\":[\"path\",\"text\"]}" }
-        Tool { name: "propose_delete", about: "Proposes to delete a file. It goes only when the person accepts.", takes: "{\"type\":\"object\",\"properties\":{\"path\":{\"type\":\"string\",\"description\":\"The file, like src/old.rs. No folders.\"}},\"required\":[\"path\"]}" }
-        Tool { name: "propose_move", about: "Proposes to give a file another name or place. Until the person accepts, it stays where it is.", takes: "{\"type\":\"object\",\"properties\":{\"path\":{\"type\":\"string\",\"description\":\"The file as it is now, like src/old.rs\"},\"to\":{\"type\":\"string\",\"description\":\"Where it shall be, from the project's folder on, like src/new.rs\"}},\"required\":[\"path\",\"to\"]}" }
+        Tool { name: "propose_file", about: "提出一个全新文件及其完整内容。用户会以差异对比的形式看到它，只有在接受并保存后才会写入磁盘。", takes: "{\"type\":\"object\",\"properties\":{\"path\":{\"type\":\"string\",\"description\":\"Where it shall be, like src/new.rs. Folders that aren't there are made.\"},\"text\":{\"type\":\"string\",\"description\":\"All that shall be in it.\"}},\"required\":[\"path\",\"text\"]}" }
+        Tool { name: "propose_delete", about: "提议删除某个文件。只有用户接受后才会真正删除。", takes: "{\"type\":\"object\",\"properties\":{\"path\":{\"type\":\"string\",\"description\":\"The file, like src/old.rs. No folders.\"}},\"required\":[\"path\"]}" }
+        Tool { name: "propose_move", about: "提议为文件改名或移动位置。在用户接受之前，文件保持原位。", takes: "{\"type\":\"object\",\"properties\":{\"path\":{\"type\":\"string\",\"description\":\"The file as it is now, like src/old.rs\"},\"to\":{\"type\":\"string\",\"description\":\"Where it shall be, from the project's folder on, like src/new.rs\"}},\"required\":[\"path\",\"to\"]}" }
         Tool { name: "run_command", about: "Runs one command in the project's folder with ${if on_windows() { "cmd.exe" } else { "sh" }}, and gives you its exit code and what it printed. The person sees the command and decides whether it runs. Use it to build, to test and to look at results. It gets no input, so nothing that asks questions. Servers and watchers never end: tell the person to start those in the terminal. Files are not made or changed with it: propose those, for they can be reviewed.", takes: "{\"type\":\"object\",\"properties\":{\"command\":{\"type\":\"string\",\"description\":\"Exactly what is run\"},\"why\":{\"type\":\"string\",\"description\":\"What it is for, in a few words for the person\"},\"seconds\":{\"type\":\"integer\",\"description\":\"How long it may take. 120 if you leave it out, 600 at most.\"}},\"required\":[\"command\",\"why\"]}" }
         problems_tool()
     ] { out.push(x.clone()) }
     out.push(Tool { name: "use_skill", about: "The project's own instructions for a kind of work, by a name from its list. Without such a list there are none.", takes: "{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"}},\"required\":[\"name\"]}" })
     out
 }
-priv fn problems_tool() -> Tool { Tool { name: "problems", about: "What the language servers find wrong in a file, or in all open files: errors and warnings with their lines, your proposals not counted. Quicker than a build.", takes: "{\"type\":\"object\",\"properties\":{\"path\":{\"type\":\"string\",\"description\":\"The file, like src/main.rs. Leave it out for all open files.\"}}}" } }
+priv fn problems_tool() -> Tool { Tool { name: "problems", about: "语言服务器在某个文件或所有打开文件中发现的问题：错误与警告及其行号（不计入你自己提出的改动）。比完整构建更快。", takes: "{\"type\":\"object\",\"properties\":{\"path\":{\"type\":\"string\",\"description\":\"The file, like src/main.rs. Leave it out for all open files.\"}}}" } }
 priv fn on_windows() -> bool { std.path.host_flavor() is .Windows }
 /// Bytes that the tools add to what is sent.
 pub fn tools_weight(h: Hands) -> u64 {

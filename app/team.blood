@@ -26,7 +26,7 @@ pub struct Check {
     pub no: u64
     /// The folder it was made in: its findings belong there.
     pub root: str
-    /// What is checked, as in "Checking the changes".
+    /// What is checked, as in "正在检查改动".
     pub what: str
     pub now: str = "思考中"
     pub looks: u64 = 0
@@ -49,7 +49,7 @@ pub enum CheckOf { Changes, File, Commit }
 
 pub enum TeamMsg {
     Heard(HelpNews)
-    /// "Plan first", on or off.
+    /// "先出方案", on or off.
     Plan
     /// With the keyboard in the box.
     PlanNow
@@ -103,7 +103,7 @@ fn State.on_team(mut s: State, move m: TeamMsg, mut c: ui.Cmds<Msg>) {
         }
         .DoIt => if s.has_plan() && !s.is_too_early(PLAN_CARD) {
             s.team.plan = false
-            s.say_this("Do it: carry out the plan.", mut c)
+            s.say_this("照做：执行这个方案。", mut c)
         }
         .Say(words) => s.say_this(words, mut c)
         .Read { i, nth } => {
@@ -132,7 +132,7 @@ fn State.on_team(mut s: State, move m: TeamMsg, mut c: ui.Cmds<Msg>) {
             } }
             if n == 0 || !s.may_say() { return }
             s.team.check = .None
-            s.say_this("Fix ${if n == 1 { "this bug" } else { "these bugs" }}. Look at each one first: if it is none, say so instead of changing anything.$words", mut c)
+            s.say_this("修复${if n == 1 { "这个问题" } else { "这些问题" }}。请先逐个查看：如果其中没有，请直接说明，而不要改动任何东西。$words", mut c)
         }
         .Roll { dy, most } => if std.mem.take(mut s.team.check) is .Some(x) {
             x.top = std.f32.clamp(x.top + dy, 0.0, most)
@@ -156,11 +156,11 @@ fn State.on_team(mut s: State, move m: TeamMsg, mut c: ui.Cmds<Msg>) {
 fn State.take_helper(mut s: State, mut step: agent.Step, nth: u64, want: agent.Want) {
     let .Helper { name, orders, task, model } = want else { return }
     if task.trim().is_empty() || orders.len() + task.len() > agent.ORDERS_MOST * 2 {
-        step.finish(if task.trim().is_empty() { "Refused: say in “task” what the helper shall find out." } else { "Refused: that is too long. Tell it in fewer words." }, "$name\n\nNot started: ${if task.trim().is_empty() { "it was given nothing to do" } else { "its instructions were too long" }}", true)
+        step.finish(if task.trim().is_empty() { "拒绝：请在“任务”里说明助手要查清什么。" } else { "拒绝：这太长了。请用更少的话说。" }, "$name\n\nNot started: ${if task.trim().is_empty() { "it was given nothing to do" } else { "its instructions were too long" }}", true)
         return
     }
     if s.chat.talk.helpers(nth) >= agent.HELPERS_MOST {
-        step.finish("Refused: one request may have ${agent.HELPERS_MOST} helpers, and they are used up. Go on with what you know, or look yourself.", "$name\n\nNot started: one request may have ${agent.HELPERS_MOST} 个助手", true)
+        step.finish("拒绝：一次请求最多只能有 ${agent.HELPERS_MOST} 个助手，而它们已经用完了。请就凭已知的内容继续，或者自己去看。", "$name\n\nNot started: one request may have ${agent.HELPERS_MOST} 个助手", true)
         return
     }
     step.did = "$name\n\nWaiting for its turn"
@@ -185,17 +185,17 @@ pub fn line_in(did: str, n: u64) -> str {
 /// All of it, to read.
 priv fn helper_words(x: agent.Step) -> str {
     let out: str = ""
-    if x.done { out.push("--- ${if x.refused { "What happened" } else { "Report" }}\n\n${agent.untagged(x.result)}\n\n") }
-    if x.want() is .Helper { orders, task, .. } { out.push("--- What it was told\n\n${orders.trim()}\n\n${task.trim()}\n\n") }
+    if x.done { out.push("--- ${if x.refused { "发生了什么" } else { "报告" }}\n\n${agent.untagged(x.result)}\n\n") }
+    if x.want() is .Helper { orders, task, .. } { out.push("--- 交给它的任务\n\n${orders.trim()}\n\n${task.trim()}\n\n") }
     let looked: str = ""
     let rows = x.did.split("\n")
     for i in 3..std.num.max(rows.len(), 3) { looked.push("${rows[i]}\n") }
-    if !looked.is_empty() { out.push("--- What it looked at\n\n$looked\n") } else if !x.done { out.push("--- Right now\n\n${line_in(x.did, 2)}\n") }
-    if x.used.into + x.used.out > 0 { out.push("--- What it took\n\n${agent.count_of(x.used.into + x.used.out, "token")}\n") }
+    if !looked.is_empty() { out.push("--- 它查看的内容\n\n$looked\n") } else if !x.done { out.push("--- 此刻\n\n${line_in(x.did, 2)}\n") }
+    if x.used.into + x.used.out > 0 { out.push("--- 花费\n\n${agent.count_of(x.used.into + x.used.out, "token")}\n") }
     out.trim_end()
 }
 /// How long something took, in words.
-fn took_words(ms: u64) -> str { if ms < 1000 { "under 1 s" } else if ms < 60_000 { "${ms / 1000} s" } else { "${ms / 60_000} min ${ms / 1000 % 60} s" } }
+fn took_words(ms: u64) -> str { if ms < 1000 { "不到 1 秒" } else if ms < 60_000 { "${ms / 1000} s" } else { "${ms / 60_000} min ${ms / 1000 % 60} s" } }
 
 priv fn State.heard_team(mut s: State, move n: HelpNews) {
     match move n {
@@ -231,7 +231,7 @@ priv fn State.heard_team(mut s: State, move n: HelpNews) {
         .NoCheck { no, why } => if s.team.no == no && no != 0 {
             s.team.no = 0
             s.team.check = .None
-            s.tell("Nothing to check", why)
+            s.tell("没有可检查的内容", why)
         }
         .Written { no, report } => if s.team.no == no && no != 0 {
             s.team.no = 0
@@ -248,7 +248,7 @@ priv fn State.has_helper(s: State, no: u64, nth: u64) -> bool {
 priv fn State.helper_says(mut s: State, nth: u64, looks: u64, now: str) {
     let last = s.chat.talk.said.len() - 1
     let name = name_in(s.chat.talk.said[last].steps[nth])
-    s.chat.talk.said[last].steps[nth].did = "$name\n${if looks == 0 { "" } else { agent.count_of(looks, "look") }}\n$now"
+    s.chat.talk.said[last].steps[nth].did = "$name\n${if looks == 0 { "" } else { agent.count_of(looks, "处查看") }}\n$now"
 }
 priv fn State.helper_done(mut s: State, nth: u64, r: agent.Report) {
     let last = s.chat.talk.said.len() - 1
@@ -258,8 +258,8 @@ priv fn State.helper_done(mut s: State, nth: u64, r: agent.Report) {
     for (k, at) in s.team.began { if k == nth { from = at } }
     let why = trouble_words(r.trouble, s.chat.service)
     let told = r.told(name, why)
-    let short = if !why.is_empty() { why } else if r.blind { "Saw nothing: ${r.model} can't use tools" } else { agent.first_words(r.text) }
-    step.finish(told, "$name\n${agent.count_of(r.looked.len(), "look")}, ${took_words(if s.now > from { s.now - from } else { 0 })}\n$short${if r.looked.is_empty() { "" } else { "\n${std.text.join(r.looked, "\n")}" }}", !why.is_empty() || r.blind)
+    let short = if !why.is_empty() { why } else if r.blind { "什么都没看到：${r.model} 无法使用工具" } else { agent.first_words(r.text) }
+    step.finish(told, "$name\n${agent.count_of(r.looked.len(), "处查看")}, ${took_words(if s.now > from { s.now - from } else { 0 })}\n$short${if r.looked.is_empty() { "" } else { "\n${std.text.join(r.looked, "\n")}" }}", !why.is_empty() || r.blind)
     step.out = false
     s.chat.talk.said[last].steps[nth] = step
 }
@@ -267,8 +267,8 @@ priv fn State.helper_done(mut s: State, nth: u64, r: agent.Report) {
 fn trouble_words(t: Option<agent.Trouble>, to: agent.Service) -> str {
     match t {
         .None => ""
-        .Some(.Enough) => "It looked ${agent.LOOKS_MOST} times and still wanted more."
-        .Some(.Missed) => "Its answer was empty."
+        .Some(.Enough) => "它已经看了 ${agent.LOOKS_MOST} 次，却还想要更多。"
+        .Some(.Missed) => "它的回答是空的。"
         .Some(x) => {
             let (what, why) = x.words(to)
             "$what. $why"
@@ -304,9 +304,9 @@ pub fn State.has_plan(s: State) -> bool {
 const PLAN_CARD: str = "plan"
 fn State.team_plea(s: State) -> Option<Plea> {
     if !s.has_plan() { return .None }
-    .Some(Plea { of: PLAN_CARD, sign: .Check, title: "Is this the plan?", words: "Nothing was changed yet, and every change will still wait for your Accept.", choices: [
-        PleaWay { name: "Do it", msg: .Team(.DoIt), main: true }
-        PleaWay { name: "Change the plan", msg: .Team(.PlanNow), safe: true }
+    .Some(Plea { of: PLAN_CARD, sign: .Check, title: "这就是方案吗？", words: "目前还没有任何改动，每一处改动都会等你确认。", choices: [
+        PleaWay { name: "照做", msg: .Team(.DoIt), main: true }
+        PleaWay { name: "修改方案", msg: .Team(.PlanNow), safe: true }
     ] })
 }
 
@@ -315,20 +315,20 @@ fn State.team_commands(s: State) -> Vec<Command> {
     let out: Vec<Command> = []
     if !s.agent.shown { return out }
     if s.check_here() is .Some(x) {
-        out.push(Command { name: if x.no != 0 { "Stop the check" } else { "Close the check" }, msg: .Team(.CheckOff) })
-        if x.found.any({ f => f.1 }) { out.push(Command { name: "Fix what the check found", msg: .Team(.Fix) }) }
+        out.push(Command { name: if x.no != 0 { "停止检查" } else { "关闭检查" }, msg: .Team(.CheckOff) })
+        if x.found.any({ f => f.1 }) { out.push(Command { name: "修复检查发现的问题", msg: .Team(.Fix) }) }
         for i in 0..x.found.len() {
             let (f, on_) = x.found[i]
-            let which = "the bug at ${project.name_of(f.rel)}:${f.line} 行：${title_of(f.wrong)}"
-            out.push(Command { name: "Go to $which", msg: .Team(.GoTo(i)) })
-            out.push(Command { name: if on_ { "Leave out $which" } else { "Take in $which" }, msg: .Team(.Mark(i)) })
+            let which = "${project.name_of(f.rel)} 第 ${f.line} 行的问题：${title_of(f.wrong)}"
+            out.push(Command { name: "前往 $which", msg: .Team(.GoTo(i)) })
+            out.push(Command { name: if on_ { "排除 $which" } else { "纳入 $which" }, msg: .Team(.Mark(i)) })
         }
     }
     let i = s.chat.talk.said.len()
     while i > 0 && !s.chat.talk.said[i - 1].mine {
         i -= 1
         let steps = s.chat.talk.said[i].steps
-        for nth in 0..steps.len() { if steps[nth].name == "start_helper" { out.push(Command { name: "See the report of ${name_in(steps[nth])}", msg: .Team(.Read { i, nth }) }) } }
+        for nth in 0..steps.len() { if steps[nth].name == "start_helper" { out.push(Command { name: "查看 ${name_in(steps[nth])} 的报告", msg: .Team(.Read { i, nth }) }) } }
     }
     out
 }
@@ -347,15 +347,15 @@ fn State.team_wants(s: State) -> u64 {
 /// Nothing else is being done or written right now. If something is, it says so.
 fn State.may_say(mut s: State) -> bool {
     if s.chat.busy {
-        s.tell("The agent is busy", "Wait for its reply, or stop it.")
+        s.tell("智能体正忙", "请等待它的回复，或者先把它停下来。")
         return false
     }
     if s.wanted() == 0 { return true }
-    s.tell("One thing at a time", s.busy_words())
+    s.tell("一次只做一件事", s.busy_words())
     false
 }
 fn State.busy_words(s: State) -> str {
-    if s.team_wants() == 0 { "A change to some lines is still being written. Wait for it, or close its box." } else if s.team.check is .Some(_) { "The check is still going on. Wait for it, or stop it." } else { "An agent is still being written. Wait for it, or close its form." }
+    if s.team_wants() == 0 { "对若干行的改动还在写入中。请等待它完成，或关闭它的提示框。" } else if s.team.check is .Some(_) { "检查仍在进行。请等待它结束，或先把它停下来。" } else { "智能体还在写入中。请等待它完成，或关闭它的表单。" }
 }
 /// Sends a message of these words. What the person was writing stays in the box.
 fn State.say_this(mut s: State, words: str, mut c: ui.Cmds<Msg>) {
@@ -410,14 +410,14 @@ priv fn State.start_check(mut s: State, of: CheckOf) {
     if !s.may_say() { return }
     let (to, at) = s.who_checks()
     let t = s.bare_task(to, if at.is_empty() { s.model() } else { "" })
-    let what = "the changes"
+    let what = "这些改动"
     let pairs: Vec<agent.Pair> = []
     let asked: str = ""
     match of {
         .Changes => {
             pairs = s.proposed_pairs()
             if pairs.is_empty() {
-                s.tell("Nothing to check", "There are no proposed changes.")
+                s.tell("没有可检查的内容", "没有提议的改动。")
                 return
             }
             asked = s.asked_for()
@@ -426,21 +426,21 @@ priv fn State.start_check(mut s: State, of: CheckOf) {
             if !s.has_tab() { return }
             let x = s.tabs[s.at]
             let .Some(rel) = project.rel_of(s.root, x.path) else {
-                s.tell("This file can't be checked", "It is not in the open folder.")
+                s.tell("此文件无法检查", "它不在当前打开的文件夹里。")
                 return
             }
             if !(x.page is .Text) || x.doc.buf.len() > EXTRA_MOST {
-                s.tell("This file can't be checked", if x.page is .Text | .Large(_) { "It is larger than 200 KB." } else { "It is not text." })
+                s.tell("此文件无法检查", if x.page is .Text | .Large(_) { "它超过 200 KB。" } else { "它不是文本。" })
                 return
             }
             if (x.at.hidden || agent.is_secret(rel)) && !t.given.contains(rel) {
-                s.tell("$rel 未发送", "It may hold secrets, or Git leaves it out. Add it to a chat if the agent should see it.")
+                s.tell("$rel 未发送", "它可能含有密钥，或被 Git 排除在外。如果智能体需要看到它，请把它加入对话。")
                 return
             }
             what = x.name.clone()
             t = agent.check_file(t, rel, x.proposed())
         }
-        .Commit => what = "what changed since the last commit"
+        .Commit => what = "自上次提交以来的改动"
     }
     s.agent.shown = true
     s.chat.no += 1
@@ -479,7 +479,7 @@ priv fn State.check_done(mut s: State, r: agent.Checked) {
     x.lost = r.lost
     x.skipped = r.skipped.len()
     let why = trouble_words(r.report.trouble, x.to)
-    if !why.is_empty() { x.trouble = .Some(("The check did not come to an end", why)) } else if r.odd { x.trouble = .Some(("The check came to nothing", "${if x.model.is_empty() { "The model" } else { x.model }} didn't answer with a list of bugs. Try another model.")) }
+    if !why.is_empty() { x.trouble = .Some(("检查没有结束", why)) } else if r.odd { x.trouble = .Some(("检查没有查出任何东西", "${if x.model.is_empty() { "该模型" } else { x.model }} 没有给出问题列表。请试试其他模型。")) }
     for f in r.found { x.found.push((f.clone(), true)) }
     s.team.check = .Some(x)
 }
@@ -529,11 +529,11 @@ pub fn State.ideas(s: State) -> Vec<Idea> {
     let out: Vec<Idea> = []
     let here = s.here_file()
     if s.changes().0 > 0 { out.push(Idea { label: "审查当前改动", sign: .Check, msg: .Team(.Check(.Changes)) }) }
-    if here is .Lines(_, _, _) { out.push(Idea { label: "Explain these lines", sign: .Info, msg: .Team(.Say("Explain what these lines do, and why they are there.")) }) }
-    if here is .Whole(_) | .Lines(_, _, _) { out.push(Idea { label: "Find bugs in this file", sign: .Search, msg: .Team(.Check(.File)) }) }
-    if here is .Whole(_) { out.push(Idea { label: "Explain this file", sign: .Info, msg: .Team(.Say("Explain what this file does and how it fits into the project.")) }) }
-    if out.len() < 2 { if s.git.now is .Some(g) { if !g.first && !g.changes.is_empty() { out.push(Idea { label: "Check what I changed", sign: .Branch, msg: .Team(.Check(.Commit)) }) } } }
-    if out.len() < 3 { out.push(Idea { label: "Explain this project", sign: .Folder, msg: .Team(.Say("Explain this project: what it is for, how it is built up, and where to begin reading.")) }) }
-    out.push(Idea { label: "Plan a change", sign: .Pencil, msg: .Team(.PlanNow) })
+    if here is .Lines(_, _, _) { out.push(Idea { label: "解释这些代码行", sign: .Info, msg: .Team(.Say("解释这些代码行的作用，以及它们为何存在。")) }) }
+    if here is .Whole(_) | .Lines(_, _, _) { out.push(Idea { label: "查找此文件中的缺陷", sign: .Search, msg: .Team(.Check(.File)) }) }
+    if here is .Whole(_) { out.push(Idea { label: "解释此文件", sign: .Info, msg: .Team(.Say("解释此文件的作用，以及它在整个项目中的位置。")) }) }
+    if out.len() < 2 { if s.git.now is .Some(g) { if !g.first && !g.changes.is_empty() { out.push(Idea { label: "检查我的改动", sign: .Branch, msg: .Team(.Check(.Commit)) }) } } }
+    if out.len() < 3 { out.push(Idea { label: "解释本项目", sign: .Folder, msg: .Team(.Say("解释本项目：它的用途、如何组织，以及从哪里开始阅读。")) }) }
+    out.push(Idea { label: "为改动出方案", sign: .Pencil, msg: .Team(.PlanNow) })
     out
 }

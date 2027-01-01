@@ -68,7 +68,7 @@ priv fn State.share(mut s: State, i: u64) {
 priv fn State.share_of(mut s: State, i: u64, was: str, text: str) -> project.Job {
     let f = s.shared[i].of
     if f is .Settings { for id in std.mem.replace(mut s.settings.touched, []) { s.shared[i].ours.push(id) } }
-    .Share { path: f.path(s.shelf), what: "This choice", was: was.clone(), text: text.clone(), shape: if f is .Settings { .Json(s.shared[i].ours.clone()) } else { shape_of(f) } }
+    .Share { path: f.path(s.shelf), what: "此项选择", was: was.clone(), text: text.clone(), shape: if f is .Settings { .Json(s.shared[i].ours.clone()) } else { shape_of(f) } }
 }
 /// The window ends, and no answer can come any more. What is on its way may arrive or not: neither may leave behind what was taken back
 /// since.

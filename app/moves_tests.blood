@@ -173,7 +173,7 @@ test "a proposed file can't have a name that reads as another one" {
         assert out == ""
         let done = k.takes([new_file("invoice\u{202e}txt.sh", "x\n"), new_file("aux.rs", "x\n"), ren_file("b.rs", "b\u{200b}.rs"), ren_file("b.rs", "nul")])
         // The agent hears what to do instead, and the person sees nothing turned round.
-        assert done[0].result.contains("Write it with plain letters") && done[0].did == "Not made: invoice txt.sh. The name holds something that can't be shown."
+        assert done[0].result.contains("Write it with plain letters") && done[0].did == "未新建：invoice txt.sh. The name holds something that can't be shown."
         assert done[1].result.contains("Choose another name than aux.rs") && done[2].refused && done[3].refused && k.r.s.changes().0 == 0
     }
 }

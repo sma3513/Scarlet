@@ -104,7 +104,7 @@ fn env_words(e: FromEnv) -> str {
     if !e.url.is_empty() { set.push("SCARLET_AI_URL") }
     if !e.model.is_empty() { set.push("SCARLET_AI_MODEL") }
     if e.has_key() { set.push("SCARLET_AI_KEY") }
-    let lone = if e.key && !e.has_key() { "SCARLET_AI_KEY is not used: SCARLET_AI_URL has to say which service it is for." } else { "" }
+    let lone = if e.key && !e.has_key() { "SCARLET_AI_KEY 未被使用：SCARLET_AI_URL 必须说明它是给哪个服务用的。" } else { "" }
     if set.is_empty() { return lone }
     let last = set.len() - 1
     let all = if last == 0 { set[0].clone() } else { "${std.text.join(set[0..last].to_vec(), ", ")} 和 ${set[last]}" }
@@ -115,7 +115,7 @@ fn file_words(x: Settings) -> str {
     if x.newer { return "这些设置由更新版本的 Scarlet 写入，你在此处的修改仅在本次窗口关闭前有效。" }
     match x.unread {
         0 => ""
-        1 => "One service was set up in a way that this Scarlet can't read. It is left as it is."
+        1 => "有一个服务的配置方式当前版本的 Scarlet 读不懂，已原样保留。"
         n => "$n 个服务配置了当前版本无法识别的参数，已保持原样未改动。"
     }
 }
@@ -218,7 +218,7 @@ priv fn draw_setup(mut v: ui.View<Msg>, look: Look, s: State, f: Setup, w: f32, 
 priv fn draw_setup_key(mut v: ui.View<Msg>, look: Look, s: State, f: Setup, maker: Option<agent.Maker>, w: f32) {
     v.col("key", ui.Box { h: .Hug }) { v =>
         named(mut v, "API 密钥")
-        draw_dots(mut v, f.key, if f.there { "A key is there. Paste another one to change it." } else { "在此粘贴密钥" }, w, f.at_key, f.at_key && s.lit && s.focused) { e => match e.kind {
+        draw_dots(mut v, f.key, if f.there { "那里已有一个密钥。粘贴另一个即可更改。" } else { "在此粘贴密钥" }, w, f.at_key, f.at_key && s.lit && s.focused) { e => match e.kind {
             .Focus => .Send(.Settings(.AtKey(true)))
             .Blur => .Send(.Settings(.AtKey(false)))
             _ => key_input(e)
@@ -247,7 +247,7 @@ priv fn draw_models(mut v: ui.View<Msg>, look: Look, f: Setup, rows: u64, w: f32
     let seen = std.num.min(rows, n)
     let first = std.num.min(f.line - std.num.min(f.line, seen / 2), n - seen)
     let waits = f.trying != 0 && !f.whole
-    let told = if waits { "正在请求模型列表" } else if n == 0 { "No model has a name like that. It can be used all the same, if the service has it." } else if f.trial is .Some(t) { verdict(t, f.service()).what } else if n > seen { "${f.line + 1} / $n" } else { "" }
+    let told = if waits { "正在请求模型列表" } else if n == 0 { "没有模型叫这个名字。不过只要服务里有，照样可以使用。" } else if f.trial is .Some(t) { verdict(t, f.service()).what } else if n > seen { "${f.line + 1} / $n" } else { "" }
     v.col("list", ui.Box { h: .Hug, pad: ui.Insets.all(4.0), style: v.style(ui.Style { radius: 8.0, bg: .Some(white(0.05)) }) }) { v =>
         for i in first..first + seen {
             let k = f.known[f.fits[i]]
@@ -270,7 +270,7 @@ priv fn draw_models(mut v: ui.View<Msg>, look: Look, f: Setup, rows: u64, w: f32
     v.on_key(.Up, ui.Mods {}, .Settings(.Move(-1)))
     if n > 0 { v.on_key(.Enter, ui.Mods {}, .Settings(.Take)) }
 }
-/// "reads 1M, $4 in, $20 out"
+/// "读取 1M，输入 $4，输出 $20"
 fn facts_of(k: agent.Known) -> str {
     let out: Vec<str> = []
     if k.room > 0 { out.push("可读上下文 ${tokens_said(k.room)}") }
@@ -321,10 +321,10 @@ priv fn draw_more(mut v: ui.View<Msg>, look: Look, f: Setup) {
         entry(mut v, look, f, .Most, "最大回复长度（tokens）", "未知")
     }
     v.row("price", ui.Box { h: .Hug, gap: 14.0 }) { v =>
-        entry(mut v, look, f, .Into, "输入单价", "未知")
+        entry(mut v, look, f, .Into, "读入单价", "未知")
         entry(mut v, look, f, .Cached, "缓存读取", "未知")
         entry(mut v, look, f, .Written, "缓存写入", "未知")
-        entry(mut v, look, f, .Out, "输出单价", "未知")
+        entry(mut v, look, f, .Out, "写出单价", "未知")
     }
     lines(mut v, "note", "价格单位为美元/百万 tokens，数据来自各服务官网（更新于 ${agent.LOOKED_UP}），仅供预估对话费用参考。Chat 格式兼容市面上绝大多数服务。", type_of(12.0, REGULAR, FAINT))
 }
@@ -417,7 +417,7 @@ priv fn draw_about(mut v: ui.View<Msg>, look: Look, s: State) {
         }
         gap(mut v, "g$name", 10.0)
     }
-    lines(mut v, "keys", if std.os.target() is .Windows | .Linux { "配置目录中绝不保存密钥，密钥统一保存在 ${store_name()}." } else { "Keys are never in there. On this system they are forgotten when Scarlet closes." }, type_of(12.5, REGULAR, FAINT))
+    lines(mut v, "keys", if std.os.target() is .Windows | .Linux { "配置目录中绝不保存密钥，密钥统一保存在 ${store_name()}." } else { "密钥绝不会写进那里。在本系统上，Scarlet 关闭后密钥即被遗忘。" }, type_of(12.5, REGULAR, FAINT))
 }
 
 /// The menu in the panel: the models of the service that answers, then the other services, and the way to the settings.

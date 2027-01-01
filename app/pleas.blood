@@ -137,7 +137,7 @@ fn State.listed_ways(s: State) -> Vec<PleaWay> {
     if !s.agent.shown { return [] }
     let out = s.card_ways()
     if k.plea.of.starts_with("run ") || k.plea.of == PLAN_CARD { return out }
-    for i in 0..out.len() { if !(out[i].msg is .Card(_)) { out[i].name = "Answer: ${out[i].name}" } }
+    for i in 0..out.len() { if !(out[i].msg is .Card(_)) { out[i].name = "回答：${out[i].name}" } }
     out
 }
 /// Whether this line of the list is an answer that doesn't count yet.
@@ -153,7 +153,7 @@ fn State.on_card(mut s: State, m: CardMsg) {
             let .Some(k) = std.mem.take(mut s.card) else { return }
             k.read = true
             // The code comes last, so that nothing in it can pass for our words about it.
-            let all = if !words { k.plea.code.clone() } else if k.plea.code.is_empty() { k.plea.words.clone() } else { "--- About it\n${k.plea.words}\n\n--- Exactly this\n${k.plea.code}" }
+            let all = if !words { k.plea.code.clone() } else if k.plea.code.is_empty() { k.plea.words.clone() } else { "--- 关于它\n${k.plea.words}\n\n--- 具体内容\n${k.plea.code}" }
             s.read_words(k.plea.title, all)
             s.card = .Some(k)
         }

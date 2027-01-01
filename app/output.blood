@@ -144,7 +144,7 @@ priv fn Printed.shown(p: Printed, first: u64, last: u64) -> str {
     let gone = p.gone + (if p.gone == 0 { from - std.num.min(to, from) } else { all.len() - to + from })
     let lines = p.lines + (if p.gone == 0 { std.bytes.count_byte(all[std.num.min(to, from)..from], '\n') } else { std.bytes.count_byte(all[to..], '\n') + std.bytes.count_byte(end[..from], '\n') })
     let start = std.text.from_utf8_lossy(all[..to])
-    "$start${if start.is_empty() || start.ends_with("\n") { "" } else { "\n" }}[${if lines > 0 { agent.count_of(lines, "line") } else { agent.count_of(gone, "byte") }} left out here]\n${std.text.from_utf8_lossy(end[from..])}"
+    "$start${if start.is_empty() || start.ends_with("\n") { "" } else { "\n" }}[此处省略 ${if lines > 0 { agent.count_of(lines, "行") } else { agent.count_of(gone, "字节") }}]\n${std.text.from_utf8_lossy(end[from..])}"
 }
 /// The last line with something in it, not all of it when it is long.
 pub fn Printed.last(p: Printed) -> str {

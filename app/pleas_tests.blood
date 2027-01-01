@@ -114,7 +114,7 @@ test "in the list of commands an answer that doesn't count yet does nothing, and
         does(mut k.r.s, .Toggle(.Agent))
         does(mut k.r.s, .Pick(.Open(.Commands)))
         does(mut k.r.s, .Pick(.Text("Always run")))
-        assert k.r.s.is_resting("Always run this here") && !k.r.s.is_resting("Don't run") && !k.r.s.is_resting("Save")
+        assert k.r.s.is_resting("始终允许在此运行") && !k.r.s.is_resting("Don't run") && !k.r.s.is_resting("Save")
         does(mut k.r.s, .Pick(.Take))
         assert k.r.s.pick.is_some() && k.ran() == ""
         waits(mut k.r.s)
@@ -132,7 +132,7 @@ test "no command can be run from the card before all of it was shown" {
         assert ways_of(k.r.s) == "Read all of it* | Don't run"
         // Neither with a message from elsewhere nor from the list.
         for way in [RunWay.Yes, .Always, .Whole] { does(mut k.r.s, .Run(.Answer(1, way))) }
-        assert k.ran() == "" && answers_listed(k.r.s) == ["Read all of it", "Don't run"]
+        assert k.ran() == "" && answers_listed(k.r.s) == ["全部读取", "Don't run"]
         // A screen reader hears no more than what is in sight, and that there is more.
         let heard = k.r.spoken()
         assert heard.any({ n => n.1.contains("echo building") && n.1.contains(" more lines") })

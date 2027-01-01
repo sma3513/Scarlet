@@ -177,12 +177,12 @@ fn State.run_plea(s: State) -> Option<Plea> {
     let words: Vec<str> = []
     if !r.trouble.is_empty() { words.push(r.trouble.clone()) }
     if n > 0 {
-        words.push("${if n == 1 { "A proposed change waits" } else { "$n proposed changes wait" }} for your answer. The command sees only what is saved.")
+        words.push("${if n == 1 { "有一项提议的改动" } else { "有 $n 项提议的改动" }}等你回答。命令只能看到已保存的内容。")
         let gone = s.to_go()
-        if !gone.is_empty() { words.push("Accepting them all deletes ${and_so_on(gone)}.") }
-        if !mine.is_empty() { words.push("Your own edits in ${and_so_on(mine)} are saved with them.") }
-    } else if !mine.is_empty() { words.push("${if mine.len() == 1 { "${mine[0]} has edits that aren't" } else { "Edits in ${and_so_on(mine)} aren't" }} saved. The command sees only what is saved.") }
-    if !r.why.is_empty() { words.push("The agent says: ${agent.as_said(r.why)}") }
+        if !gone.is_empty() { words.push("全部接受会删除 ${and_so_on(gone)}。") }
+        if !mine.is_empty() { words.push("你在 ${and_so_on(mine)} 中的改动会与它们一同保存。") }
+    } else if !mine.is_empty() { words.push("${if mine.len() == 1 { "${mine[0]} 有未保存的改动" } else { "${and_so_on(mine)} 中的改动未保存" }} 已保存。命令只能看到已保存的内容。") }
+    if !r.why.is_empty() { words.push("智能体说：${agent.as_said(r.why)}") }
     let ways: Vec<PleaWay> = if n > 0 { [
         PleaWay { name: "接受 ${agent.count_of(n, "处改动")}，保存并运行", msg: .Run(.Answer(r.no, .Whole)), main: true }
         PleaWay { name: "不应用改动直接运行", msg: .Run(.Answer(r.no, .Yes)) }
@@ -194,7 +194,7 @@ fn State.run_plea(s: State) -> Option<Plea> {
         PleaWay { name: "始终允许在此运行", msg: .Run(.Answer(r.no, .Always)) }
     ] }
     ways.push(PleaWay { name: "不运行", msg: .Run(.Answer(r.no, .No)), safe: true })
-    .Some(Plea { of: "run ${r.no}", sign: .Terminal, title: "Run this command?", code: r.command.clone(), words: std.text.join(words, "\n"), choices: ways })
+    .Some(Plea { of: "run ${r.no}", sign: .Terminal, title: "要运行这条命令吗？", code: r.command.clone(), words: std.text.join(words, "\n"), choices: ways })
 }
 
 priv fn State.answer_run(mut s: State, no: u64, way: RunWay) {
@@ -207,7 +207,7 @@ priv fn State.answer_run(mut s: State, no: u64, way: RunWay) {
     r.trouble = ""
     match way {
         .No => {
-            s.end_step(r.said, r.nth, "The person doesn't want this to run. Don't try it again, also not in other words. Go on without it, or ask what they would rather have.", "Not run: ${agent.in_marks(r.command)}", true)
+            s.end_step(r.said, r.nth, "使用者不想运行这个。不要再试，换个说法也不行。请就此继续，或询问他们更想要什么。", "未运行：${agent.in_marks(r.command)}", true)
             return
         }
         .Whole => {
@@ -230,8 +230,8 @@ priv fn State.start_run(mut s: State) {
     let (n, mine) = (s.count_all_proposed(), s.not_saved())
     let .Some(r) = std.mem.take(mut s.runs.now) else { return }
     r.stage = .Running
-    if n > 0 { r.without = "Your ${if n == 1 { "proposed change was" } else { "$n proposed changes were" }} not in the files: the person hasn't accepted ${if n == 1 { "it" } else { "them" }} yet. " }
-    if !mine.is_empty() { r.without.push("Edits of the person in ${and_so_on(mine)} aren't saved and were not in the files either. ") }
+    if n > 0 { r.without = "你${if n == 1 { "提议的那项改动" } else { "提议的 $n 项改动" }}不在文件里：使用者尚未${if n == 1 { "接受它" } else { "接受它们" }}。" }
+    if !mine.is_empty() { r.without.push("使用者在 ${and_so_on(mine)} 中的改动没有保存，也不在文件里。") }
     s.runs.asks.push(.Start { no: r.no, dir: s.root.clone(), command: r.command.clone(), limit: r.limit })
     s.chat.talk.said[r.said].steps[r.nth].did = "Running ${agent.in_marks(r.command)}"
     s.runs.now = .Some(r)
@@ -261,7 +261,7 @@ fn State.run_waits(mut s: State, why: str) {
     let .Some(r) = std.mem.take(mut s.runs.now) else { return }
     if r.stage is .Saving {
         r.stage = .Asked
-        r.trouble = "It didn't run yet. $why"
+        r.trouble = "尚未运行。$why"
     }
     s.runs.now = .Some(r)
 }
@@ -273,9 +273,9 @@ fn State.stop_run(mut s: State) {
     if r.stage is .Running {
         s.runs.asks.push(.Stop)
         r.stage = .Leaving
-        s.finish_step(r.said, r.nth, "The person stopped it before it ended.", "Stopped ${agent.in_marks(r.command)}", true)
+        s.finish_step(r.said, r.nth, "使用者在它结束之前中止了它。", "Stopped ${agent.in_marks(r.command)}", true)
         s.runs.now = .Some(r)
-    } else if !(r.stage is .Leaving) { s.finish_step(r.said, r.nth, "Not run: the person stopped you.", "Not run: ${agent.in_marks(r.command)}", true) } else { s.runs.now = .Some(r) }
+    } else if !(r.stage is .Leaving) { s.finish_step(r.said, r.nth, "未运行：使用者已中止。", "未运行：${agent.in_marks(r.command)}", true) } else { s.runs.now = .Some(r) }
 }
 
 priv fn State.finish_step(mut s: State, said: u64, nth: u64, result: str, did: str, refused: bool) {
@@ -322,15 +322,15 @@ priv fn State.heard_run(mut s: State, move n: RunNews) {
             let near = took.replace(" ", "\u{a0}")
             let name = agent.in_marks(r.command)
             let (told, did) = match end {
-                .Code(0) => ("Exit code 0 after $took.", "Ran $name in $near")
-                .Code(x) => ("Exit code $x after $took.", "Ran $name in $near: exit code $x")
-                .Killed(x) => ("It was ended by signal $x after $took.", "Ran $name: ended by signal $x after $near")
-                .Late => ("It hadn't ended after $took and was stopped. If it needs longer, ask for more seconds, ${agent.LIMIT_MOST} at most. A server or a watcher never ends: tell the person to start it in the terminal.", "Ran $name: stopped after $near")
-                .Stopped => ("It was stopped after $took.", "Stopped $name")
-                .NotRun(why) => ("It couldn't be started. $why", "Not run: $name. $why")
+                .Code(0) => ("退出码 0，耗时 $took。", "已运行 $name，耗时 $near")
+                .Code(x) => ("退出码 $x，耗时 $took。", "已运行 $name，耗时 $near：退出码 $x")
+                .Killed(x) => ("运行 $took 后被信号 $x 终止。", "已运行 $name：在 $near 后被信号 $x 终止")
+                .Late => ("运行 $took 后仍未结束，已被中止。若确需更长时间，请申请更多秒数（最多 ${agent.LIMIT_MOST}）。服务器或监听程序不会自行结束：请让使用者在终端中启动它。", "已运行 $name：在 $near 后被中止")
+                .Stopped => ("运行 $took 后被中止。", "已停止 $name")
+                .NotRun(why) => ("无法启动。$why", "未运行：$name。$why")
             }
             let printed = out.told()
-            if !(end is .NotRun(_)) { told = "$told ${r.without}${if printed.trim().is_empty() { "It printed nothing." } else { "\n${agent.told_as("what it printed", printed)}" }}" }
+            if !(end is .NotRun(_)) { told = "$told ${r.without}${if printed.trim().is_empty() { "它什么也没打印。" } else { "\n${agent.told_as("它打印的内容", printed)}" }}" }
             s.end_step(r.said, r.nth, told, did, !(end is .Code(0)))
             return
         }
@@ -377,7 +377,7 @@ priv fn State.read_output(mut s: State, said: u64, nth: u64) {
 }
 /// Opens it at its end, where most of the news is. `more`: it was open already and has grown, and stays where the person reads.
 priv fn State.show_output(mut s: State, command: str, words: str, more: bool = false) {
-    let title = "What ${agent.in_marks(command)} printed"
+    let title = "${agent.in_marks(command)} 打印的内容"
     let x = Sheet { title: title.clone(), rows: rows_in("$command\n\n${if words.trim().is_empty() { "Nothing so far." } else { words }}") }
     let end = std.f32.max(x.rows.len().to_f32() * SHEET_ROW - s.sheet_h(), 0.0)
     x.top = end

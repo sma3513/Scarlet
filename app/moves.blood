@@ -18,7 +18,7 @@ pub fn Tab.is_proposed(t: Tab) -> bool { !t.blocks.is_empty() || !(t.fate is .St
 /// How many yeses it takes: one for each change, and one for the file.
 pub fn Tab.count_proposed(t: Tab) -> u64 { t.blocks.len() + (if t.fate is .Goes | .Moves(_) || (t.fate is .New && t.blocks.is_empty()) { 1 } else { 0 }) }
 
-/// The files that "Accept all" would delete.
+/// The files that "全部接受" would delete.
 pub fn State.to_go(s: State) -> Vec<str> {
     let out: Vec<str> = []
     for t in s.tabs { if t.fate is .Goes { out.push(project.rel_of(s.root, t.path) ?? t.name.clone()) } }
@@ -67,12 +67,12 @@ fn State.take_file(mut s: State, mut step: agent.Step, nth: u64, want: agent.Wan
                 s.tabs[i].fate = .Stays
                 s.tabs[i].doc.mark_unsaved()
                 s.tabs[i].measure()
-                step.finish("Your text is no longer proposed. The person wrote in this file themselves, so the file stays with their text, not saved yet. Read it before you change it.", "Took back the new file $rel. What you wrote in it stays")
+                step.finish("你写的内容不再作为提议。使用者自己在这个文件里写了字，因此文件保留他们的内容，且尚未保存。请在改动之前先读取它。", "撤回了新文件 $rel。你写的内容予以保留")
                 return
             }
             s.tabs[i].fate = .Stays
             s.lose_tab(i)
-            step.finish("The new file is no longer proposed.", "Took back the new file $rel")
+            step.finish("新文件不再作为提议。", "撤回了新文件 $rel")
             return
         }
     }
@@ -118,7 +118,7 @@ fn State.fetched_file(mut s: State, mut step: agent.Step, nth: u64, want: agent.
                 s.tabs[i].at = spot.clone()
                 let mark = s.mark_seen(from)
                 if mark is .Some(m) { s.saw(to, m) }
-                step.finish("The new file is proposed as $to now.", "Proposed the new file as $to")
+                step.finish("现在新文件被提议为 $to。", "提议新文件为 $to")
                 return
             }
             s.chat.asks.push(.Fetch { no: s.chat.no, nth, root: s.root.clone(), rel: from.clone(), given: s.chat.talk.given() })
@@ -141,12 +141,12 @@ fn State.fetched_file(mut s: State, mut step: agent.Step, nth: u64, want: agent.
             }
             if want is .Move { to, .. } {
                 s.tabs[i].fate = .Moves(to.clone())
-                step.finish("Proposed. Until the person accepts it, the file is still at $rel: read and change it there.", "Proposed to rename $rel to $to")
+                step.finish("已提议。在使用者接受之前，文件仍在 $rel：请在那里读取和修改。", "提议把 $rel 改名为 $to")
             } else {
                 // What it wanted to change in it no longer matters.
                 s.tabs[i].put_blocks([])
                 s.tabs[i].fate = .Goes
-                step.finish("Proposed. The file is there until the person accepts.", "Proposed to delete $rel")
+                step.finish("已提议。在使用者接受之前文件还在。", "提议删除 $rel")
             }
             s.tabs[i].measure()
         }
@@ -159,7 +159,7 @@ priv fn State.put_new(mut s: State, mut step: agent.Step, i: u64, rel: str, word
     s.tabs[i].put_blocks(text.blocks_between(s.tabs[i].doc.text(), then))
     s.saw(rel, agent.mark_of(then))
     let n = text.lines_in(then)
-    step.finish("Proposed. The person sees the new file as a diff and hasn't decided yet.", "Proposed the new file $rel${if n > 0 { "  +$n" } else { "" }}")
+    step.finish("已提议。使用者会看到新文件的差异对比，但尚未决定。", "Proposed the new file $rel${if n > 0 { "  +$n" } else { "" }}")
 }
 /// The tab is called by another place from now on.
 fn State.call_tab(mut s: State, i: u64, rel: str) {

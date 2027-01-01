@@ -14,7 +14,7 @@ priv fn tiny(mut v: ui.View<Msg>, key: str, label: str, tip_: str, move msg: Msg
 }
 
 /// The lines added and taken away, for screen readers.
-priv fn say_counts(more: u64, less: u64) -> str { "${agent.count_of(more, "line")} 行新增，$less 行删除" }
+priv fn say_counts(more: u64, less: u64) -> str { "新增 ${agent.count_of(more, "行")}，删除 $less 行" }
 
 /// The lines added and taken away, as "+3 −1".
 priv fn draw_counts(mut v: ui.View<Msg>, more: u64, less: u64, size: f32) {
@@ -166,7 +166,7 @@ fn changed_h(s: State) -> f32 {
     let rows = if most == 0 { 0u64 } else if files > most { most + 1 } else { files }
     12.0 + 38.0 + rows.to_f32() * CHANGED_ROW + (if s.to_go().is_empty() { 0.0 } else { CHANGED_ROW }) + 6.0
 }
-/// What "Accept all" would delete, so that nobody does it unawares.
+/// What "全部接受" would delete, so that nobody does it unawares.
 priv fn goes_words(s: State) -> str {
     let all = s.to_go()
     if all.is_empty() { "" } else if all.len() == 1 { "“全部接受”还会同时删除 ${project.name_of(all[0])}" } else { "“全部接受”还会同时删除 ${all.len()} 个文件" }
@@ -238,7 +238,7 @@ fn draw_quick(mut v: ui.View<Msg>, look: Look, s: State, t: Tab, q: Quick) {
                         line(mut v, "t", "$what. $why", .Fill, type_of(12.5, REGULAR, DIM))
                     } else {
                         let n = text.lines_in(agent.code_in(q.reply).trim_end())
-                        line(mut v, "t", if q.reply.contains("```") && n > 0 { "正在生成修改，已完成 ${agent.count_of(n, "line")} 行" } else { "正在等待 ${if s.chat.service.model.is_empty() { "所选模型" } else { s.chat.service.model }}" }, .Fill, type_of(12.5, REGULAR, DIM))
+                        line(mut v, "t", if q.reply.contains("```") && n > 0 { "正在生成修改，已完成 ${agent.count_of(n, "行")}" } else { "正在等待 ${if s.chat.service.model.is_empty() { "所选模型" } else { s.chat.service.model }}" }, .Fill, type_of(12.5, REGULAR, DIM))
                     }
                 }
             }

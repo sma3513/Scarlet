@@ -149,7 +149,7 @@ test "a key is only called forgotten when it is" {
         let k = set_desk()?
         k.hear(.Locked { url, there: true, kept: .Some(.Stays) })
         let assert .Some(n) = k.r.s.note
-        assert !n.fine && n.what == "The key could not be forgotten" && n.why.contains("Scarlet:api.anthropic.com") && k.r.s.chat.service.keyed
+        assert !n.fine && n.what == "密钥无法遗忘" && n.why.contains("Scarlet:api.anthropic.com") && k.r.s.chat.service.keyed
     }
 }
 

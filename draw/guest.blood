@@ -15,7 +15,7 @@ fn guests_to_choose(s: State) -> Vec<Choice> {
 fn guest_choices(s: State) -> Vec<Choice> {
     let out: Vec<Choice> = []
     for m in s.guest.modes { out.push(Choice { label: m.name.clone(), msg: .Guest(.Mode(m.id.clone())), sign: if m.id == s.guest.mode { .Some(.Check) } else { .None } }) }
-    if out.is_empty() { out.push(Choice { label: if s.guest.run == 0 { "It hasn't started yet" } else if s.guest.title.is_empty() { "It is starting" } else { "It has only one way to work" }, msg: .Nothing, quiet: true }) }
+    if out.is_empty() { out.push(Choice { label: if s.guest.run == 0 { "尚未启动" } else if s.guest.title.is_empty() { "正在启动" } else { "它只有一种工作方式" }, msg: .Nothing, quiet: true }) }
     let most = std.num.max(((s.h - 60.0) / 30.0).to_u64(), 8) - 6
     // With another service there is only the model that was chosen for it.
     let own = s.chat.talk.guest != "claude" || s.guest.through.is_empty()
@@ -64,7 +64,7 @@ fn draw_guest_size(mut v: ui.View<Msg>, s: State, w: f32) {
         v.on_click(.Chat(.Show))
         line(mut v, "t", "${s.guest_called()}, by its own rules$full$cost", px(w - 34.0), type_of(11.5, REGULAR, FAINT))
     }
-    tip(mut v, if full.is_empty() { "查看发送内容" } else { "See what is sent. The numbers are tokens in its memory." }, v.hover_within(v.scope_id().child("size")))
+    tip(mut v, if full.is_empty() { "查看发送内容" } else { "看看发送了什么。数字是它内存中的 token 数。" }, v.hover_within(v.scope_id().child("size")))
 }
 
 /// What it is doing, under what came so far.

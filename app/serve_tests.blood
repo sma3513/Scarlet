@@ -318,7 +318,7 @@ test "the pointer resting on a word shows what it is, and the card goes with it"
         g.rests(0, 5.0)
         assert g.card() == "none"
         g.hits(ch('h'), ui.Mods { cmd: true, opt: true })
-        assert g.card() == "There is nothing to say about this."
+        assert g.card() == "关于这个没有什么可说的。"
         g.hits(.Left)
         assert g.card() == "none"
     }
@@ -339,7 +339,7 @@ test "F12 and a press with Ctrl go to where a name comes from, also in another f
         assert g.k.tab().name == "b.ts" && g.fake.count("textDocument/definition") == 2
         g.fake.says = []
         g.hits(.F { n: 12 })
-        assert g.card() == "Nobody knows where this comes from."
+        assert g.card() == "没人知道它是从哪来的。"
     }
 }
 
@@ -355,7 +355,7 @@ test "formatting is one step, keeps the caret at its word and the ends of the li
         assert g.k.text() == "let  a=1;\r\nlet b;\r\n"
         g.fake.says = []
         g.hits(ch('f'), ui.Mods { cmd: true, opt: true })
-        assert g.card() == "There is nothing to change."
+        assert g.card() == "没有可改动的内容。"
     }
 }
 

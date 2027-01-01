@@ -59,7 +59,7 @@ priv fn host_guest(b: GuestStart, asks: std.sync.Channel<GuestAsk>, door: std.sy
     let key = agent.Key.new("")
     if b.through is .Some(to) {
         let .Some(url) = agent.guest_gate(to) else {
-            tell(.Over { run, why: "That service isn't set up in Scarlet any more. Choose again what it answers through." })
+            tell(.Over { run, why: "该服务已无法在 Scarlet 中使用。请重新选择它经由哪个服务回答。" })
             return .None
         }
         around = project.through_env(around, to.model)
@@ -91,7 +91,7 @@ priv fn host_guest(b: GuestStart, asks: std.sync.Channel<GuestAsk>, door: std.sy
         }
     }
     let why = if c.odd.is_empty() { words } else { c.odd.clone() }
-    if key.is_in(why) { why = "Its last words held the key, so they aren't shown." }
+    if key.is_in(why) { why = "它的最后几句话包含密钥，因此不予显示。" }
     if next.is_none() { tell(.Over { run, why }) }
     next
 }

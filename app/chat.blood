@@ -182,7 +182,7 @@ pub fn State.sizes(s: State) -> str {
     if cost > 0 { after.push(" · ${money(cost)} 行") }
     if to.room > 0 && said { after.push(" · ${std.num.min(tokens * 100 / to.room, 100)}% full") }
     // The project's words are there from the first message on.
-    if files == 0 && !said { return if s.lore.words.is_empty() { "To ${to.called()}: only what you write" } else { "To ${to.called()}: the project's rules, about ${short(tokens)} tokens" } }
+    if files == 0 && !said { return if s.lore.words.is_empty() { "发给 ${to.called()}：仅包含你写下的内容" } else { "发给 ${to.called()}：项目规则，约 ${short(tokens)} tokens" } }
     // The line is short: that the chat goes along is said when there is room for it.
     "To ${to.called()} 行：${if files == 0 { "" } else if files == 1 { "1 file, " } else { "$files files, " }}${if said && after.is_empty() { "this chat, " } else { "" }}约 ${short(tokens)} tokens$after"
 }
@@ -194,7 +194,7 @@ fn money(n: u64) -> str {
 }
 /// What stands where the reply will be, as long as nothing of it is there.
 pub fn State.waiting(s: State) -> str {
-    if s.chat.waits > 0 { return "Waiting ${agent.count_of(s.chat.waits, "second")}, ${agent.host_of(s.chat.service.url)} ${if s.chat.crowded { "is busy" } else { "can't be reached" }}" }
+    if s.chat.waits > 0 { return "正在等待 ${agent.count_of(s.chat.waits, "秒")}，${agent.host_of(s.chat.service.url)} ${if s.chat.crowded { "正忙" } else { "无法连接" }}" }
     if s.chat.thinks { return "思考中" }
     let model = s.model()
     "正在等待 ${if model.is_empty() { "所选模型" } else { model }}"
@@ -417,7 +417,7 @@ fn State.write_ask(mut s: State, m: Msg) {
         .Composing(x) => s.composing = x.clone()
         .Pasted(x) => if x.len() > PASTE_MOST && s.crew.form.is_none() {
             let words = x.replace("\r\n", "\n")
-            if words.len() > EXTRA_MOST { s.tell("That is too much to paste here", "More than 200 KB at once is more than a model reads well.") } else { s.chat.chips.push(Chip { pasted: true, extra: agent.Extra { name: "pasted text", text: words } }) }
+            if words.len() > EXTRA_MOST { s.tell("内容太多，无法粘贴到这里", "一次粘贴超过 200 KB，超出模型可良好阅读的长度。") } else { s.chat.chips.push(Chip { pasted: true, extra: agent.Extra { name: "粘贴的文本", text: words } }) }
         } else { d.paste(x) }
         .Newline => d.insert("\n", .Typing)
         .Backspace(r) => d.backspace(r)
@@ -487,14 +487,14 @@ priv fn State.take_hint(mut s: State, i: u64) {
 fn State.taken(mut s: State, rel: str, move content: project.Content) {
     let i = for k in 0..s.chat.chips.len() { if s.chat.chips[k].waiting && s.chat.chips[k].extra.name == rel { break k } } else { return }
     let why = match move content {
-        .Text { text: t, .. } => if t.len() > EXTRA_MOST { "It is larger than 200 KB. Open it, and choose the part that matters." } else {
+        .Text { text: t, .. } => if t.len() > EXTRA_MOST { "该内容超过 200 KB。请打开文件，并选取需要的部分。" } else {
             s.chat.chips[i].extra.text = t
             s.chat.chips[i].waiting = false
             return
         }
-        .Large { .. } => "It is larger than 200 KB. Open it, and choose the part that matters."
-        .Binary { .. } => "It is not text."
-        .Gone => "It is no longer there."
+        .Large { .. } => "该内容超过 200 KB。请打开文件，并选取需要的部分。"
+        .Binary { .. } => "它不是文本。"
+        .Gone => "它已经不在了。"
         .Failed(x) => x
     }
     let _ = s.chat.chips.remove(i) ?? return
@@ -503,7 +503,7 @@ fn State.taken(mut s: State, rel: str, move content: project.Content) {
 
 fn State.send(mut s: State, mut _c: ui.Cmds<Msg>) {
     if s.wanted() != 0 && !s.chat.busy {
-        s.tell("One thing at a time", s.busy_words())
+        s.tell("一次只做一件事", s.busy_words())
         return
     }
     // The reply is there, and only the servers still look at it.
@@ -661,7 +661,7 @@ fn State.take_steps(mut s: State) {
             return
         }
         if waits && !want.is_apart() { return }
-        if before + nth >= agent.STEPS_MOST { step.finish(agent.Refusal.Enough.words("").0, agent.Refusal.Enough.words("").1, true) } else if s.is_barred(want) { refuse_in_plan(mut step) } else if s.only_looks() && !(want is .List { .. } | .Read { .. } | .Search { .. } | .Skill { .. } | .Not(_, _)) { step.finish("Refused: you only look here, and change or run nothing. Say what should be done.", "Not done: this agent only looks", true) } else {
+        if before + nth >= agent.STEPS_MOST { step.finish(agent.Refusal.Enough.words("").0, agent.Refusal.Enough.words("").1, true) } else if s.is_barred(want) { refuse_in_plan(mut step) } else if s.only_looks() && !(want is .List { .. } | .Read { .. } | .Search { .. } | .Skill { .. } | .Not(_, _)) { step.finish("拒绝：在这里你只能查看，不能修改任何东西，也不能运行任何命令。请说明应该怎么做。", "未完成：该智能体只能查看", true) } else {
             step.did = want.doing()
             match want {
                 .Not(r, rel) => step.refuse(r, rel)
@@ -774,5 +774,5 @@ fn State.heard_talk(mut s: State, path: str, words: str) {
     if path != s.chat.fetching || s.chat.busy { return }
     let id = project.title_of(path)
     if id.len() < 6 { return }
-    if agent.talk_in(id[0..id.len() - 6].clone(), words) is .Some(t) { s.put_talk(t) } else { s.tell("This chat can't be read", "Its file is damaged or gone.") }
+    if agent.talk_in(id[0..id.len() - 6].clone(), words) is .Some(t) { s.put_talk(t) } else { s.tell("无法读取此对话", "它的文件已损坏或丢失。") }
 }

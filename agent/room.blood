@@ -10,7 +10,7 @@ pub const ROOM_GUESS: u64 = 100_000
 const ROOM_MOST: u64 = 400_000
 /// Results shorter than this aren't worth taking out.
 const WORTH: u64 = 600
-const TAKEN: str = "Taken out to make room"
+const TAKEN: str = "为腾出空间已移除"
 
 /// Too long a text without its middle, for what matters stands mostly at the beginning and at the end.
 pub fn without_middle(words: str, most: u64) -> str {
@@ -25,10 +25,10 @@ pub fn without_middle(words: str, most: u64) -> str {
     if t == words.len() || b[t - 1] != '\n' { t = tail }
     while !words.is_char_boundary(h) { h -= 1 }
     while !words.is_char_boundary(t) { t += 1 }
-    "${words[0..h]}\n[${size_of(t - h)} left out here]\n${words[t..]}"
+    "${words[0..h]}\n[${size_of(t - h)} 此处省略]\n${words[t..]}"
 }
 /// 900 bytes, 12 KB
-fn size_of(n: u64) -> str { if n < 1000 { "$n bytes" } else { "${(n + 500) / 1000} KB" } }
+fn size_of(n: u64) -> str { if n < 1000 { "$n 字节" } else { "${(n + 500) / 1000} KB" } }
 
 /// Roughly how many tokens the next question is, with `rest` bytes of rules and tools: as many as the service counted the last time,
 /// and what came since then.
@@ -60,7 +60,7 @@ pub fn Talk.make_room(mut t: Talk, room: u64, rest: u64) -> bool {
             if now - std.num.min(tokens(saved), now) <= all / 2 { break }
             let s = t.said[i].steps[k]
             if !s.done || s.result.len() < WORTH || s.result.starts_with(TAKEN) { continue }
-            let note = "$TAKEN: ${size_of(s.result.len())} of what ${s.name} gave. ${s.did}. Use the tool again if you still need it."
+            let note = "$TAKEN：${s.name} 返回的 ${size_of(s.result.len())} 已被移除。${s.did}。如仍需更多，请再次使用该工具。"
             saved += s.result.len() - std.num.min(note.len(), s.result.len())
             t.said[i].steps[k].result = note
             first = std.num.min(first, i)

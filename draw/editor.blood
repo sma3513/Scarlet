@@ -81,7 +81,7 @@ fn draw_editor(mut v: ui.View<Msg>, look: Look, s: State, t: Tab) {
             v.decorative()
             v.stack("in", ui.Box { h: .Fill, style: v.style(ui.Style { clip_children: true }) }) { v => for r in rows { write_line(mut v, t, r, from, left, w) } }
         }
-        unseen(mut v, "keys", "Code editor, ${t.name}", ui.Style { bg: .Some(clear()), hover_bg: .Some(clear()), pressed_bg: .Some(clear()) }, .Focus)
+        unseen(mut v, "keys", "代码编辑器，${t.name}", ui.Style { bg: .Some(clear()), hover_bg: .Some(clear()), pressed_bg: .Some(clear()) }, .Focus)
         // A screen reader reads the line that the caret is in.
         holds(mut v, b.line(here))
         let held = s.hold.is_some()

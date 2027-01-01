@@ -30,12 +30,12 @@ fn help_out(move a: HelpAsk, to: agent.Service, key: agent.Key, on_: () -> bool,
             let skipped: Vec<str> = []
             if of is .Commit {
                 let .Some(all) = agent.since_commit(task.root, task.open, task.given) else {
-                    tell(.NoCheck { no, why: "There is no commit to compare with." })
+                    tell(.NoCheck { no, why: "没有可对比的提交。" })
                     return
                 }
                 pairs = all
                 if pairs.is_empty() {
-                    tell(.NoCheck { no, why: "Nothing has changed since the last commit." })
+                    tell(.NoCheck { no, why: "自上次提交以来没有改动。" })
                     return
                 }
             }

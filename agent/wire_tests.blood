@@ -361,7 +361,7 @@ test "old results make room, the oldest first and many at once" {
     let rest = 6000u64
     assert t.tokens(rest) > 80_000 && !t.make_room(200_000, rest) && !t.make_room(0, 100) == false
     // Down to the half, and the newest stay.
-    assert t.tokens(100) <= 50_000 && t.said[1].steps[0].result == "Taken out to make room: 8 KB of what read_file gave. Read src/file0.rs. Use the tool again if you still need it." && t.said[40].steps[0].result.len() == 8000 && t.said[30].steps[0].result.len() == 8000
+    assert t.tokens(100) <= 50_000 && t.said[1].steps[0].result == "为腾出空间已移除：read_file 返回的 8 KB 已被移除。Read src/file0.rs。如仍需更多，请再次使用该工具。" && t.said[40].steps[0].result.len() == 8000 && t.said[30].steps[0].result.len() == 8000
     // Then nothing changes for a while.
     let now = t.clone()
     assert !t.make_room(0, 100) && t == now
@@ -371,14 +371,14 @@ test "old results make room, the oldest first and many at once" {
     assert t.tokens(0) == 91_000 + 500 && t.make_room(100_000, 0) && t.said[4].used == Used {} && t.said[4].steps[0].result.len() == 2000
     // One look that is larger than everything loses its middle.
     let t = long_talk(1, 60_000)
-    assert t.make_room(8000, 0) && t.said[1].steps[0].result.len() < 17_000 && t.said[1].steps[0].result.contains(" KB left out here]\n") && t.fits(8000, 0)
+    assert t.make_room(8000, 0) && t.said[1].steps[0].result.len() < 17_000 && t.said[1].steps[0].result.contains("此处省略") && t.fits(8000, 0)
     assert !long_talk(1, 60_000).fits(8000, 0) && long_talk(1, 60_000).fits(0, 0)
 }
 
 test "no step gives back more than a model can read" {
     let s = Step { id: "1", name: "run_command", args: "{}" }
     s.finish("first\n${"नमस्ते\n".repeat(50_000)}last\n", "Ran it")
-    assert s.result.len() < 65_000 && s.result.starts_with("first\n") && s.result.ends_with("last\n") && s.result.contains("left out here]\nनमस्ते\n")
+    assert s.result.len() < 65_000 && s.result.starts_with("first\n") && s.result.ends_with("last\n") && s.result.contains("此处省略") && s.result.contains("नमस्ते\n")
     s.finish("x".repeat(200_000), "")
     assert s.result.len() < 65_000
 }

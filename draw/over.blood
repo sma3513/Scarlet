@@ -75,13 +75,13 @@ fn draw_ask(mut v: ui.View<Msg>, look: Look, s: State, a: Ask) {
     let (name, words, yes, no) = match a {
         .Tab(id) => ("保存 ${if s.tab_of(id) is .Some(i) { s.tabs[i].name.clone() } else { "it" }}吗？", "如果不保存，你所做的修改将会丢失。", "保存", "不保存")
         .All => if unsaved.len() == 1 { ("保存 ${unsaved[0]}吗？", "如果不保存，你所做的修改将会丢失。", "保存", "不保存") } else {
-            ("保存 ${unsaved.len()} 个文件吗？", "${std.text.join(unsaved[0..std.num.min(unsaved.len(), 6)].to_vec(), ", ")}${if unsaved.len() > 6 { " and others" } else { "" }}。如果不保存，其中的修改将丢失。", "全部保存", "不保存")
+            ("保存 ${unsaved.len()} 个文件吗？", "${std.text.join(unsaved[0..std.num.min(unsaved.len(), 6)].to_vec(), ", ")}${if unsaved.len() > 6 { " 等其他文件" } else { "" }}。如果不保存，其中的修改将丢失。", "全部保存", "不保存")
         }
         .Delete { rel, dir } => ("删除 ${project.name_of(rel)}吗？", if dir { "该文件夹及其中的所有内容将被永久删除。" } else { "该文件将被永久删除。" }, "删除", "")
         .Persona(id) => ("删除 ${if s.persona(id) is .Some(p) { p.name } else { "it" }}吗？", "它的指令将被永久删除，历史对话仍会保留。", "删除", "")
-        .Form => ("Save this agent?", "What you wrote is lost if you don't save it.", "保存", "不保存")
+        .Form => ("保存这个智能体？", "如果不保存，你写的内容就会丢失。", "保存", "不保存")
         .Service(id) => ("移除 ${if s.owned(id) is .Some(x) { called(x) } else { "it" }}吗？", if s.owned(id) is .Some(x) { if s.shares_door(x.url, id) is .Some(y) { "密钥会保留，因为 ${called(y)} 在同一地址还需要它。" } else { "对应密钥也会一并清除，你的对话和智能体仍会保留。" } } else { "" }, "移除", "")
-        .Setup => ("Save this service?", "如果不保存，你所做的修改将会丢失。", "保存", "不保存")
+        .Setup => ("保存这个服务？", "如果不保存，你所做的修改将会丢失。", "保存", "不保存")
     }
     let grave = a is .Delete { .. } | .Persona(_) | .Service(_)
     let high: f32 = if wide(mut v, words, type_of(13.0, REGULAR, DIM)) > ASK_W - 40.0 { 178.0 } else { 156.0 }

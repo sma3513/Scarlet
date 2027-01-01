@@ -109,10 +109,10 @@ priv fn draw_commit(mut v: ui.View<Msg>, look: Look, s: State, r: project.RepoSt
     v.col("commit", ui.Box { h: px(COMMIT_H), gap: 8.0, pad: ui.Insets { left: 12.0, top: 0.0, right: 12.0, bottom: 10.0 } }) { v =>
         field(mut v, look, "q", "填写本次提交说明", s.git.message, .None, { mut v => v.on_key(.Enter, ui.Mods {}, .Git(.Commit)) }) { move t => .Git(.Message(t)) }
         v.row("b", ui.Box { h: px(32.0), gap: 8.0, align: .Center }) { v =>
-            let label = if !s.git.busy.is_empty() { s.git.busy.clone() } else if n == 0 { "提交" } else if n == 1 { "Commit 1 file" } else { "Commit $n 个文件" }
+            let label = if !s.git.busy.is_empty() { s.git.busy.clone() } else if n == 0 { "提交" } else if n == 1 { "提交 1 个文件" } else { "Commit $n 个文件" }
             pill(mut v, look, "go", label, .Git(.Commit), .Some(.Check), if s.can_commit() { .Main } else { .Resting })
             // Why it can't be pressed.
-            let why = if !s.git.busy.is_empty() { "" } else if r.changes.any({ x => x.open == .Some(.Clash) }) { "Conflicts first" } else if n == 0 && r.words.is_empty() { "Nothing staged" } else { "" }
+            let why = if !s.git.busy.is_empty() { "" } else if r.changes.any({ x => x.open == .Some(.Clash) }) { "优先处理冲突" } else if n == 0 && r.words.is_empty() { "暂存区为空" } else { "" }
             line(mut v, "why", why, .Fill, type_of(12.0, REGULAR, FAINT))
         }
     }

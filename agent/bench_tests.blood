@@ -5,7 +5,7 @@ namespace scarlet.agent
 pub fn long_talk(rounds: u64, each: u64) -> Talk {
     let t = Talk { id: "20261230120000", title: "Long", said: [Said { mine: true, text: "Look at everything." }] }
     let code = "    let part = list(\"src\", files)?; // the \\ next one\n".repeat(each / 52 + 1)
-    for i in 0..rounds { t.said.push(Said { mine: false, text: "Reading on.", steps: [Step { id: "call_$i", name: "read_file", args: "{\"path\":\"src/file$i.rs\"}", done: true, result: code[0..each].clone(), did: "Read src/file$i.rs" }] }) }
+    for i in 0..rounds { t.said.push(Said { mine: false, text: "正在读取 on.", steps: [Step { id: "call_$i", name: "read_file", args: "{\"path\":\"src/file$i.rs\"}", done: true, result: code[0..each].clone(), did: "Read src/file$i.rs" }] }) }
     t
 }
 

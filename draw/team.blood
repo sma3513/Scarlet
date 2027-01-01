@@ -1,4 +1,4 @@
-/// The team in the agent's panel: the helpers at work, "Plan first", what a check found, and what to begin with.
+/// The team in the agent's panel: the helpers at work, "先出方案", what a check found, and what to begin with.
 namespace scarlet
 
 // The helpers of a reply
@@ -123,8 +123,8 @@ priv fn found_all(mut v: ui.View<Msg>, s: State, x: Check, w: f32) -> (f32, f32)
 priv fn check_notes(x: Check) -> (str, str) {
     let less: str = ""
     if x.lost > 0 { less.push("${if x.lost == 1 { "有 1 处" } else { "${x.lost} more were" }} 处被跳过：${if x.lost == 1 { "the line it quotes is" } else { "the lines they quote are" }} 在文件中未找到。") }
-    if x.skipped > 0 { less.push("${if less.is_empty() { "" } else { " " }}${agent.count_of(x.skipped, "个文件")} ${if x.skipped == 1 { "was" } else { "were" }} 过长，未能完整发送。") }
-    if x.no != 0 { return ("${x.now}${if x.looks > 0 { ", ${agent.count_of(x.looks, "look")}" } else { "" }}", "") }
+    if x.skipped > 0 { less.push("${if less.is_empty() { "" } else { " " }}其中 ${agent.count_of(x.skipped, "个文件")} 过长，未能完整发送。") }
+    if x.no != 0 { return ("${x.now}${if x.looks > 0 { ", ${agent.count_of(x.looks, "处查看")}" } else { "" }}", "") }
     if x.trouble is .Some((_, why)) { return (why.clone(), "") }
     (if x.found.is_empty() { "这不代表一定没有其他问题。" } else { "" }, less)
 }
@@ -140,7 +140,7 @@ fn draw_check(mut v: ui.View<Msg>, look: Look, s: State, w: f32) {
     let (over_, under) = check_notes(x)
     let fix: u64 = 0
     for (_, on_) in x.found { if on_ { fix += 1 } }
-    let name = if x.no != 0 { "正在检查 ${x.what}${if x.at.is_empty() { "" } else { " with ${x.at}" }}" } else if x.trouble is .Some((what, _)) { what } else if x.found.is_empty() { "未发现问题" } else { "${agent.count_of(x.found.len(), "possible bug")}" }
+    let name = if x.no != 0 { "正在检查 ${x.what}${if x.at.is_empty() { "" } else { " with ${x.at}" }}" } else if x.trouble is .Some((what, _)) { what } else if x.found.is_empty() { "未发现问题" } else { "${agent.count_of(x.found.len(), "处可能的问题")}" }
     v.col("check", ui.Box { pad: ui.Insets { left: 12.0, top: 12.0, right: 12.0, bottom: 0.0 } }) { v =>
         v.col("card", ui.Box { pad: ui.Insets { left: 6.0, top: 0.0, right: 6.0, bottom: 8.0 }, style: v.style(ui.Style { radius: 10.0, bg: .Some(ink(RAISED)) }) }) { v =>
             v.row("head", ui.Box { h: px(38.0), gap: 8.0, align: .Center, pad: ui.Insets { left: 8.0, top: 0.0, right: 2.0, bottom: 0.0 } }) { v =>

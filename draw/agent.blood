@@ -527,7 +527,7 @@ fn draw_sheet(mut v: ui.View<Msg>, look: Look, s: State, x: Sheet) {
         v.col("in", ui.Box { h: .Fill }) { v =>
             v.row("head", ui.Box { h: px(52.0), gap: 8.0, align: .Center, pad: ui.Insets { left: 24.0, top: 0.0, right: 14.0, bottom: 0.0 } }) { v =>
                 word(mut v, "t", if x.title.is_empty() { "发送内容预览" } else { x.title }, type_of(FORM_PT, TITLES, TEXT))
-                line(mut v, "n", if x.title.is_empty() && s.has_guest() { "to ${s.guest_called()}" } else if x.title.is_empty() { "约 ${short(tokens)} tokens，发往 ${agent.host_of(s.chat.service.url)}" } else if long { agent.count_of(x.rows.len(), "line") } else { "" }, .Fill, type_of(12.5, REGULAR, FAINT))
+                line(mut v, "n", if x.title.is_empty() && s.has_guest() { "发给 ${s.guest_called()}" } else if x.title.is_empty() { "约 ${short(tokens)} tokens，发往 ${agent.host_of(s.chat.service.url)}" } else if long { agent.count_of(x.rows.len(), "行") } else { "" }, .Fill, type_of(12.5, REGULAR, FAINT))
                 icon(mut v, look, "x", .Close, "关闭", .Close)
             }
             divider(mut v, "l")

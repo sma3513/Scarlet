@@ -50,7 +50,7 @@ test "Ctrl+Shift+P runs a command and shows its keys" {
     r.ctrl_shift('p')
     assert picked(r).kind is .Commands
     r.turn(.Commit { text: "hidefil" })
-    assert picked(r).items[0] == .Command("Hide the files")
+    assert picked(r).items[0] == .Command("隐藏文件栏")
     r.hit(.Enter)
     assert r.s.pick.is_none() && !r.s.files.shown
     // Every command does something without a complaint, and keys are never told for two of them.

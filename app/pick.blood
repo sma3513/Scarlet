@@ -106,7 +106,7 @@ pub fn commands(s: State) -> Vec<Command> {
             for (name, msg) in [("接受这处改动", ReviewMsg.Here(true)), ("拒绝这处改动", ReviewMsg.Here(false)), ("接受此文件全部改动", ReviewMsg.File { id, yes: true }), ("拒绝此文件全部改动", ReviewMsg.File { id, yes: false })] { out.push(Command { name: name.clone(), msg: .Review(msg) }) }
         } else if s.tabs[s.at].is_proposed() {
             let t = s.tabs[s.at]
-            let (yes, no) = match t.fate { .Goes => ("删除文件", "保留文件"), .Moves(_) => ("Rename as proposed", "不重命名"), _ => ("Accept the new file", "Reject the new file") }
+            let (yes, no) = match t.fate { .Goes => ("删除文件", "保留文件"), .Moves(_) => ("按提议改名", "不重命名"), _ => ("接受新文件", "拒绝新文件") }
             for (name, y) in [(yes, true), (no, false)] { out.push(Command { name: name.clone(), msg: .Review(.File { id: t.id, yes: y }) }) }
         } }
     }

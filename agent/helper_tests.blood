@@ -99,7 +99,7 @@ test "a helper looks for itself and comes back with a report, and it never does 
         let (r, told) = helped(small_task("do [[\"list_files\",{}],[\"read_file\",{\"path\":\"src/b.rs\"}],[\"read_file\",{\"path\":\".env\"}],[\"read_file\",{\"path\":\"../x\"}]]\n---\ndo [[\"propose_edit\",{\"path\":\"src/b.rs\",\"old_text\":\"10\",\"new_text\":\"11\"}],[\"start_helper\",{\"name\":\"x\",\"instructions\":\"x\",\"task\":\"x\"}],[\"run_command\",{\"command\":\"rm -r /\"}]]\n---\nsay **src/b.rs:2** breaks with 0."))
         let assert .Some(x) = r
         assert x.text == "**src/b.rs:2** breaks with 0." && x.trouble.is_none() && !x.blind && x.model == "m"
-        assert x.looked.len() == 7 && x.looked[0] == "Listed 2 files" && x.looked[1] == "Read src/b.rs" && x.looked[2] == "Not read: .env. It may hold secrets."
+        assert x.looked.len() == 7 && x.looked[0] == "已列出 2 files" && x.looked[1] == "Read src/b.rs" && x.looked[2] == "未读取：.env. It may hold secrets."
         assert x.looked[4] == "Refused to “propose_edit”: a helper only looks" && x.looked[6] == "Refused to “run_command”: a helper only looks"
         assert told == ["0 Listing the files", "1 Reading src/b.rs", "2 Reading .env", "3 Checking a step", "4 Thinking", "7 Thinking"]
         assert std.sys.Fs.read_text("/p/src/b.rs")?.contains("10 / n")

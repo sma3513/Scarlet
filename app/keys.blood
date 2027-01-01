@@ -23,8 +23,8 @@ const KEY_LONGEST: u64 = 2560
 /// Why this can't be a key; "" when it can.
 pub fn KeyBox.lacks(k: KeyBox) -> str {
     if k.words.is_empty() { return "" }
-    if k.words.len() > KEY_LONGEST { return "That is too long for a key." }
-    for c in std.bytes.of_str(k.words) { if c <= 32 || c >= 127 { return "A key has no spaces and no special letters." } }
+    if k.words.len() > KEY_LONGEST { return "这作为密钥太长了。" }
+    for c in std.bytes.of_str(k.words) { if c <= 32 || c >= 127 { return "密钥中不能有空格或特殊字符。" } }
     ""
 }
 
@@ -83,15 +83,15 @@ fn State.has_key(s: State, url: str) -> bool {
     (s.chat.service.keyed && agent.same_door(s.chat.service.url, url)) || s.settings.mine.any({ x => x.to.keyed && agent.same_door(x.to.url, url) })
 }
 /// Where this system keeps secrets.
-fn store_name() -> str { if std.os.windows() { "the Credential Manager of Windows" } else { "this computer's keyring" } }
+fn store_name() -> str { if std.os.windows() { "Windows 凭据管理器" } else { "本机的密钥环" } }
 fn State.key_note(mut s: State, k: agent.Kept, url: str) {
     let to = agent.filed_at(url)
     let (what, why) = match k {
-        .Stored => ("The key is kept", "It is in ${store_name()}, and goes to $to only.")
-        .ForNow => ("The key is used until you close Scarlet", if std.os.target() is .Linux { "It goes to $to only. To keep it, install the program secret-tool, which comes with libsecret." } else { "It goes to $to only. This system has no key store that Scarlet can use. SCARLET_AI_URL and SCARLET_AI_KEY together work at every start." })
-        .Refused => ("The key could not be kept", "It was not taken by ${store_name()}. It goes to $to only, until you close Scarlet.")
-        .Forgotten => ("The key is forgotten", "Scarlet asks $to without one now.")
-        .Stays => ("The key could not be forgotten", "It is still in ${store_name()}, as ${agent.vault_name(url)}. Scarlet doesn't use it until you start it again. Remove it there yourself, or try once more.")
+        .Stored => ("密钥已保存", "它保存在 ${store_name()} 中，且仅发送到 $to。")
+        .ForNow => ("密钥在关闭 Scarlet 前一直有效", if std.os.target() is .Linux { "它仅发送到 $to。若要保存它，请安装随 libsecret 一同提供的 secret-tool 程序。" } else { "它仅发送到 $to。本系统没有 Scarlet 可用的密钥库。SCARLET_AI_URL 与 SCARLET_AI_KEY 可在每次启动时一起使用。" })
+        .Refused => ("密钥无法保存", "${store_name()} 未能接收它。它仅发送到 $to，且在关闭 Scarlet 前有效。")
+        .Forgotten => ("密钥已遗忘", "Scarlet 现在向 $to 提问时不再携带密钥。")
+        .Stays => ("密钥无法遗忘", "它仍保存在 ${store_name()} 中，即 ${agent.vault_name(url)}。Scarlet 在你重新启动它之前不会使用。请自行在那边删除，或再试一次。")
     }
     s.note = .Some(Note { what, why, fine: k is .Stored | .Forgotten })
 }

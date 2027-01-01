@@ -172,10 +172,10 @@ pub fn check_changes(move t: Task, all: Vec<Pair>, asked: str) -> (Task, Vec<str
     let out = "Look for bugs in the changes above, and in what they break elsewhere."
     if !asked.trim().is_empty() { out.push(" The person had asked for this:\n\n${asked.trim()}") }
     if !skipped.is_empty() { out.push("\n\nThese files changed too, but were too long to show. Read them: ${std.text.join(skipped, ", ")}") }
-    (Task { name: "a checker", orders: CHECKER.clone(), task: out, extras: [Extra { name: "the changes", text: words }], ..t }, skipped)
+    (Task { name: "a checker", orders: CHECKER.clone(), task: out, extras: [Extra { name: "这些改动", text: words }], ..t }, skipped)
 }
 /// The task that has a whole file checked.
-pub fn check_file(move t: Task, rel: str, text: str) -> Task { Task { name: "a checker", orders: CHECKER.clone(), task: "Look for bugs in the file $rel above. It is part of the open project.", extras: [Extra { name: rel.clone(), text: text.replace("\r\n", "\n") }], ..t } }
+pub fn check_file(move t: Task, rel: str, text: str) -> Task { Task { name: "a checker", orders: CHECKER.clone(), task: "请查找上面文件 $rel 中的缺陷。它属于当前打开的项目。", extras: [Extra { name: rel.clone(), text: text.replace("\r\n", "\n") }], ..t } }
 
 /// What isn't as it was at the last commit, with the texts of `open` instead of those on the disk. None without a commit.
 /// What may hold a secret, or lies outside the open folder, is left out.

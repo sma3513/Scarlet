@@ -174,7 +174,7 @@ test "a yes counts only when all that comes with a question was shown, and never
             for (way, title) in [("long-field", "note: x"), ("long-title", "All of its name: Run make "), ("long-words", "All that is said of it: So ")] {
                 g.asks_it(l, way)
                 g.k.r.s.rest_card()
-                assert g.card().1.contains("delete all") && g.card().1.contains(title) && g.k.r.s.card_ways()[0].name == "Read all of it"
+                assert g.card().1.contains("delete all") && g.card().1.contains(title) && g.k.r.s.card_ways()[0].name == "全部读取"
                 let id = if g.k.r.s.tab_at(project.join(g.k.r.s.root, "a.txt")) is .Some(i) { g.k.r.s.tabs[i].id } else { 0u64 }
                 g.k.tells(.Guest(.Choose { q: g.k.r.s.guest.pleas[0].q, option: "yes" }))
                 g.k.tells(.Review(.File { id, yes: true }))
@@ -200,7 +200,7 @@ test "while the card is out of sight, Accept at the file allows no more than the
         with_odd([("a.txt", "hello\n")]) { mut g, l =>
             for (way, more) in [("everywhere", true), ("plain", false)] {
                 g.asks_it(l, way)
-                g.presses("Show it in the file")
+                g.presses("在文件中显示")
                 assert g.until(l) { s => s.tabs.any({ t => t.guest != 0 }) }
                 let id = g.k.r.s.tabs[g.k.r.s.at].id
                 if g.k.r.s.agent.shown { g.k.tells(.Toggle(.Agent)) }
@@ -255,11 +255,11 @@ test "Accept at the file never says more than yes to this one change" {
     provide { std.sys.Host, std.tasks.PoolTasks } {
         with_odd([("a.txt", "hello\nworld\n")]) { mut g, l =>
             g.asks_it(l, "ever")
-            g.presses("Show it in the file")
+            g.presses("在文件中显示")
             assert g.until(l) { s => s.tabs.any({ t => t.guest != 0 }) }
             let id = g.k.r.s.tabs[g.k.r.s.at].id
             // The answer for all that Scarlet's own agent proposed isn't one for a guest.
-            for (m, note) in [(ReviewMsg.All(true), ""), (.File { id, yes: true }, "Answer on the card"), (.Here(true), "Answer on the card")] {
+            for (m, note) in [(ReviewMsg.All(true), ""), (.File { id, yes: true }, "在卡片上作答"), (.Here(true), "在卡片上作答")] {
                 g.k.r.s.note = .None
                 g.k.tells(.Review(m))
                 g.k.settle()

@@ -67,17 +67,17 @@ fn State.take_look(mut s: State, mut step: agent.Step, nth: u64, want: agent.Wan
         for x in fault_lines(at, t.doc.buf, t.faults) { lines.push(x.clone()) }
     }
     if files == 0 {
-        step.finish("No language server has any file open, so nothing is known. Name a file, or check with run_command.", "Looked for problems: no language server is at work")
+        step.finish("没有语言服务器打开任何文件，因此什么也查不出来。请指定一个文件，或用 run_command 检查。", "查过问题：没有语言服务器在工作")
         return
     }
-    step.finish("${if lines.is_empty() { "No problems are known in the open files. " } else { agent.told_as("problems", few_of(lines)) }}${if asked { "Your proposals aren't in this: it is about the files as they are. " } else { "" }}Only open files are looked at: name another one to have it opened.", "Looked for problems in the open files: ${counted_faults(wrong, careful)}")
+    step.finish("${if lines.is_empty() { "已打开的文件中没有已知问题。" } else { agent.told_as("problems", few_of(lines)) }}${if asked { "这里不包含你提议的改动：它说的是这些文件当前的样子。" } else { "" }}只查看已打开的文件：请指定另一个文件，让它被打开。", "查过已打开文件中的问题：${counted_faults(wrong, careful)}")
 }
 priv fn few_of(lines: Vec<str>) -> str {
     let first = lines.clone()
     first.truncate(FAULTS_TOLD)
     "${std.text.join(first, "\n")}${if lines.len() > FAULTS_TOLD { "\nand ${lines.len() - FAULTS_TOLD} 处其他改动" } else { "" }}"
 }
-/// "2 errors, 1 warning"
+/// "2 个错误，1 个警告"
 priv fn counted_faults(wrong: u64, careful: u64) -> str {
     if wrong + careful == 0 { return "none" }
     let a = if wrong > 0 { agent.count_of(wrong, "error") } else { "" }
@@ -113,17 +113,17 @@ fn State.look_there(mut s: State, mut step: agent.Step, nth: u64, rel: str, barr
     } }
     let name = project.name_of(rel)
     let .Some(l) = project.lang_of(name) else {
-        step.finish("Scarlet has no language server for files like $rel, so it knows no problems in it. Check it with run_command.", "Looked for problems in $rel: there is no language server for it")
+        step.finish("Scarlet 没有适用于 $rel 这类文件的语言服务器，因此查不出它的问题。请用 run_command 检查。", "查过 $rel 中的问题：没有对应的语言服务器")
         return
     }
     let lang = project.lang_name(l)
     let stand = s.serve.all[nth_of(l)].stand
     if !is_up(stand) {
         step.finish(match stand {
-            .Missing => "There is no language server for $lang on this computer. Check with run_command."
-            .Broken(_) => "The language server for $lang ended too often. Check with run_command."
-            _ => "The language server for $lang isn't running. The person can start it at the foot of the window. Check with run_command."
-        }, "Looked for problems in $rel: the server for $lang isn't running")
+            .Missing => "本机没有 $lang 的语言服务器。请用 run_command 检查。"
+            .Broken(_) => "$lang 的语言服务器结束得太频繁。请用 run_command 检查。"
+            _ => "$lang 的语言服务器没有运行。使用者可以在窗口底部启动它。请用 run_command 检查。"
+        }, "查过 $rel 中的问题：$lang 的服务器没有运行")
         return
     }
     let path = project.join(s.root, rel)
@@ -146,16 +146,16 @@ fn State.is_judged(s: State, i: u64) -> bool {
 priv fn State.end_look(mut s: State) {
     let .Some(l) = std.mem.take(mut s.runs.look) else { return }
     let .Some(i) = s.tab_at(project.join(s.root, l.rel)) else {
-        s.end_step(l.said, l.nth, "The person closed ${l.rel}.", "Not looked at: ${l.rel}. It was closed.", true)
+        s.end_step(l.said, l.nth, "使用者关闭了 ${l.rel}。", "未查看：${l.rel}。它已被关闭。", true)
         return
     }
     let t = s.tabs[i]
     let lines = fault_lines(l.rel, t.doc.buf, t.faults)
     let (wrong, careful) = t.count_faults()
-    let late = if s.is_judged(i) { "" } else { "The language server isn't ready yet, so there may be more: ask again later, or check with run_command. " }
-    let mine = if t.blocks.is_empty() { "" } else { "Your proposals aren't in this: it is about the file as it is." }
+    let late = if s.is_judged(i) { "" } else { "语言服务器还没就绪，所以可能还有更多：稍后再问一次，或用 run_command 检查。" }
+    let mine = if t.blocks.is_empty() { "" } else { "这里不包含你提议的改动：它说的是文件当前的样子。" }
     let known = counted_faults(wrong, careful)
-    s.end_step(l.said, l.nth, "${if lines.is_empty() { "No problems are known in ${l.rel}. " } else { agent.told_as("problems", few_of(lines)) }}$late$mine", "Looked for problems in ${l.rel} 行：${if late.is_empty() { known } else if lines.is_empty() { "the server isn't ready yet" } else { "$known 行" }}")
+    s.end_step(l.said, l.nth, "${if lines.is_empty() { "${l.rel} 中没有已知问题。" } else { agent.told_as("problems", few_of(lines)) }}$late$mine", "查过 ${l.rel} 中的问题：${if late.is_empty() { known } else if lines.is_empty() { "服务器还没就绪" } else { "$known 行" }}")
 }
 
 // When the agent is done
@@ -301,12 +301,12 @@ priv fn State.end_check(mut s: State) {
     if !lines.is_empty() && s.runs.rounds < ROUNDS_MOST {
         s.runs.rounds += 1
         s.chat.talk.said[last].end = .Whole
-        s.chat.talk.said.push(agent.Said { mine: true, text: "Language servers looked at your proposals before the person does. These problems are new. Put them right with your tools, or say in a line why they are none.", extras: [agent.Extra { name: NEW_FAULTS, text: few_of(lines) }] })
+        s.chat.talk.said.push(agent.Said { mine: true, text: "语言服务器已在你之前检查了你的改动。以下是新增的问题。请用你的工具修好它们，或用一行说明它们其实不是问题。", extras: [agent.Extra { name: NEW_FAULTS, text: few_of(lines) }] })
         s.chat.parts.push(agent.Parts.new())
         s.question()
         return
     }
-    if !looked.is_empty() { s.runs.checked.push((last, "Checked ${if missed.is_empty() { "the changes" } else { and_so_on(looked) }} 行：${if lines.is_empty() { "no new problems" } else { agent.count_of(lines.len(), "new problem") }}${if missed.is_empty() { "" } else { ". Not checked: ${and_so_on(missed)}" }}", lines.is_empty())) }
+    if !looked.is_empty() { s.runs.checked.push((last, "检查过${if missed.is_empty() { "这些改动" } else { and_so_on(looked) }}：${if lines.is_empty() { "没有新问题" } else { agent.count_of(lines.len(), "处新问题") }}${if missed.is_empty() { "" } else { "。未检查：${and_so_on(missed)}" }}", lines.is_empty())) }
     s.end_reply(.Whole)
 }
 /// How long the servers have to be quiet before what they told counts as all.
@@ -317,11 +317,11 @@ pub fn by_itself(x: agent.Said) -> Option<str> {
     if !x.mine || x.extras.len() != 1 || x.extras[0].name != NEW_FAULTS { return .None }
     let n: u64 = 0
     for l in x.extras[0].text.split("\n") { if l.starts_with("and ") && l.ends_with(" more") { n += std.num.parse_u64(l[4..l.len() - 5]) ?? 1 } else { n += 1 } }
-    .Some("Checked the changes: ${agent.count_of(n, "new problem")}")
+    .Some("已检查改动：${agent.count_of(n, "处新问题")}")
 }
 /// What stands under the reply in place `said` about its check, and whether that is good news. None while there is nothing to say.
 pub fn State.check_row(s: State, said: u64) -> Option<(str, bool)> {
-    if s.runs.check.is_some() && said + 1 == s.chat.talk.said.len() { return .Some(("Checking the changes", true)) }
+    if s.runs.check.is_some() && said + 1 == s.chat.talk.said.len() { return .Some(("正在检查改动", true)) }
     for (i, words, good) in s.runs.checked { if i == said { return .Some((words.clone(), good)) } }
     .None
 }

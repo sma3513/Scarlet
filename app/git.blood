@@ -91,11 +91,11 @@ fn State.git_for(mut s: State) {
 priv fn State.does_git(mut s: State, what: str, move deed: project.Deed) {
     s.hush()
     // What it said about the last one is settled, or will be said again.
-    if s.note is .Some(n) { if n.what.starts_with("Git didn't") { s.note = .None } }
+    if s.note is .Some(n) { if n.what.starts_with("Git 没有") { s.note = .None } }
     if !s.git.busy.is_empty() || s.git.now.is_none() { return }
     // Git takes what is on the disk. Without a word the last changes would be missing.
     if deed is .Stage(rels) { for t in s.tabs { if !t.path.is_empty() && t.doc.is_changed() { if project.rel_of(s.root, t.path) is .Some(rel) { if rels.contains(rel) {
-        s.tell("${t.name} isn't saved", "Git takes what is on the disk. Save it, then stage it.")
+        s.tell("${t.name} isn't saved", "Git 提交的是磁盘上的内容。请先保存，再暂存。")
         return
     } } } } }
     s.git.busy = what.clone()
@@ -144,7 +144,7 @@ priv fn State.heard_git(mut s: State, move n: project.GitNews) {
         }
         .Done { no, deed, why } => if no == s.no {
             s.git.busy = ""
-            if !why.is_empty() { s.tell(if deed is .Commit(_) { "Git didn't commit" } else { "Git didn't do that" }, why) } else if deed is .Commit(_) { s.git.message = "" }
+            if !why.is_empty() { s.tell(if deed is .Commit(_) { "Git 没有提交" } else { "Git 没有那样做" }, why) } else if deed is .Commit(_) { s.git.message = "" }
         }
     }
 }
@@ -198,7 +198,7 @@ pub fn State.git_rows(s: State) -> Vec<GitRow> {
 priv fn State.open_change(mut s: State, rel: str, mut c: ui.Cmds<Msg>) {
     s.menu = .None
     if rel.starts_with("../") {
-        s.tell("${project.name_of(rel)} is outside this folder", "Open the folder that it is in to see it.")
+        s.tell("${project.name_of(rel)} is outside this folder", "要看到它，请打开它所在的文件夹。")
         return
     }
     if s.is_gone(rel) {

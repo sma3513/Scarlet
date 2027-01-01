@@ -320,7 +320,7 @@ priv fn State.heard_shell(mut s: State, move n: ShellNews) {
             }
             s.shells.all[i].over = true
             let acts: Vec<ui.terminal.PaneAction> = []
-            s.shells.all[i].pane.feed_deferred(std.bytes.of_str("\r\n\u{1b}[0m\u{1b}[33m$how\u{1b}[0m Enter closes this terminal.\r\n"), s.clock, mut acts)
+            s.shells.all[i].pane.feed_deferred(std.bytes.of_str("\r\n\u{1b}[0m\u{1b}[33m$how\u{1b}[0m 按 Enter 关闭此终端。\r\n"), s.clock, mut acts)
         }
     }
 }

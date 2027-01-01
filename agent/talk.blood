@@ -133,25 +133,25 @@ pub fn Trouble.words(t: Trouble, to: Service) -> (str, str) {
     let where_ = host_of(to.url)
     let here = is_here(to.url)
     match t {
-        .NoCurl => ("curl is missing", "Scarlet reaches the network with the system's curl. Windows 10 and 11 have it; elsewhere install it. One that lies in the open folder is never used.")
-        .NoServer => if here { ("Nothing answers on this computer", "Is Ollama running? Start it, or choose another service in the settings.") } else { ("$where_ can't be reached", "Is this computer online?") }
-        .NoKey => ("$where_ wants a key", "Give it one with “Set the key”.")
-        .WrongKey => ("$where_ refused the key", "Give it another one with “Set the key”.")
-        .OpenKey => ("The key was not sent", "$where_ would get it over http, where others can read it. Use an address that begins with https.")
-        .BadKey => ("The key can't be right", "It holds characters that no key has. Give $where_ another one with “Set the key”.")
-        .BadUrl => ("The address can't be right", "Change it in the settings. It should look like $LOCAL.")
-        .NotSafe => ("No safe connection to $where_", "Its certificate could not be checked, so nothing was sent.")
-        .NoModel(name) => if name.is_empty() { ("No model yet", if here { "Get one with: ollama pull llama3.2" } else { "Choose one in the settings." }) } else {
-            ("$where_ has no model called $name", if here { "Choose another one, or get it with: ollama pull $name" } else { "Choose another one." })
+        .NoCurl => ("缺少 curl", "Scarlet 用系统的 curl 访问网络。Windows 10 和 11 自带它；其他系统请自行安装。位于当前打开文件夹中的那份不会被使用。")
+        .NoServer => if here { ("本机没有响应", "Ollama 还在运行吗？请启动它，或在设置中另选一个服务。") } else { ("无法连接 $where_", "这台电脑联网了吗？") }
+        .NoKey => ("$where_ 需要一个密钥", "请用“设置密钥”给它一个。")
+        .WrongKey => ("$where_ 拒绝了该密钥", "请用“设置密钥”另给它一个。")
+        .OpenKey => ("密钥没有发送出去", "$where_ 会通过 http 收到它，而别人也能读到。请改用以 https 开头的地址。")
+        .BadKey => ("这个密钥不会是对的", "其中含有任何密钥都不会有的字符。请用“设置密钥”另给 $where_ 一个。")
+        .BadUrl => ("这个地址不会是对的", "请在设置中更改。它应该长得像 $LOCAL。")
+        .NotSafe => ("与 $where_ 之间没有安全连接", "无法校验它的证书，因此什么也没有发送。")
+        .NoModel(name) => if name.is_empty() { ("还没有模型", if here { "用这个命令获取：ollama pull llama3.2" } else { "请在设置中选一个。" }) } else {
+            ("$where_ 没有名为 $name 的模型", if here { "请另选一个，或用这个命令获取：ollama pull $name" } else { "请另选一个。" })
         }
-        .Busy(n) => ("Too many questions for now", if n > 0 { "$where_ asks to wait $n seconds." } else { "$where_ asks to wait a little." })
-        .TooLong => ("Too much at once", "This is more than the model can read. Take away a file, or start a new chat.")
-        .Missed => ("No reply came", "Something went wrong at the time.")
-        .Enough => ("That took $STEPS_MOST steps", "One request may not take more. Ask it to go on.")
-        .Cut => ("The reply broke off", "The connection ended before the reply did.")
-        .Full => ("The reply stops here", "It is as long as the service allows. Ask it to go on.")
-        .Guest { name, why } => ("$name had a problem", why.clone())
-        .Server(n, told) => ("$where_ had a problem${if n > 0 { " ($n)" } else { "" }}", if told.is_empty() { "It didn't say which." } else { told.clone() })
+        .Busy(n) => ("现在的问题太多了", if n > 0 { "$where_ 要求等待 $n 秒。" } else { "$where_ 要求稍等一下。" })
+        .TooLong => ("一次给得太多了", "这超出了模型能读的范围。请去掉一个文件，或另开一段对话。")
+        .Missed => ("没有收到回复", "当时出了点问题。")
+        .Enough => ("这用了 $STEPS_MOST 步", "一次请求不能超过这个步数。请让它继续。")
+        .Cut => ("回复中断了", "连接在回复之前就断了。")
+        .Full => ("回复到这里就停了", "这已是服务允许的最长长度。请让它继续。")
+        .Guest { name, why } => ("$name 出了点问题", why.clone())
+        .Server(n, told) => ("$where_ had a problem${if n > 0 { " ($n)" } else { "" }}", if told.is_empty() { "它没有说明是哪个问题。" } else { told.clone() })
     }
 }
 /// Whether the same question may do better later.

@@ -68,7 +68,7 @@ fn draw_counted(mut v: ui.View<Msg>, look: Look, t: Tab) {
         }
     }
     v.describe_label("下一个问题")
-    holds(mut v, "${agent.count_of(wrong, "error")}, ${agent.count_of(careful, "warning")}")
+    holds(mut v, "${agent.count_of(wrong, "个错误")}，${agent.count_of(careful, "个警告")}")
     tip(mut v, "下一个问题", hot)
 }
 
@@ -107,7 +107,7 @@ fn server_choices(s: State) -> Vec<Choice> {
             Choice { label: project.how_to_get(LANGS[k]), msg: .Serve(.CopyHow), sign: .Some(.Copy) }
             Choice { label: "重新查找", msg: .Serve(.Again), sign: .Some(.Refresh), line: true }
         ]
-        .Off | .There => [Choice { label: "A server can run code that is in this folder.", msg: .Nothing, quiet: true }, start]
+        .Off | .There => [Choice { label: "服务器可以运行本文件夹中的代码。", msg: .Nothing, quiet: true }, start]
         .Broken(why) => [Choice { label: why.clone(), msg: .Nothing, quiet: true }, start, Choice { label: project.how_to_get(LANGS[k]), msg: .Serve(.CopyHow), sign: .Some(.Copy), line: true }]
         _ => [
             Choice { label: "重新启动它", msg: .Serve(.Start), sign: .Some(.Refresh) }
