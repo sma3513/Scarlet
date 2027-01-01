@@ -187,11 +187,11 @@ test "a model is found among hundreds by typing, and taken with the arrow keys" 
 test "the Test button says in plain words what works and what to do" {
     let claude = made_up(0)
     let here = made_up(8)
-    assert verdict(.Works { model: "m", ms: 812, tools: true }, claude).what == "Works. Answers in 0.8 s and can use tools."
-    assert verdict(.Works { model: "m", ms: 20, tools: true }, claude).what == "Works. Answers in 0.1 s and can use tools."
-    assert verdict(.Works { model: "m", ms: 12_345, tools: true }, claude).what == "Works. Answers in 12.3 s and can use tools."
+    assert verdict(.Works { model: "m", ms: 812, tools: true }, claude).what == "连接正常。响应耗时 0.8 s，支持工具调用。"
+    assert verdict(.Works { model: "m", ms: 20, tools: true }, claude).what == "连接正常。响应耗时 0.1 s，支持工具调用。"
+    assert verdict(.Works { model: "m", ms: 12_345, tools: true }, claude).what == "连接正常。响应耗时 12.3 s，支持工具调用。"
     let half = verdict(.Works { model: "m", ms: 812, tools: false }, claude)
-    assert half.what == "Answers, but can't use tools." && half.why.starts_with("It can talk about code but not work on it.") && !half.fine
+    assert half.what == "连接正常，但无法调用工具。" && half.why.starts_with("它只能谈论代码，无法真正处理代码。") && !half.fine
     for t in [agent.Trial.Late, .Stopped, .Bad(.NoServer), .Bad(.NoCurl), .Bad(.NotSafe), .Bad(.Busy(3)), .Bad(.TooLong), .Bad(.NoKey), .Bad(.WrongKey), .Bad(.BadKey), .Bad(.OpenKey), .Bad(.BadUrl), .Bad(.NoModel("")), .Bad(.NoModel("x")), .Bad(.Cut), .Bad(.Server(404, "")), .Bad(.Server(500, "oops"))] {
         for to in [claude.clone(), here.clone()] {
             let v = verdict(t, to)
