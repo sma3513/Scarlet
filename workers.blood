@@ -57,7 +57,7 @@ fn watch_on(inbox: std.sync.Channel<(u64, str)>, news: std.sync.Channel<project.
         // A folder that can't be watched is still looked at when the window gets the keyboard back.
         try { watch_folder(no, root, inbox, news, window)? } catch {
             std.sys.IoError { kind, .. } => {
-                let _ = news.try_send(.NotDone { what: "不监视外部发生的改动", why: "${project.why(kind)} Files are still looked at when you come back to this window." })
+                let _ = news.try_send(.NotDone { what: "不监视外部发生的改动", why: "${project.why(kind)} 回到这个窗口时，仍会查看这些文件。" })
                 wake(window)
             }
         }

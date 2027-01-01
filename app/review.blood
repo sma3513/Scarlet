@@ -162,7 +162,7 @@ priv fn State.review_does(mut s: State, m: ReviewMsg, mut c: ui.Cmds<Msg>) {
             c.focus(code_id())
         } else {
             // The key that takes one change after the other deletes no file.
-            if yes && s.tabs[s.at].fate is .Goes { s.tell("${s.tabs[s.at].name} is still there", "要删除它，请按在它文字下方的“删除文件”。") } else { s.settle_fate(s.at, yes) }
+            if yes && s.tabs[s.at].fate is .Goes { s.tell("${s.tabs[s.at].name} 还在", "要删除它，请按在它文字下方的“删除文件”。") } else { s.settle_fate(s.at, yes) }
             c.focus(code_id())
         } }
         .File { id, yes } => if s.tab_of(id) is .Some(i) {
@@ -348,7 +348,7 @@ fn State.on_quick(mut s: State, move m: QuickMsg, mut c: ui.Cmds<Msg>) {
             s.pick = .None
             let rel = project.rel_of(s.root, s.tabs[i].path) ?? s.tabs[i].name.clone()
             if s.tabs[i].at.hidden || agent.is_secret(rel) {
-                s.tell("$rel is not sent", "它可能含有密钥，或被 Git 排除在外。如果智能体需要看到它，请把它加入对话。")
+                s.tell("$rel 未发送", "它可能含有密钥，或被 Git 排除在外。如果智能体需要看到它，请把它加入对话。")
                 return
             }
             let span = s.tabs[i].lines_chosen()

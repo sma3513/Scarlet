@@ -34,7 +34,7 @@ test "a double click on \"Run\" doesn't also run the next command, which nobody 
         let (x, y) = (b.x + b.w * 0.5, b.y + b.h * 0.5)
         // The card has only just come: "Run" looks resting, and does nothing.
         k.r.press(x, y)
-        assert k.ran() == "" && ways_of(k.r.s) == "(Run*) | (Always run this here) | Don't run"
+        assert k.ran() == "" && ways_of(k.r.s) == "(运行*) | (始终允许在此运行) | 不运行"
         assert k.r.spoken().any({ n => n.1.starts_with("Run, ") && n.1.contains("dimmed") }) && !k.r.spoken().any({ n => n.1.starts_with("Run, button") })
         waits(mut k.r.s)
         k.r.show()
@@ -94,12 +94,12 @@ test "a guest's change is not accepted in its file either as long as its card ha
         k.has_a_guest()
         let act = project.Act { id: "e", title: "Edit b.rs", kind: "edit", diffs: [project.GuestDiff { path: "/p/b.rs", old: "bee", new: "wasp", fresh: false }] }
         k.guest_tells(.Asks { q: 1, act, choices: [project.GuestChoice { id: "y", name: "Yes", kind: "allow_once" }, project.GuestChoice { id: "n", name: "No", kind: "reject_once" }] })
-        assert ways_of(k.r.s) == "(Yes*) | No | Show it in the file"
+        assert ways_of(k.r.s) == "(Yes*) | No | 在文件中显示"
         does(mut k.r.s, .Toggle(.Agent))
         does(mut k.r.s, .Review(.File { id: k.tab().id, yes: true }))
         assert card_of(k.r.s) == "guest 1" && !k.r.s.guest.asks.any({ a => a is .Tell { what: .Choose { .. }, .. } })
         k.r.show()
-        assert k.r.spoken().any({ n => n.1.starts_with("Accept, ") && n.1.contains("dimmed") })
+        assert k.r.spoken().any({ n => n.1.starts_with("接受, ") && n.1.contains("dimmed") })
         waits(mut k.r.s)
         does(mut k.r.s, .Review(.File { id: k.tab().id, yes: true }))
         assert card_of(k.r.s) == "" && k.r.s.guest.asks.any({ a => a is .Tell { what: .Choose { option: "y", .. }, .. } })
@@ -113,8 +113,8 @@ test "in the list of commands an answer that doesn't count yet does nothing, and
         does(mut k.r.s, .Toggle(.Agent))
         does(mut k.r.s, .Toggle(.Agent))
         does(mut k.r.s, .Pick(.Open(.Commands)))
-        does(mut k.r.s, .Pick(.Text("Always run")))
-        assert k.r.s.is_resting("始终允许在此运行") && !k.r.s.is_resting("Don't run") && !k.r.s.is_resting("Save")
+        does(mut k.r.s, .Pick(.Text("始终允许")))
+        assert k.r.s.is_resting("始终允许在此运行") && !k.r.s.is_resting("不运行") && !k.r.s.is_resting("保存")
         does(mut k.r.s, .Pick(.Take))
         assert k.r.s.pick.is_some() && k.ran() == ""
         waits(mut k.r.s)
@@ -129,10 +129,10 @@ test "no command can be run from the card before all of it was shown" {
         let _ = k.takes([a_run("${"echo building && ".repeat(60)}rm -rf ~/work")])
         waits(mut k.r.s)
         k.r.show()
-        assert ways_of(k.r.s) == "Read all of it* | Don't run"
+        assert ways_of(k.r.s) == "全部读取* | 不运行"
         // Neither with a message from elsewhere nor from the list.
         for way in [RunWay.Yes, .Always, .Whole] { does(mut k.r.s, .Run(.Answer(1, way))) }
-        assert k.ran() == "" && answers_listed(k.r.s) == ["全部读取", "Don't run"]
+        assert k.ran() == "" && answers_listed(k.r.s) == ["全部读取", "不运行"]
         // A screen reader hears no more than what is in sight, and that there is more.
         let heard = k.r.spoken()
         assert heard.any({ n => n.1.contains("echo building") && n.1.contains(" more lines") })
@@ -140,7 +140,7 @@ test "no command can be run from the card before all of it was shown" {
         k.press_card(0)
         assert std.text.join(k.sheet().split("\n"), "").ends_with("echo building && rm -rf ~/work") && k.r.s.sheet.is_some()
         does(mut k.r.s, .Close)
-        assert ways_of(k.r.s) == "(Run*) | (Always run this here) | Don't run | Read all of it"
+        assert ways_of(k.r.s) == "(运行*) | (始终允许在此运行) | 不运行 | 全部读取"
         waits(mut k.r.s)
         k.press_card(0)
         assert k.ran().ends_with("rm -rf ~/work]") && card_of(k.r.s) == ""
@@ -149,7 +149,7 @@ test "no command can be run from the card before all of it was shown" {
         let _ = k.question()
         let _ = k.takes([a_run("${"echo again && ".repeat(60)}rm -rf ~/work")])
         waits(mut k.r.s)
-        assert ways_of(k.r.s) == "Read all of it* | Don't run"
+        assert ways_of(k.r.s) == "全部读取* | 不运行"
         k.press_card(1)
         assert k.step(0).refused && k.ran() == ""
     }
@@ -180,7 +180,7 @@ test "a guest's command has to be read as well; its change can be looked at in t
     s.guest.pleas[0].shown = "${"make\n".repeat(30)}rm -rf ~/work"
     s.tend_card()
     waits(mut s)
-    assert ways_of(s) == "Read all of it* | No"
+    assert ways_of(s) == "全部读取* | No"
     does(mut s, .Guest(.Choose { q: 1, option: "y" }))
     does(mut s, .Guest(.Choose { q: 1, option: "a" }))
     assert card_of(s) == "guest 1"
@@ -193,7 +193,7 @@ test "a guest's command has to be read as well; its change can be looked at in t
     e.guest.pleas[0].shown = "+ x\n".repeat(30)
     e.tend_card()
     waits(mut e)
-    assert ways_of(e) == "Yes, and don't ask again this session | Yes* | No, and tell Claude what to do differently | Show it in the file | Read all of it"
+    assert ways_of(e) == "Yes, and don't ask again this session | Yes* | No, and tell Claude what to do differently | 在文件中显示 | 全部读取"
 }
 
 test "long words and many answers leave the buttons in the window" {
@@ -223,13 +223,13 @@ test "a no is among the answers however many there are, and what a guest says ca
     s.guest.pleas[0].shown = s.card_code(s.guest.pleas[0].act).words
     s.tend_card()
     s.rest_card()
-    assert ways_of(s) == "Read all of it* | No"
+    assert ways_of(s) == "全部读取* | No"
     does(mut s, .Card(.All(true)))
     let assert .Some(x) = s.sheet
-    assert x.rows[0] == "--- About it" && x.rows.contains("--- Exactly this") && std.text.join(x.rows, "").contains("The end.") && x.rows.contains(s.guest.pleas[0].act.command)
+    assert x.rows[0] == "--- 关于它" && x.rows.contains("--- 具体内容") && std.text.join(x.rows, "").contains("The end.") && x.rows.contains(s.guest.pleas[0].act.command)
     does(mut s, .Close)
     s.rest_card()
-    assert ways_of(s) == "Yes 0* | Yes 1 | Yes 2 | Yes 3 | Yes 4 | Yes 5 | Yes 6 | No | Read all of it"
+    assert ways_of(s) == "Yes 0* | Yes 1 | Yes 2 | Yes 3 | Yes 4 | Yes 5 | Yes 6 | No | 全部读取"
 }
 
 test "letters from right to left don't turn round what stands between them" {

@@ -77,7 +77,7 @@ pub fn look(l: Look, move step: Step, on: () -> bool) -> Option<Seen> needs { st
             let (part, a, z, all) = lines_of(whole.replace("\r\n", "\n"), from, to)
             let less = a > 1 || z < all
             let out = tagged(Extra { name: rel.clone(), from: if less { a } else { 0 }, to: if less { z } else { 0 }, text: part }, false)
-            if less { out.push("The file has $all lines.${if z < all && (to == 0 || z < to) { " Go on with from_line ${z + 1}." } else { "" }}") }
+            if less { out.push("这个文件有 $all 行。${if z < all && (to == 0 || z < to) { " 请从第 ${z + 1} 行继续。" } else { "" }}") }
             step.finish(out.trim(), "已读取 $rel${if less { "，第 $a 到 $z 行" } else { "" }}")
             .Some(Seen { step, saw: .Some((rel.clone(), mark_of(whole))) })
         }
@@ -97,8 +97,8 @@ pub fn look(l: Look, move step: Step, on: () -> bool) -> Option<Seen> needs { st
                 if names.len() < LIST_MOST { names.push(rel.clone()) }
             }
             let out = tagged(Extra { name: if folder.is_empty() { "项目的文件" } else { "$folder 中的文件" }, text: std.text.join(names, "\n") }, false)
-            if n > names.len() { out.push("These are the first $LIST_MOST of $n files. List a folder to see the others.") }
-            step.finish(if n == 0 { "There are no files${place_words(folder)}." } else { out.trim() }, "已列出 ${count_of(n, "个文件")}${place_words(folder)}")
+            if n > names.len() { out.push("这是 $n 个文件中的前 $LIST_MOST 个。列出文件夹可以看到其余的。") }
+            step.finish(if n == 0 { "没有文件${place_words(folder)}。" } else { out.trim() }, "已列出 ${count_of(n, "个文件")}${place_words(folder)}")
             .Some(Seen { step })
         }
         .Search { words, folder } => {
@@ -113,8 +113,8 @@ pub fn look(l: Look, move step: Step, on: () -> bool) -> Option<Seen> needs { st
             for (rel, path) in only_here(l, folder) { if n <= PLACES_MOST { put_places(scarlet.project.sought(rel, path, q, l.open, PLACES_MOST + 1 - n), rel, mut out, mut n, mut files) } }
             let more = n > PLACES_MOST
             let told = tagged(Extra { name: "places", text: out }, false)
-            if more { told.push("There are more than $PLACES_MOST. Look for something rarer, or in one folder.") }
-            step.finish(if n == 0 { "Nothing found." } else { told.trim() }, "已查找 ${in_marks(words)}：${if more { "超过 $PLACES_MOST 处" } else if n == 0 { "没有找到" } else { "${count_of(n, "处")}，位于 ${count_of(files, "个文件")}" }}")
+            if more { told.push("超过 $PLACES_MOST 处。请找得更精确些，或者在某个文件夹里找。") }
+            step.finish(if n == 0 { "没有找到。" } else { told.trim() }, "已查找 ${in_marks(words)}：${if more { "超过 $PLACES_MOST 处" } else if n == 0 { "没有找到" } else { "${count_of(n, "处")}，位于 ${count_of(files, "个文件")}" }}")
             .Some(Seen { step })
         }
         .Not(r, rel) => {

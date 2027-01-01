@@ -31,7 +31,7 @@ test "one line says what is sent, what it cost and how full the model is" {
         k.asks("Why?")
         k.hear(.Used { no: 2, used: agent.Used { into: 50_000 } })
         k.hear(.Done { no: 2, end: .Whole })
-        assert k.r.s.sizes().starts_with("To this computer: 1 file, this chat, about ") && !k.r.s.sizes().contains("·")
+        assert k.r.s.sizes().starts_with("发给 本机：1 个文件，本次对话，约 ") && !k.r.s.sizes().contains("·")
     }
 }
 
@@ -59,7 +59,7 @@ test "while a busy service is waited for, the window says so, and Escape ends it
         k.hear(.Waits { no: 1, seconds: 0, busy: true })
         assert k.r.s.waiting() == "正在等待 m"
         k.hear(.Waits { no: 1, seconds: 1, busy: false })
-        assert k.r.s.waiting() == "Waiting 1 second, api.anthropic.com can't be reached"
+        assert k.r.s.waiting() == "正在等待 1 秒，api.anthropic.com 无法连接"
         k.r.hit(.Escape)
         assert k.r.s.wanted() == 0 && k.r.s.chat.waits == 0
         k.hear(.Waits { no: 1, seconds: 5, busy: true })

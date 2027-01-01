@@ -5,7 +5,7 @@ Package {
     windows: Windows {
         icon: "assets/scarlet.ico"
         product: "Scarlet"
-        description: "Scarlet, a small code editor"
+        description: "Scarlet，一款小巧的代码编辑器"
     }
     deps: [
         Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }

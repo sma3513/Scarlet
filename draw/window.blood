@@ -131,7 +131,7 @@ priv fn keys(mut v: ui.View<Msg>, s: State) {
 /// The strip of tabs, over the light that comes down from the top.
 priv fn draw_tabs(mut v: ui.View<Msg>, look: Look, s: State) {
     v.row("tabs", ui.Box { h: px(TABS_H), gap: 8.0, align: .Center, pad: ui.Insets.xy(8.0, 0.0) }) { v =>
-        icon(mut v, look, "个文件", .PanelLeft, if s.files.shown { "隐藏文件栏" } else { "显示文件栏" }, .Toggle(.Files))
+        icon(mut v, look, "files", .PanelLeft, if s.files.shown { "隐藏文件栏" } else { "显示文件栏" }, .Toggle(.Files))
         let p = s.strip()
         v.row("open", ui.Box { h: .Fill, gap: TAB_GAP, align: .Center, style: v.style(ui.Style { clip_children: true }) }) { v =>
             for i in p.first..p.first + p.shown { draw_tab(mut v, look, s, p, i) }
@@ -150,7 +150,7 @@ priv fn draw_tab(mut v: ui.View<Msg>, look: Look, s: State, p: Strip, i: u64) {
     v.stack_ix(id, ui.Box { w: px(p.w), h: px(30.0), style: v.style(ui.Style { radius: 8.0, bg: .Some(if on { white(if held { 0.17 } else { 0.12 }) } else { clear() }), clip_children: true }) }) { v =>
         let hot = v.hover_within(v.scope_id())
         unseen(mut v, "b", t.name, ui.Style { radius: 8.0, bg: .Some(clear()), hover_bg: .Some(white(0.05)), pressed_bg: .Some(clear()) }, .Tab(i))
-        chosen(mut v, on, if t.gone { "已在磁盘上删除" } else if t.clash.is_some() { "已在磁盘上修改" } else if t.fate is .Goes { "待删除" } else if t.is_proposed() { "处改动待审查" } else if t.is_unsaved() { "未保存" } else { "" })
+        chosen(mut v, on, if t.gone { "已在磁盘上删除" } else if t.clash.is_some() { "已在磁盘上修改" } else if t.fate is .Goes { "待删除" } else if t.is_proposed() { "有待审查的改动" } else if t.is_unsaved() { "未保存" } else { "" })
         let start = (i - p.first).to_f32() * (p.w + TAB_GAP)
         v.on_input { move e => match e.kind {
             .Down { button: .Left, .. } => .Send(.Files(.Hold(.Some(id))))

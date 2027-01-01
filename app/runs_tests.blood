@@ -63,11 +63,11 @@ test "a command runs after the yes to exactly these words, and the agent gets wh
         let k = review_desk()?
         let before = all_in("/p")
         let done = k.takes([a_run("cargo test -- --quiet", "To see whether it works"), read("b.rs")])
-        assert done[0].did == "Wants to run “cargo test -- --quiet”" && !done[0].done && !done[1].done
+        assert done[0].did == "要运行 “cargo test -- --quiet”" && !done[0].done && !done[1].done
         assert k.asked().0 == "cargo test -- --quiet" && k.asked().1 == "智能体说：“To see whether it works”"
-        assert k.card() == "Run* | Always run this here | Don't run" && k.ran() == "" && k.question().0 == 0
+        assert k.card() == "运行* | 始终允许在此运行 | 不运行" && k.ran() == "" && k.question().0 == 0
         k.press_card(0)
-        assert k.ran() == "[1 /p 120 cargo test -- --quiet]" && k.card() == "" && k.step(0).did == "Running “cargo test -- --quiet”"
+        assert k.ran() == "[1 /p 120 cargo test -- --quiet]" && k.card() == "" && k.step(0).did == "正在运行 “cargo test -- --quiet”"
         // The last line is in the row.
         k.tells(.Run(.Heard(.Last { no: 1, line: "Compiling x" })))
         assert k.r.s.run_line(k.r.s.chat.talk.said.len() - 1, 0) == "Compiling x"
@@ -75,7 +75,7 @@ test "a command runs after the yes to exactly these words, and the agent gets wh
         k.ends(.Code(101), "Compiling x\nit failed\n")
         k.looks()
         let x = k.step(0)
-        assert x.done && x.did == "Ran “cargo test -- --quiet” in 3.2\u{a0}s: exit code 101" && x.result.starts_with("Exit code 101 after 3.2 s. \n<file-") && x.result.contains("Compiling x\nit failed\n")
+        assert x.done && x.did == "已运行 “cargo test -- --quiet”，耗时 3.2\u{a0}s：退出码 101" && x.result.starts_with("退出码 101，耗时 3.2 s。 \n<file-") && x.result.contains("Compiling x\nit failed\n")
         assert k.step(1).result.contains("bee") && k.question().0 > 0 && all_in("/p") == before
     }
 }
@@ -86,7 +86,7 @@ test "a no is told, and nothing ran; a yes to an earlier command doesn't count f
         let _ = k.takes([a_run("rm -rf /"), a_run("make")])
         assert k.asked().0 == "rm -rf /"
         k.press_card(2)
-        assert k.step(0).refused && k.step(0).result.contains("doesn't want this to run") && k.ran() == ""
+        assert k.step(0).refused && k.step(0).result.contains("使用者不想运行这个") && k.ran() == ""
         assert k.asked().0 == "make"
         k.tells(.Run(.Answer(1, .Yes)))
         assert k.ran() == "" && k.card() != ""
@@ -110,10 +110,10 @@ test "always is for exactly these words in exactly this project, kept beside the
         k.press_card(1)
         assert k.ran() == "[1 /p 120 npm test]" && k.r.s.allowed_commands() == ["npm test"] && on_disk("/home/app/commands") == "{\"folder\":\"/p\",\"command\":\"npm test\"}\n"
         k.ends(.Code(0), "")
-        assert k.step(0).result == "退出码 0，耗时 3.2 s. It printed nothing。"
+        assert k.step(0).result == "退出码 0，耗时 3.2 s。 它什么也没打印。"
         let _ = k.question()
         let done = k.takes([a_run("npm test")])
-        assert done[0].did == "Running “npm test”" && k.card() == "" && k.ran() == "[2 /p 120 npm test]"
+        assert done[0].did == "正在运行 “npm test”" && k.card() == "" && k.ran() == "[2 /p 120 npm test]"
         k.ends(.Code(0), "fine")
         for other in ["npm test ", "npm  test", "npm test && x", "npm tes", "make"] {
             let _ = k.takes([a_run(other)])
@@ -150,9 +150,9 @@ test "one press accepts, saves and runs, and it runs after everything is on the 
         put("/p/gone.rs", "old\n")?
         put("/p/src/c.rs", "sea\n")?
         let _ = k.takes([read("a.rs"), edit("a.rs", "two\n", "2\n"), edit("a.rs", "three\n", "3\n"), new_file("src/new/n.rs", "new\n"), del_file("gone.rs"), ren_file("src/c.rs", "src/d.rs"), a_run("make")])
-        assert k.card() == "Accept 4 changes, save and run* | Run without them | Don't run"
+        assert k.card() == "接受 4 处改动，保存并运行* | 不应用改动直接运行 | 不运行"
         let words = k.asked().1
-        assert words == "4 proposed changes wait for your answer. The command sees only what is saved.\nAccepting them all deletes gone.rs."
+        assert words == "有 4 项提议的改动等你回答。命令只能看到已保存的内容。\n全部接受会删除 gone.rs。"
         assert on_disk("/p/a.rs") == "one\ntwo\nthree\n" && on_disk("/p/gone.rs") == "old\n"
         // Pressed, but the disk hasn't answered.
         k.tells(.Run(.Answer(1, .Whole)))
@@ -170,17 +170,17 @@ test "a command that runs without the changes says so to the agent; one that is 
         let k = review_desk()?
         k.r.s.runs.always = [("/p", "make")]
         let _ = k.takes([read("a.rs"), edit("a.rs", "two\n", "2\n"), a_run("make")])
-        assert k.card() == "Accept 1 change, save and run* | Run without it | Don't run" && k.ran() == ""
+        assert k.card() == "接受 1 处改动，保存并运行* | 不应用改动直接运行 | 不运行" && k.ran() == ""
         k.press_card(1)
         assert k.ran() == "[1 /p 120 make]" && on_disk("/p/a.rs") == "one\ntwo\nthree\n" && k.r.s.changes().0 == 1
         k.ends(.Code(0), "ok")
-        assert k.step(2).result.contains("Your proposed change was not in the files: the person hasn't accepted it yet.")
+        assert k.step(2).result.contains("你提议的那项改动不在文件里：使用者尚未接受它。")
         let _ = k.question()
         // Decided by hand while the card is there, it asks for less.
         let _ = k.takes([a_run("other")])
-        assert k.card().starts_with("Accept 1 change")
+        assert k.card().starts_with("接受 1 处改动")
         k.review(.All(false))
-        assert k.card() == "Run* | Always run this here | Don't run"
+        assert k.card() == "运行* | 始终允许在此运行 | 不运行"
     }
 }
 
@@ -192,14 +192,14 @@ test "the person's own edits are saved first, or left out" {
         k.type_in("my ")
         assert k.r.s.tabs[k.tab_named("b.rs")].is_unsaved()
         let _ = k.takes([a_run("make")])
-        assert k.card() == "Save and run* | Run without saving | Don't run" && k.asked().1 == "b.rs has edits that aren't saved. The command sees only what is saved."
+        assert k.card() == "保存并运行* | 不保存直接运行 | 不运行" && k.asked().1 == "b.rs 有未保存的改动。命令只能看到已保存的内容。"
         k.press_card(1)
         assert k.ran() == "[1 /p 120 make]" && on_disk("/p/b.rs") == "bee\n"
         k.ends(.Code(0), "")
-        assert k.step(0).result.contains("Edits of the person in b.rs aren't saved")
+        assert k.step(0).result.contains("使用者在 b.rs 中的改动没有保存")
         let _ = k.question()
         let _ = k.takes([read("a.rs"), edit("a.rs", "two\n", "2\n"), a_run("make")])
-        assert k.asked().1.contains("Your own edits in b.rs are saved with them.")
+        assert k.asked().1.contains("你在 b.rs 中的改动会与它们一同保存。")
         k.press_card(0)
         assert k.ran() == "[2 /p 120 make]" && on_disk("/p/b.rs").contains("my ") && on_disk("/p/a.rs") == "one\n2\nthree\n"
     }
@@ -212,7 +212,7 @@ test "what can't be saved holds the command back, and the card says why" {
         // Somebody else wrote in it, and nobody has told yet.
         put("/p/a.rs", "one\ntwo\nthree\nfour\n")?
         k.press_card(0)
-        assert k.ran() == "" && k.asked().1.contains("It didn't run yet. a.rs changed on the disk, too.")
+        assert k.ran() == "" && k.asked().1.contains("尚未运行。a.rs 在磁盘上也变了。")
         // The person takes theirs, and says yes once more.
         k.does(.Mine)
         k.press_card(0)
@@ -290,7 +290,7 @@ test "the list of commands has the answers of the card, as long as the card can 
         let k = review_desk()?
         assert answers_listed(k.r.s).is_empty()
         let _ = k.takes([a_run("npm test")])
-        assert answers_listed(k.r.s) == ["Run", "始终允许在此运行", "Don't run"]
+        assert answers_listed(k.r.s) == ["运行", "始终允许在此运行", "不运行"]
         // Each name means one thing.
         let seen: Vec<str> = []
         for x in commands(k.r.s) {
@@ -302,7 +302,7 @@ test "the list of commands has the answers of the card, as long as the card can 
         k.tells(.Toggle(.Agent))
         // Typed and chosen with keys alone.
         k.tells(.Pick(.Open(.Commands)))
-        k.type_in("Always run")
+        k.type_in("始终允许")
         k.r.hit(.Enter)
         k.settle()
         assert k.ran() == "[1 /p 120 npm test]" && k.r.s.allowed_commands() == ["npm test"]
@@ -313,7 +313,7 @@ test "a command of several lines comes on a card, or back with a reason where th
     provide { std.sys.MemFs } {
         let k = review_desk()?
         let done = k.takes([a_run("echo one\necho two")])
-        assert if std.os.windows() { done[0].refused && done[0].did == "未运行。此处的命令必须是单行。" && k.card() == "" } else { !done[0].done && k.asked().0 == "echo one\necho two" }
+        assert if std.os.windows() { done[0].refused && done[0].did == "未运行。在这里命令必须写成一行。" && k.card() == "" } else { !done[0].done && k.asked().0 == "echo one\necho two" }
         assert k.ran() == ""
     }
 }

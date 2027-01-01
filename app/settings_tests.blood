@@ -13,7 +13,7 @@ fn Desk.clicks(mut k: Desk, id: ui.Id) needs { std.sys.Fs } {
 }
 priv fn Desk.form(k: Desk) -> Setup { if k.r.s.settings.form is .Some(f) { f.clone() } else { Setup { name: "no form is open" } } }
 /// What a screen reader says where the keyboard is.
-priv fn Desk.at(k: Desk) -> str { k.r.w.a11y.speak(k.r.w.focused()) }
+priv fn Desk.at(k: Desk) -> str { let id = k.r.w.focused() ; k.r.said_of(id) }
 /// What went out to the thread that asks, in short. Of a key only whether there is one: its words can't be read here, and must not.
 priv fn Desk.went(mut k: Desk) -> str {
     let out: Vec<str> = []
@@ -68,7 +68,7 @@ test "the page opens from the keyboard, from the commands, from the menu of mode
         k.clicks(ui.key("window").child("all").child("agent").child("head").child("settings"))
         assert k.r.s.settings.open
         k.r.hit(.Escape)
-        assert model_choices(k.r.s).any({ c => c.label == "Settings" })
+        assert model_choices(k.r.s).any({ c => c.label == "设置" })
         // What is typed on the page goes nowhere else.
         k.keys(',')
         k.type_in("x")
@@ -89,7 +89,9 @@ test "a service is added with its key, answers at once, and is there again at th
         k.r.ctrl('v')
         assert k.form().key.words == "sk-ant-a-key-of-a-test" && k.form().model == "claude-opus-5-6"
         // Dots, and no word of it for a screen reader either.
-        for x in k.r.w.a11y.update.nodes { assert !k.r.w.a11y.speak(x.id).contains("sk-ant") }
+        let ids: Vec<ui.Id> = []
+        for x in k.r.w.a11y.update.nodes { ids.push(x.id) }
+        for id in ids { assert !k.r.said_of(id).contains("sk-ant") }
         k.r.ctrl('s')
         k.settle()
         assert k.went() == "lock api.anthropic.com key, turn api.anthropic.com claude-opus-5-6, models"
@@ -406,7 +408,7 @@ test "the environment counts more than the file, and is never written into it" {
         // Only a model: the service stays the chosen one.
         k.r.s.recall(json, FromEnv { model: "claude-haiku-5-5" })
         assert k.r.s.chat.service.url == "https://api.anthropic.com/v1" && k.r.s.chat.service.model == "claude-haiku-5-5" && k.r.s.chat.service.price.out == 500_000
-        assert env_words(FromEnv { model: "x" }).starts_with("SCARLET_AI_MODEL is set.") && env_words(FromEnv {}) == ""
+        assert env_words(FromEnv { model: "x" }).starts_with("环境变量 SCARLET_AI_MODEL 已设置") && env_words(FromEnv {}) == ""
     }
 }
 
@@ -566,7 +568,7 @@ test "everything on the page is reached with Tab, has room at every size, and is
                 if at == ui.key("window").child("under-settings").child("b") { continue }
                 let assert .Some(x) = r.w.rect_of(at)
                 assert x.x >= all.x && x.y >= all.y && x.x + x.w <= all.x + all.w + 0.5 && x.y + x.h <= all.y + all.h + 0.5
-                assert r.w.a11y.speak(at).len() > 3
+                assert r.said_of(at).len() > 3
             }
             // Each stop is something to press or to write in. One that only listens to the pointer would be lost keys with nothing lit.
             let dumb: Vec<str> = []

@@ -186,7 +186,7 @@ test "when the chosen service was removed by another window, the first one answe
         let there = saved_in(in_app("settings.json")) ?? Saved {}
         assert there.services.len() == 2 && there.at == 1
         b.turned_to()
-        assert b.r.s.settings.at == 1 && b.r.s.chat.service.url == made_up(0).url && (if b.r.s.note is .Some(n) { n.why.contains("已不再配置。从现在起由 ") } else { false })
+        assert b.r.s.settings.at == 1 && b.r.s.chat.service.url == made_up(0).url && (if b.r.s.note is .Some(n) { n.why.contains("也不再配置好了。从现在起由 ") } else { false })
         // A file that was left so is mended at the start, and says it once.
         put("$APP/settings.json", before.replace("\"at\": 2", "\"at\": 77"))?
         let c = talk_desk()?

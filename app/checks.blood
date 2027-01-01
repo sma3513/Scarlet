@@ -80,8 +80,8 @@ priv fn few_of(lines: Vec<str>) -> str {
 /// "2 个错误，1 个警告"
 priv fn counted_faults(wrong: u64, careful: u64) -> str {
     if wrong + careful == 0 { return "none" }
-    let a = if wrong > 0 { agent.count_of(wrong, "error") } else { "" }
-    "$a${if wrong > 0 && careful > 0 { ", " } else { "" }}${if careful > 0 { agent.count_of(careful, "warning") } else { "" }}"
+    let a = if wrong > 0 { agent.count_of(wrong, "个错误") } else { "" }
+    "$a${if wrong > 0 && careful > 0 { "，" } else { "" }}${if careful > 0 { agent.count_of(careful, "个警告") } else { "" }}"
 }
 /// One line for each: src/a.rs:12:5: error: the words of the server
 priv fn fault_lines(rel: str, b: text.Buffer, all: Vec<(bool, project.Fault)>) -> Vec<str> {

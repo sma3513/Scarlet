@@ -2,7 +2,7 @@
 namespace scarlet
 
 fn draw_files(mut v: ui.View<Msg>, look: Look, s: State, w: f32) {
-    v.col("个文件", ui.Box { w: px(w), h: .Fill, style: v.style(ui.Style { clip_children: true }) }) { v =>
+    v.col("files", ui.Box { w: px(w), h: .Fill, style: v.style(ui.Style { clip_children: true }) }) { v =>
         v.row("head", ui.Box { h: px(TABS_H), gap: 2.0, align: .Center, pad: ui.Insets { left: 18.0, top: 0.0, right: 8.0, bottom: 0.0 } }) { v =>
             let listed = s.git.shown
             title(mut v, "t", if listed { "改动" } else if s.folder.is_empty() { "Scarlet" } else { s.folder }, .Fill)
@@ -59,9 +59,9 @@ const NAMING_H: f32 = 62.0
 
 /// The name of something new, or another name.
 priv fn draw_naming(mut v: ui.View<Msg>, look: Look, n: Naming) {
-    let what = if !n.was.is_empty() { "Rename ${project.name_of(n.was)}" } else if n.folder { "新建文件夹" } else { "新建文件" }
+    let what = if !n.was.is_empty() { "重命名 ${project.name_of(n.was)}" } else if n.folder { "新建文件夹" } else { "新建文件" }
     v.col("naming", ui.Box { h: px(NAMING_H), gap: 4.0, pad: ui.Insets { left: 12.0, top: 0.0, right: 12.0, bottom: 6.0 } }) { v =>
-        line(mut v, "t", if n.dir.is_empty() || !n.was.is_empty() { what } else { "$what in ${n.dir}" }, .Fill, type_of(12.0, MEDIUM, FAINT))
+        line(mut v, "t", if n.dir.is_empty() || !n.was.is_empty() { what } else { "$what，位于 ${n.dir}" }, .Fill, type_of(12.0, MEDIUM, FAINT))
         field(mut v, look, "q", what, n.text, .Some(if n.folder { .Folder } else { .File }), { mut v =>
             v.on_key(.Enter, ui.Mods {}, .Files(.NameDone))
             v.on_key(.Escape, ui.Mods {}, .Close)

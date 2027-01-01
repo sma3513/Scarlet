@@ -29,7 +29,7 @@ test "a new file is on the disk only after Accept and saving, with its folders" 
         let before = all_in("/p")
         let done = k.takes([new_file("src/deep/new.rs", "one\ntwo\n"), read("src/deep/new.rs"), ("search", "{\"words\":\"TWO\"}"), ("list_files", "{\"path\":\"src\"}"), edit("src/deep/new.rs", "two\n", "2\nthree\n")])
         for x in done { assert !x.refused }
-        assert done[0].did == "Proposed the new file src/deep/new.rs  +2" && done[1].result.contains("one\ntwo\n") && done[2].result.contains("src/deep/new.rs:2: two") && done[3].result.contains("src/deep/new.rs")
+        assert done[0].did == "已提议新文件 src/deep/new.rs  +2" && done[1].result.contains("one\ntwo\n") && done[2].result.contains("src/deep/new.rs:2: two") && done[3].result.contains("src/deep/new.rs")
         let i = k.tab_named("new.rs")
         assert k.r.s.changes() == (1, 3, 0) && k.r.s.tabs[i].fate is .New && k.r.s.tabs[i].blocks.len() == 1 && k.tab().name == "a.rs"
         assert all_in("/p") == before && !k.r.s.kept(true).contains("new.rs")
@@ -173,7 +173,7 @@ test "a proposed file can't have a name that reads as another one" {
         assert out == ""
         let done = k.takes([new_file("invoice\u{202e}txt.sh", "x\n"), new_file("aux.rs", "x\n"), ren_file("b.rs", "b\u{200b}.rs"), ren_file("b.rs", "nul")])
         // The agent hears what to do instead, and the person sees nothing turned round.
-        assert done[0].result.contains("Write it with plain letters") && done[0].did == "未新建：invoice txt.sh. The name holds something that can't be shown."
+        assert done[0].result.contains("Write it with plain letters") && done[0].did == "未新建：invoice txt.sh。名字中含有无法显示的内容。"
         assert done[1].result.contains("Choose another name than aux.rs") && done[2].refused && done[3].refused && k.r.s.changes().0 == 0
     }
 }

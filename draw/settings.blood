@@ -128,7 +128,7 @@ priv fn owned_row(mut v: ui.View<Msg>, look: Look, s: State, id: u64, to: agent.
             if on { sign(mut v, look, "i", .Check, 18.0, 15.0, BLOOD) } else { v.spacer("i", px(18.0), px(18.0)) }
             v.col("t", ui.Box { h: .Hug, gap: 1.0 }) { v =>
                 line(mut v, "n", name, .Fill, type_of(13.0, MEDIUM, TEXT))
-                line(mut v, "m", "${if to.model.is_empty() { "No model chosen: the first there is answers" } else { to.model }}${if id == 0 { " at ${agent.host_of(to.url)}" } else { "" }}", .Fill, type_of(12.0, REGULAR, FAINT))
+                line(mut v, "m", "${if to.model.is_empty() { "未选择模型：会用第一个" } else { to.model }}${if id == 0 { "（位于 ${agent.host_of(to.url)}）" } else { "" }}", .Fill, type_of(12.0, REGULAR, FAINT))
             }
             let state = if agent.is_here(to.url) { "本机运行" } else if to.keyed { "已配置密钥" } else { "尚未设置密钥" }
             word(mut v, "k", state, type_of(12.0, REGULAR, if to.keyed || agent.is_here(to.url) { FAINT } else { AMBER }))
@@ -384,14 +384,14 @@ priv fn draw_agent_settings(mut v: ui.View<Msg>, look: Look, s: State, h: f32) {
     gap(mut v, "g4", 14.0)
     named(mut v, "获准在文件夹中工作的外部智能体")
     let rows: Vec<str> = []
-    for (_, name, root) in guests { rows.push("$name in $root") }
+    for (_, name, root) in guests { rows.push("$name，位于 $root") }
     v.col("guests", ui.Box { h: .Hug }) { v => allowed_rows(mut v, look, s, rows, "", few, "撤销免确认授权") { i => .Dismiss { who: guests[i].0.clone(), root: guests[i].2.clone() } } }
 }
 
 priv fn draw_editor_settings(mut v: ui.View<Msg>, look: Look, s: State, h: f32) {
     let x = s.settings.start
     named(mut v, "启动 Scarlet 时默认显示")
-    switch_row(mut v, "个文件", "文件", x.files, .Settings(.Start(AtStart { files: !x.files, ..x })))
+    switch_row(mut v, "files", "文件", x.files, .Settings(.Start(AtStart { files: !x.files, ..x })))
     switch_row(mut v, "agent", "智能体", x.agent, .Settings(.Start(AtStart { agent: !x.agent, ..x })))
     switch_row(mut v, "shells", "终端", x.shells, .Settings(.Start(AtStart { shells: !x.shells, ..x })))
     gap(mut v, "g", 18.0)

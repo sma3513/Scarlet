@@ -12,7 +12,9 @@ const SCREENS: [str; 48] = [
 fn voiced(name: str) -> Vec<str> {
     let r = rig(pretend(name))
     let out: Vec<str> = []
-    for x in r.w.a11y.update.nodes { out.push(r.w.a11y.speak(x.id)) }
+    let ids: Vec<ui.Id> = []
+    for x in r.w.a11y.update.nodes { ids.push(x.id) }
+    for id in ids { out.push(r.said_of(id)) }
     out
 }
 
@@ -27,15 +29,15 @@ test "nothing that can be pressed or written in is without a name" {
 test "a screen reader hears the line of the caret, and what only colours show" {
     let git = voiced("git")
     assert git.contains("代码编辑器，main.rs, button,     for i in 0..files.len() - 1 {")
-    assert git.contains("src/scan.rs, list item, new, 3 of 6")
-    assert git.contains("src/main.rs, list item, changed, selected, 6 of 6")
-    assert git.contains("Hide what changed, button, 3 lines added, 1 taken away")
+    assert git.contains("src/scan.rs, list item, 新增, 3 of 6")
+    assert git.contains("src/main.rs, list item, 已改动, selected, 6 of 6")
+    assert git.contains("隐藏改动对比, button, 新增 3 行，删除 1 行")
     let long = voiced("long")
-    assert long.contains("src, list item, open folder, expanded, 1 of 6")
+    assert long.contains("src, list item, 已展开的文件夹, expanded, 1 of 6")
     assert long.contains("long.rs, button, selected")
-    assert voiced("server").contains("Next problem, button, 1 error, 1 warning")
+    assert voiced("server").contains("下一个问题, button, 1 个错误，1 个警告")
     assert voiced("search").contains("Line 5: let files = list(\".\")?;, list item, selected, 2 of 8")
     let review = voiced("review")
-    assert review.contains("main.rs, button, changes to review, selected")
-    assert review.contains("main.rs, button, 3 lines added, 4 taken away, selected")
+    assert review.contains("main.rs, button, 有待审查的改动, selected")
+    assert review.contains("main.rs, button, 新增 3 行，删除 4 行, selected")
 }

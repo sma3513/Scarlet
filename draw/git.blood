@@ -24,10 +24,10 @@ fn draw_kind(mut v: ui.View<Msg>, look: Look, k: project.Kind, dir: bool) {
 /// The same in words, for screen readers.
 fn say_kind(k: project.Kind) -> str {
     match k {
-        .New => "new"
-        .Gone => "deleted"
-        .Clash => "conflict"
-        .Changed => "changed"
+        .New => "新增"
+        .Gone => "已删除"
+        .Clash => "冲突"
+        .Changed => "已改动"
     }
 }
 

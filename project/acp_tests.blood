@@ -162,7 +162,7 @@ test "one that makes no sense, is too old, silent or won't stop is given up" {
     g.says("npm warn old\n{not json\n[]\n")
     assert g.c.odd == ""
     g.answers("{\"protocolVersion\":2}")
-    assert g.c.odd.contains("version 2")
+    assert g.c.odd.contains("版本 2")
     let h = guest_talk(GuestBegin { root: "/p" })
     h.answers("7")
     assert h.c.odd.contains("毫无意义")

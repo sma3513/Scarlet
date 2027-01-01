@@ -58,6 +58,61 @@ fn Rig.ctrl(mut r: Rig, c: u8) { r.hit(ch(c), ui.Mods { cmd: true }) }
 fn Rig.ctrl_shift(mut r: Rig, c: u8) { r.hit(ch(c), ui.Mods { cmd: true, shift: true }) }
 fn Rig.ctrl_alt(mut r: Rig, c: u8) { r.hit(ch(c), ui.Mods { cmd: true, opt: true }) }
 
+/// The names of the roles, as a screen reader calls them.
+const ROLE_NAMES: [str; 14] = ["group", "grid", "scroll area", "list", "list item", "heading", "text", "button", "text field", "switch", "dialog", "embed", "radio button", "image"]
+/// What a screen reader says on reaching a node, in the text it really is: the built-in `speak`
+/// turns everything outside ASCII into question marks, and would hide the Chinese.
+fn Rig.said(r: Rig) -> Vec<(ui.Id, str)> {
+    let (nodes, gone, bytes): (Vec<ui.engine.A11yNode>, Vec<u64>, Vec<u8>) = ([], [], [])
+    let _ = r.w.a11y.pack_full(mut nodes, mut gone, mut bytes)
+    let out: Vec<(ui.Id, str)> = []
+    for n in nodes { out.push((ui.Id { bits: n.id }, said_of(n, bytes))) }
+    out
+}
+/// The words of the node `id`, as a screen reader says them; nothing when there is no such node.
+fn Rig.said_of(r: Rig, id: ui.Id) -> str {
+    for (i, words) in r.said() { if i == id { return words.clone() } }
+    ""
+}
+/// The words of one node: its label, its role, its value and its states.
+priv fn said_of(n: ui.engine.A11yNode, src: Vec<u8>) -> str {
+    let out = ""
+    if n.label_len > 0u32 {
+        out.push(text_of(src, n.label_at, n.label_len))
+        out.push(", ")
+    }
+    out.push(role_name(n.role))
+    if n.value_len > 0u32 {
+        out.push(", ")
+        out.push(text_of(src, n.value_at, n.value_len))
+    }
+    if (n.flags & ui.CHECKED) != 0u8 { out.push(", checked") }
+    if (n.flags & ui.EXPANDED) != 0u8 { out.push(", expanded") }
+    if (n.flags & ui.SELECTED) != 0u8 { out.push(", selected") }
+    if (n.flags & ui.DISABLED) != 0u8 { out.push(", dimmed") }
+    if (n.flags & ui.READ_ONLY) != 0u8 { out.push(", read-only") }
+    if n.set_size > 0u32 {
+        out.push(", ")
+        out.push_u64(n.pos_in_set.to_u64())
+        out.push(" of ")
+        out.push_u64(n.set_size.to_u64())
+    }
+    out
+}
+/// The bytes of a node's own text, as the text it is.
+priv fn text_of(src: Vec<u8>, at: u32, len: u32) -> str {
+    if len == 0u32 { return "" }
+    let from = at.to_u64()
+    let end = from + len.to_u64()
+    if end > src.len() { return "" }
+    std.text.from_utf8_lossy(src[from..end])
+}
+/// The name of a role, as a screen reader calls it.
+priv fn role_name(role: u8) -> str {
+    let at = role.to_u64()
+    if at < ROLE_NAMES.len() { ROLE_NAMES[at] } else { "" }
+}
+
 test "Ctrl+B hides the files and brings them back, Ctrl+Alt+B the agent" {
     let r = rig(pretend_state())
     assert r.s.mid_w() == 1280.0 - 248.0 - 340.0

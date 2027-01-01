@@ -143,7 +143,7 @@ fn State.take_run(mut s: State, mut step: agent.Step, nth: u64, want: agent.Want
     let r = RunNow { no: s.runs.no, talk: s.chat.talk.id.clone(), said, nth, command: command.clone(), why, limit }
     let free = s.allowed_commands().contains(command) && s.count_all_proposed() == 0 && s.not_saved().is_empty()
     s.runs.now = .Some(r)
-    step.did = "${if free { "Running" } else { "Wants to run" }} ${agent.in_marks(command)}"
+    step.did = "${if free { "正在运行" } else { "要运行" }} ${agent.in_marks(command)}"
     if free { s.start_run() }
 }
 
@@ -181,7 +181,7 @@ fn State.run_plea(s: State) -> Option<Plea> {
         let gone = s.to_go()
         if !gone.is_empty() { words.push("全部接受会删除 ${and_so_on(gone)}。") }
         if !mine.is_empty() { words.push("你在 ${and_so_on(mine)} 中的改动会与它们一同保存。") }
-    } else if !mine.is_empty() { words.push("${if mine.len() == 1 { "${mine[0]} 有未保存的改动" } else { "${and_so_on(mine)} 中的改动未保存" }} 已保存。命令只能看到已保存的内容。") }
+    } else if !mine.is_empty() { words.push("${if mine.len() == 1 { "${mine[0]} 有未保存的改动" } else { "${and_so_on(mine)} 中的改动未保存" }}。命令只能看到已保存的内容。") }
     if !r.why.is_empty() { words.push("智能体说：${agent.as_said(r.why)}") }
     let ways: Vec<PleaWay> = if n > 0 { [
         PleaWay { name: "接受 ${agent.count_of(n, "处改动")}，保存并运行", msg: .Run(.Answer(r.no, .Whole)), main: true }
@@ -233,7 +233,7 @@ priv fn State.start_run(mut s: State) {
     if n > 0 { r.without = "你${if n == 1 { "提议的那项改动" } else { "提议的 $n 项改动" }}不在文件里：使用者尚未${if n == 1 { "接受它" } else { "接受它们" }}。" }
     if !mine.is_empty() { r.without.push("使用者在 ${and_so_on(mine)} 中的改动没有保存，也不在文件里。") }
     s.runs.asks.push(.Start { no: r.no, dir: s.root.clone(), command: r.command.clone(), limit: r.limit })
-    s.chat.talk.said[r.said].steps[r.nth].did = "Running ${agent.in_marks(r.command)}"
+    s.chat.talk.said[r.said].steps[r.nth].did = "正在运行 ${agent.in_marks(r.command)}"
     s.runs.now = .Some(r)
 }
 
@@ -248,7 +248,7 @@ fn State.tend_runs(mut s: State, mut c: ui.Cmds<Msg>) {
             continue
         }
         if s.tabs[i].clash.is_some() && s.tabs[i].doc.is_changed() {
-            s.run_waits("${s.tabs[i].name} changed on the disk, too. Choose first which one counts.")
+            s.run_waits("${s.tabs[i].name} 在磁盘上也变了。请先选择以哪个为准。")
             return
         }
         if s.tabs[i].doc.is_changed() && !s.tabs[i].saving { s.save(i, false) }
@@ -273,7 +273,7 @@ fn State.stop_run(mut s: State) {
     if r.stage is .Running {
         s.runs.asks.push(.Stop)
         r.stage = .Leaving
-        s.finish_step(r.said, r.nth, "使用者在它结束之前中止了它。", "Stopped ${agent.in_marks(r.command)}", true)
+        s.finish_step(r.said, r.nth, "使用者在它结束之前中止了它。", "已停止 ${agent.in_marks(r.command)}", true)
         s.runs.now = .Some(r)
     } else if !(r.stage is .Leaving) { s.finish_step(r.said, r.nth, "未运行：使用者已中止。", "未运行：${agent.in_marks(r.command)}", true) } else { s.runs.now = .Some(r) }
 }
@@ -378,7 +378,7 @@ priv fn State.read_output(mut s: State, said: u64, nth: u64) {
 /// Opens it at its end, where most of the news is. `more`: it was open already and has grown, and stays where the person reads.
 priv fn State.show_output(mut s: State, command: str, words: str, more: bool = false) {
     let title = "${agent.in_marks(command)} 打印的内容"
-    let x = Sheet { title: title.clone(), rows: rows_in("$command\n\n${if words.trim().is_empty() { "Nothing so far." } else { words }}") }
+    let x = Sheet { title: title.clone(), rows: rows_in("$command\n\n${if words.trim().is_empty() { "暂时没有输出。" } else { words }}") }
     let end = std.f32.max(x.rows.len().to_f32() * SHEET_ROW - s.sheet_h(), 0.0)
     x.top = end
     if more {

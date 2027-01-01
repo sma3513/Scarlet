@@ -107,7 +107,7 @@ priv fn scene_of(name: str) -> State {
             }
         }
         "settings" | "first" | "settings-first" | "settings-odd" | "settings-agent" | "settings-editor" | "settings-about" | "setup" | "setup-list" | "setup-more" | "setup-other" | "setup-bad" => pretend_settings(mut s, name, mut c)
-        "note" => s.tell("main.rs was not saved", "The disk is full. Your text is still here.")
+        "note" => s.tell("main.rs 没有保存", "磁盘满了。你写的内容还在这里。")
         "binary" => s.tabs[0].page = .Binary(48_213)
         "large" => {
             s.tabs[0].page = .Large(120_400_000)

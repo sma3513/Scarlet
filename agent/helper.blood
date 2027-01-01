@@ -141,7 +141,7 @@ pub fn help(t: Task, to: Service, key: Key, on: () -> bool, tell: (move Beat) ->
                 l.want = want
                 steps[i] = (look(l, move step, on) ?? return .None).step
             } else {
-                step.finish("Refused: you can only look. Say in your report what should be done.", "Refused to ${in_marks(step.name)}: a helper only looks", true)
+                step.finish("Refused: you can only look. Say in your report what should be done.", "拒绝${in_marks(step.name)}：助手只能查看", true)
                 steps[i] = step
             }
             out.looked.push(steps[i].did.clone())
@@ -154,12 +154,12 @@ pub fn help(t: Task, to: Service, key: Key, on: () -> bool, tell: (move Beat) ->
 /// The report as the agent reads it that asked for it. `why` is what went wrong, if something did.
 pub fn Report.told(r: Report, name: str, why: str) -> str {
     let out: str = ""
-    if r.blind { out.push("This helper saw nothing of the project: its model can't use tools.\n\n") }
-    if !why.is_empty() { out.push("The helper did not come to an end: $why${if r.text.is_empty() { "" } else { " This is how far it came:" }}\n\n") }
+    if r.blind { out.push("这个助手没有看到项目的任何内容：它的模型不能使用工具。\n\n") }
+    if !why.is_empty() { out.push("这个助手没有结束：$why${if r.text.is_empty() { "" } else { " 它进行到了这里：" }}\n\n") }
     if !r.text.is_empty() {
         let cut = r.text.len() > REPORT_MOST
         out.push(tagged(Extra { name: "$name 的报告", text: if cut { r.text[0..r.text.floor_char_boundary(REPORT_MOST)].clone() } else { r.text.clone() } }, false))
-        if cut { out.push("The report was longer than this.") }
+        if cut { out.push("报告比这更长了。") }
     }
     std.text.trim(out)
 }

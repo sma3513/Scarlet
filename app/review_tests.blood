@@ -70,7 +70,7 @@ test "a change is only taken for a file that was read, is as it was read, and ho
         // Read now: missing, twice, the same, then right.
         let done = k.takes([read("ten.rs"), edit("ten.rs", "line 99", "x"), edit("ten.rs", "line 1", "x"), edit("ten.rs", "line 3", "line 3"), edit("ten.rs", "", "x"), edit("ten.rs", "line 3\n", "LINE 3\n")])
         assert !done[0].refused && done[1].result == agent.Refusal.Missing.words("ten.rs").0 && done[2].result == agent.Refusal.Many(2).words("ten.rs").0 && done[3].refused && done[4].refused
-        assert !done[5].refused && done[5].did == "Proposed a change to ten.rs  +1 −1"
+        assert !done[5].refused && done[5].did == "提议改动 ten.rs  +1 −1"
         assert k.r.s.changes() == (1, 1, 1) && k.r.s.tabs.len() == 2 && k.tab().name == "a.rs"
         // Its own change is no surprise to it, and it reads the file with the change in it.
         let done = k.takes([edit("ten.rs", "LINE 3\n", "Line three\n"), read("ten.rs"), ("search", "{\"words\":\"line three\"}")])
@@ -204,7 +204,7 @@ test "Stop ends the steps at once" {
         let (name, args) = edit("ten.rs", "line 3", "x")
         k.hear(.Steps { no: k.r.s.chat.no, steps: [agent.Step { id: "", name: "read_file", args: "{\"path\":\"ten.rs\"}" }, agent.Step { id: "", name, args }] })
         let no = k.r.s.chat.no
-        assert k.r.s.wanted() == no && k.r.s.chat.talk.said[1].steps[0].did == "Reading ten.rs"
+        assert k.r.s.wanted() == no && k.r.s.chat.talk.said[1].steps[0].did == "正在读取 ten.rs"
         k.r.hit(.Escape)
         assert !k.r.s.chat.busy && k.r.s.wanted() == 0
         // The look comes back too late: nothing is done with it, and nobody is asked again.
@@ -275,7 +275,7 @@ test "Ctrl+K changes the chosen lines, with the same review" {
 ")
         k.r.hit(.Enter)
         let (no, t) = k.question()
-        assert no == 2 && k.r.s.wanted() == 2 && t.said[0].text == "Change lines 4 to 5 of ten.rs: make them loud" && t.said[0].extras[1].text == "line 4\nline 5\n"
+        assert no == 2 && k.r.s.wanted() == 2 && t.said[0].text == "改动 ten.rs 的第 4 到 5 行：make them loud" && t.said[0].extras[1].text == "line 4\nline 5\n"
         // Nothing else is asked meanwhile, and what is written above doesn't matter.
         k.asks("And you?")
         assert !k.r.s.chat.busy && k.r.s.note.is_some()

@@ -122,8 +122,8 @@ const CHANGES_ALL: u64 = 200_000
 /// What changed in a file, each line with its sign and its number in the new text.
 pub fn change_words(p: Pair) -> str {
     let out = "--- ${p.rel}\n"
-    if p.gone { return "$out(this file was deleted)\n" }
-    if !p.to.is_empty() { out.push("(this file moves to ${p.to})\n") }
+    if p.gone { return "$out(这个文件被删除了)\n" }
+    if !p.to.is_empty() { out.push("(这个文件会移动到 ${p.to})\n") }
     let (was, now) = (p.old.replace("\r\n", "\n"), p.new.replace("\r\n", "\n"))
     let bs = scarlet.text.blocks_between(was, now)
     let (at, line) = (0u64, 1u64)

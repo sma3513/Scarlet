@@ -46,7 +46,7 @@ test "a yes to deleting a file never deletes a folder that took its place" {
         k.does(.Got(.Touched { no: k.r.s.no, rels: ["b.rs"] }))
         k.review(.All(true))
         assert on_disk("/p/b.rs/mine.txt") == "years of work\n"
-        assert k.noted() == "b.rs was not deleted. There is a folder with that name now."
+        assert k.noted() == "b.rs 没有删除. 现在有一个同名的文件夹。"
     }
 }
 
@@ -58,7 +58,7 @@ test "a yes to deleting a file doesn't delete one that was changed since" {
         // The watcher is a moment later than the yes.
         k.review(.All(true))
         assert on_disk("/p/b.rs") == "something new that nobody has seen\n"
-        assert k.noted() == "b.rs was not deleted. It was changed since you saw it."
+        assert k.noted() == "b.rs 没有删除. 在你看到它之后，它被改动了。"
         // The new text is shown now, and a yes to that counts.
         assert k.r.s.tabs[k.tab_named("b.rs")].doc.text() == "something new that nobody has seen\n"
         assert !k.takes([del_file("b.rs")])[0].refused
@@ -79,7 +79,7 @@ test "a folder that has become a link leads no deletion out of the project" {
         std.sys.Fs.symlink("/home/me", "/p/src")?
         k.review(.All(true))
         assert on_disk("/home/me/c.rs") == "not of this project\n"
-        assert k.noted() == "c.rs was not deleted. The way to it leads to another place now: /home/me/c.rs."
+        assert k.noted() == "c.rs 没有删除. 通往它的路径变了：/home/me/c.rs。"
     }
 }
 
@@ -93,7 +93,7 @@ test "a folder that has become a link leads no new file out of the project" {
         k.review(.All(true))
         k.does(.SaveAll)
         assert on_disk("/home/me/authorized_keys") == "(none)"
-        assert k.noted() == "authorized_keys was not saved. The way to it leads to another place now: /home/me/authorized_keys. Nothing was written there. Your text is still here."
+        assert k.noted() == "authorized_keys 没有保存. 通往它的路径变了，现在指向 /home/me/authorized_keys。那里什么也没有写入。 你写的内容还在这里。"
         assert k.r.s.tabs[k.tab_named("authorized_keys")].is_unsaved()
     }
 }
@@ -107,7 +107,7 @@ test "a folder that has become a link leads no rename out of the project" {
         std.sys.Fs.symlink("/home/me", "/p/src")?
         k.review(.All(true))
         assert on_disk("/home/me/b.rs") == "(none)" && on_disk("/p/b.rs") == "bee\n"
-        assert k.noted() == "b.rs was not renamed. The way to src/b.rs leads through a link now, to another place."
+        assert k.noted() == "b.rs 没有重命名. 通往 src/b.rs 的路径现在经过一个链接，指向别处。"
     }
 }
 
@@ -118,7 +118,7 @@ test "a rename that only changes capitals writes over no other file" {
         put("/p/B.rs", "somebody else's\n")?
         k.review(.All(true))
         assert on_disk("/p/B.rs") == "somebody else's\n" && on_disk("/p/b.rs") == "bee\n"
-        assert k.noted() == "b.rs was not renamed. There already is something with that name."
+        assert k.noted() == "b.rs 没有重命名. 已经有同名的东西了。"
     }
 }
 
@@ -133,7 +133,7 @@ test "the agent takes back its new file, and what the person typed into it stays
         k.type_in("half an hour of my own words")
         assert k.tab().doc.text().contains("half an hour of my own words")
         let done = k.takes([del_file("notes.md")])
-        assert done[0].did == "Took back the new file notes.md. What you wrote in it stays" && done[0].result.contains("The person wrote in this file themselves")
+        assert done[0].did == "撤回了新文件 notes.md。你写的内容予以保留" && done[0].result.contains("The person wrote in this file themselves")
         let i = k.tab_named("notes.md")
         assert k.r.s.tabs[i].doc.text() == "half an hour of my own words" && k.r.s.tabs[i].is_unsaved() && !k.r.s.tabs[i].is_proposed()
         assert k.r.s.changes().0 == 0 && on_disk("/p/notes.md") == "(none)"
@@ -153,7 +153,7 @@ test "an accepted change is saved only to the file that it was proposed for" {
         std.sys.Fs.symlink("/home/me", "/p/src")?
         k.review(.All(true))
         k.does(.SaveAll)
-        assert on_disk("/home/me/c.rs") == "see\n" && k.noted().contains("leads to another place now: /home/me/c.rs")
+        assert on_disk("/home/me/c.rs") == "see\n" && k.noted().contains("通往它的路径变了，现在指向 /home/me/c.rs")
         // The way is as it was again, and so the yes counts.
         std.sys.Fs.remove("/p/src")?
         std.sys.Fs.make_dir_all("/p/src")?
@@ -199,7 +199,7 @@ test "a file that isn't text is deleted only when it still is the one that was t
         assert !k.takes([del_file("pic.bin")])[0].refused
         put("/p/pic.bin", "c\0d")?
         k.review(.All(true))
-        assert on_disk("/p/pic.bin") == "c\0d" && k.noted() == "pic.bin was not deleted. It was changed since you saw it."
+        assert on_disk("/p/pic.bin") == "c\0d" && k.noted() == "pic.bin 没有删除. 在你看到它之后，它被改动了。"
         assert !k.takes([del_file("pic.bin")])[0].refused
         k.review(.All(true))
         assert on_disk("/p/pic.bin") == "(none)"
@@ -225,7 +225,7 @@ test "what a guest writes goes only to the file on the card, and never over one 
         std.sys.Fs.symlink("/home/me", "/p/src")?
         k.tells(.Guest(.Choose { q: 2, option: "yes" }))
         k.settle()
-        assert on_disk("/home/me/keys") == "(none)" && k.noted().contains("leads to another place now: /home/me/keys") && k.guest_hears().contains("could not be written")
+        assert on_disk("/home/me/keys") == "(none)" && k.noted().contains("通往它的路径变了，现在指向 /home/me/keys") && k.guest_hears().contains("could not be written")
         // As usual, also with nothing in it.
         std.sys.Fs.remove("/p/src")?
         k.guest_tells(.Writes { q: 3, path: "/p/lib/empty.txt", text: "" })

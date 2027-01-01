@@ -204,11 +204,11 @@ test "thoughts, a plan, steps and words stand in the order in which they came" {
                 g.asks_it("think plan command usage")
                 assert g.until(l) { s => !s.guest.pleas.is_empty() }
                 assert g.k.r.s.guest.plan.len() == 3 && g.reply() == "[思考了一下][ls -la, open]"
-                assert g.card() == "python3 wants to run a command | ls -la && echo 'two  spaces' | Yes, always Yes* No"
+                assert g.card() == "python3 想运行一条命令 | ls -la && echo 'two  spaces' | Yes, always Yes* No"
                 g.k.r.show()
                 g.answers("Yes")
                 assert g.until(l) { s => !s.chat.busy }
-                assert g.reply() == "[Thought about it][ls -la]Chosen: allow" && g.k.r.s.chat.talk.said.len() == 3
+                assert g.reply() == "[思考了一下][ls -la]Chosen: allow" && g.k.r.s.chat.talk.said.len() == 3
                 assert g.k.r.s.chat.talk.said[1].steps[0].result == "I look at it." && g.k.r.s.chat.talk.said[1].steps[1].result == "total 0"
                 assert g.k.r.s.guest.used == 23400 && g.k.r.s.guest.cost == "$$0.12"
                 // A no is a no.
@@ -351,19 +351,19 @@ test "what it writes through us waits for Accept, and what it reads is what is i
                 g.k.keys('s')
                 g.asks_it("write")
                 assert g.until(l) { s => s.plea().is_some() }
-                assert g.card() == "python3 想写入 a.txt | − unhello\n− world\n+ written by a guest | Accept* Reject 在文件中显示" && g.file("a.txt") == "unhello\nworld\n"
-                g.answers("Accept")
+                assert g.card() == "python3 想写入 a.txt | − unhello\n− world\n+ written by a guest | 接受* 拒绝 在文件中显示" && g.file("a.txt") == "unhello\nworld\n"
+                g.answers("接受")
                 assert g.until(l) { s => !s.chat.busy }
                 assert g.reply() == "Written." && g.file("a.txt") == "written by a guest\n" && !g.k.tab().is_unsaved()
                 // A file that isn't there yet is made after a yes, and not after a no.
                 g.asks_it("write new")
                 assert g.until(l) { s => s.plea().is_some() }
-                g.answers("Reject")
+                g.answers("拒绝")
                 assert g.until(l) { s => !s.chat.busy }
                 assert g.reply().starts_with("Not written: ") && g.file("sub/new.txt") == "(none)"
                 g.asks_it("write new")
                 assert g.until(l) { s => s.plea().is_some() }
-                g.answers("Accept")
+                g.answers("接受")
                 assert g.until(l) { s => !s.chat.busy }
                 assert g.reply() == "Written." && g.file("sub/new.txt") == "written by a guest\n"
             }
@@ -464,7 +464,7 @@ test "one that crashes, fails, wants a login or says nothing is told apart" {
                 }
                 let g = l.desk()?
                 let _ = g.gets(l, "Hi")
-                assert g.end().contains("log in") && g.card() == "python3 wants you to log in |  | Log in* By itself Not now"
+                assert g.end().contains("log in") && g.card() == "python3 要求你登录 |  | Log in* By itself 暂不允许"
                 g.answers("By itself")
                 assert g.gets(l, "Hi") == "Hello from **somebody else**."
             }

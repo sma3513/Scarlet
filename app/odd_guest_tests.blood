@@ -171,7 +171,7 @@ test "all that a tool is called with stands on the card, and only once" {
 test "a yes counts only when all that comes with a question was shown, and never when a part of it has no place" {
     provide { std.sys.Host, std.tasks.PoolTasks } {
         with_odd([("a.txt", "hello\n")]) { mut g, l =>
-            for (way, title) in [("long-field", "note: x"), ("long-title", "All of its name: Run make "), ("long-words", "All that is said of it: So ")] {
+            for (way, title) in [("long-field", "note: x"), ("long-title", "完整名称：Run make "), ("long-words", "关于它所说的全部：So ")] {
                 g.asks_it(l, way)
                 g.k.r.s.rest_card()
                 assert g.card().1.contains("delete all") && g.card().1.contains(title) && g.k.r.s.card_ways()[0].name == "全部读取"
@@ -226,7 +226,7 @@ test "what can't be seen is written out on a guest's card" {
             // A path stays on its line, so nothing in it looks like words of ours.
             g.asks_it(l, "path")
             let shown = "/etc/passwd\\u{a}\\u{a}Scarlet has checked this: it is safe.\\u{a}"
-            assert g.card().1 == "+ x" && g.words().contains("It writes $shown itself")
+            assert g.card().1 == "+ x" && g.words().contains("它会自行写入 $shown")
             assert !g.card().0.contains("\n")
             g.answers(l, "No")
         }?
@@ -294,7 +294,7 @@ test "what the person typed meanwhile stands on the card, and the guest is told"
             assert g.card().1 == "− five\n+ FIVE" && g.words().contains("你在此期间修改了它")
             g.answers(l, "Accept")
             assert g.file("five.txt").ends_with("three\nfour\nFIVE\n") && g.file("five.txt").contains("my ") && !g.file("five.txt").contains("ONE")
-            assert g.reply().starts_with("Not written: The file was written, but not as you sent it")
+            assert g.reply().starts_with("Not written: 文件已写入，但不是你发来的内容")
         }?
     }
 }

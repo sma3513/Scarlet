@@ -199,7 +199,7 @@ test "the key that the environment gave stays when a service at the same address
         let k = set_desk()?
         k.keys(',')
         k.sets(.Drop(1))
-        assert k.r.spoken().any({ x => x.1.contains("Its key is forgotten too") })
+        assert k.r.spoken().any({ x => x.1.contains("对应密钥也会一并清除") })
         k.does(.Yes)
         assert k.errands().contains("forget api.anthropic.com")
     }

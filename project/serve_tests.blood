@@ -283,7 +283,7 @@ test "a server that talks nonsense does no harm" {
     let assert .Nothing { q: 2, .. } = news[1]
     let assert .Where { q: 3, places, .. } = news[2]
     let assert .Nothing { q: 4, why: b, .. } = news[3]
-    assert a == "它的回答毫无意义。" && b.contains("contradict") && places.is_empty()
+    assert a == "它的回答毫无意义。" && b.contains("自相矛盾") && places.is_empty()
     // It may not change files, and what we don't know we say so.
     let told: Vec<str> = []
     for (m, p) in f.heard { if m == "answer" { told.push(p.clone()) } }

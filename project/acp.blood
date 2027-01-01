@@ -292,7 +292,7 @@ pub fn GuestClient.hear(mut c: GuestClient, bytes: [u8]) {
     }
     c.buf.consume(from)
     c.read = c.buf.len()
-    if c.read > GUEST_LINE_MOST { c.odd = "It sent more at once than can be right." }
+    if c.read > GUEST_LINE_MOST { c.odd = "它一次发来的内容太多，不可能是对的。" }
 }
 priv fn GuestClient.heard_line(mut c: GuestClient, l: Vec<u8>) {
     // Some print a word of their own before they begin, or a line that makes no sense. Those are passed over.
@@ -595,7 +595,7 @@ priv fn trouble_in(e: jsonrpc.RpcError) -> str {
         if more.is_empty() { more = std.Result.ok(try words_in(c, "message")) ?? "" }
     }
     let told = if more.is_empty() { e.message.clone() } else if e.message.is_empty() || e.message == "Internal error" { more } else { "${e.message}: $more" }
-    if told.trim().is_empty() { "It didn't say why." } else { one_line(told, 600) }
+    if told.trim().is_empty() { "它没有说明原因。" } else { one_line(told, 600) }
 }
 /// The protocol's number for somebody who isn't logged in.
 const NO_LOGIN: i64 = -32000
@@ -603,7 +603,7 @@ const NO_LOGIN: i64 = -32000
 priv fn GuestClient.failed(mut c: GuestClient, want: GuestWant, code: i64, words: str) {
     match want {
         .Hello => c.odd = words.clone()
-        .Gate => c.odd = "It didn't take the other service. $words"
+        .Gate => c.odd = "它没有接受另一个服务。$words"
         // The chat is no longer there, or never was: a new one begins.
         .Know => {
             c.session = ""
@@ -618,7 +618,7 @@ priv fn GuestClient.failed(mut c: GuestClient, want: GuestWant, code: i64, words
             c.say(.Failed(words.clone()))
             c.rest()
         }
-        .Login => c.say(.Failed("The login didn't work. $words"))
+        .Login => c.say(.Failed("登录没有成功。$words"))
         .Set => c.say(.Modes { now: c.mode.clone(), all: c.modes.clone() })
     }
 }
@@ -673,7 +673,7 @@ priv fn GuestClient.went_well(mut c: GuestClient, want: GuestWant, p: std.json.C
 priv fn GuestClient.met(mut c: GuestClient, p: std.json.Cursor) fails { std.json.Bad } {
     let version = number_in(p, "protocolVersion")?
     if version != 1 {
-        c.odd = "It speaks version $version of the protocol, and Scarlet version 1. An update of one of them may help."
+        c.odd = "它说的是协议的 $version 版，而 Scarlet 是第 1 版。更新其中之一也许有用。"
         return
     }
     if there_in(p, "agentInfo")? is .Some(x) { c.name = one_line("${words_in(x, "title")?} ${words_in(x, "version")?}", 60) }
@@ -705,7 +705,7 @@ priv fn GuestClient.met(mut c: GuestClient, p: std.json.Cursor) fails { std.json
     }
     if std.mem.take(mut c.begin.gate) is .Some(g) {
         if !gate {
-            c.odd = "This version can't answer through another service. An update may help."
+            c.odd = "这个版本无法通过另一个服务回答。更新也许有用。"
             return
         }
         // It counts more than what the project's own settings say, so that those can't send the key somewhere else.

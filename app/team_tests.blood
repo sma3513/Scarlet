@@ -44,13 +44,7 @@ priv fn Desk.helpers(k: Desk) -> Vec<str> {
     out
 }
 /// All that a screen reader finds in the window now.
-fn Rig.spoken(r: Rig) -> Vec<(ui.Id, str)> {
-    let (nodes, gone, bytes): (Vec<ui.engine.A11yNode>, Vec<u64>, Vec<u8>) = ([], [], [])
-    let _ = r.w.a11y.pack_full(mut nodes, mut gone, mut bytes)
-    let out: Vec<(ui.Id, str)> = []
-    for n in nodes { out.push((ui.Id { bits: n.id }, r.w.a11y.speak(ui.Id { bits: n.id }))) }
-    out
-}
+fn Rig.spoken(r: Rig) -> Vec<(ui.Id, str)> { r.said() }
 /// Presses what a screen reader would call this.
 fn Desk.presses(mut k: Desk, name: str) needs { std.sys.Fs } {
     k.r.show()
@@ -76,34 +70,34 @@ test "helpers work side by side, one in trouble leaves the others alone, and the
             agent.Step { id: "c", name: "start_helper", args: helper("Reader", "do [[\"propose_edit\",{\"path\":\"b.rs\",\"old_text\":\"bee\",\"new_text\":\"x\"}]]\n---\nsay **Nothing** else").1 }
         ] })
         // All three went out at once, before any of them was done.
-        assert k.r.s.team.asks.len() == 3 && k.helpers() == ["Bug finder||Waiting for its turn", "Slow one||Waiting for its turn", "Reader||Waiting for its turn"]
+        assert k.r.s.team.asks.len() == 3 && k.helpers() == ["Bug finder||等待轮到它执行", "Slow one||等待轮到它执行", "Reader||等待轮到它执行"]
         let news = k.team_works()
         k.r.s.now += 5000
         // The last one is the first to be done, and the news of all come mixed.
         for n in news[2] { k.team(.Heard(n.clone())) }
         assert k.helpers()[2] == "Reader|1 处查看, 不到 1 秒|Nothing else" && k.next_ask().1 == "nothing was asked"
         k.team(.Heard(news[0][0].clone()))
-        assert k.helpers()[0] == "Bug finder||Thinking"
+        assert k.helpers()[0] == "Bug finder||思考中"
         k.team(.Heard(news[0][1].clone()))
-        assert k.helpers()[0] == "Bug finder||Reading b.rs"
+        assert k.helpers()[0] == "Bug finder||正在读取 b.rs"
         k.team(.Heard(news[0][2].clone()))
-        assert k.helpers()[0] == "Bug finder|1 look|Reading .env"
+        assert k.helpers()[0] == "Bug finder|1 处查看|正在读取 .env"
         for n in news[1] { k.team(.Heard(n.clone())) }
-        assert k.helpers()[1].starts_with("Slow one|0 looks, under 1 s|") && k.r.s.chat.busy
+        assert k.helpers()[1].starts_with("Slow one|0 处查看, 不到 1 秒|") && k.r.s.chat.busy
         k.r.s.now += 65_000
         for i in 3..news[0].len() { k.team(.Heard(news[0][i].clone())) }
-        assert k.helpers()[0] == "Bug finder|2 looks, 1 min 5 s|b.rs is"
+        assert k.helpers()[0] == "Bug finder|2 处查看, 1 min 5 s|b.rs is"
         // Now the agent is asked again, with a result for each step, and nothing was proposed.
         let (hands, _, t) = k.next_ask()
         let steps = t.said[1].steps
-        assert hands is .Open && steps[0].result.contains("short") && steps[0].result.starts_with("<file-") && steps[1].refused && steps[1].result.starts_with("The helper did not come to an end: ") && !steps[2].refused
+        assert hands is .Open && steps[0].result.contains("short") && steps[0].result.starts_with("<file-") && steps[1].refused && steps[1].result.starts_with("这个助手没有结束：") && !steps[2].refused
         assert k.r.s.changes().0 == 0 && !steps[0].result.contains("hunter2") && on_disk("/p/b.rs") == "bee\n"
         // A press on one shows its report, what it was told and what it looked at.
-        k.presses("Bug finder: b.rs is, 2 looks, 1 min 5 s")
+        k.presses("Bug finder: b.rs is, 2 处查看, 1 min 5 s")
         let assert .Some(sheet) = k.r.s.sheet
         assert sheet.title == "Bug finder"
         let all = std.text.join(sheet.rows, "\n")
-        assert all.contains("--- Report\n\n# b.rs is\nshort") && all.contains("You are quick.") && all.contains("--- What it looked at\n\nRead b.rs\nNot read: .env. It may hold secrets.") && !all.contains("<file-")
+        assert all.contains("--- 报告\n\n# b.rs is\nshort") && all.contains("You are quick.") && all.contains("--- 它查看的内容\n\n正在读取 b.rs\n未读取：.env。它可能含有密钥。") && !all.contains("<file-")
     }
 }
 
@@ -127,7 +121,7 @@ test "Stop ends all helpers, and what they still say is dropped" {
         k.asks("Again")
         k.hear(.Steps { no: k.r.s.chat.no, steps: [agent.Step { id: "", name: "start_helper", args: helper("Three", "say x").1 }] })
         for n in news[0] { k.team(.Heard(n.clone())) }
-        assert k.helpers() == ["Three||Waiting for its turn"]
+        assert k.helpers() == ["Three||等待轮到它执行"]
     }
 }
 
@@ -249,7 +243,7 @@ test "the changes are checked by one who sees them and not the talk, and only wh
         assert k.r.s.team.check.is_none() && k.r.s.team.asks.is_empty()
         k.hear(.Words { no: k.r.s.chat.no, text: "My secret thoughts." })
         k.hear(.Done { no: k.r.s.chat.no, end: .Whole })
-        k.presses("Check")
+        k.presses("检查")
         let sent: str = ""
         for a in k.r.s.team.asks { if a is .Check { task, pairs, asked, .. } { sent = "${task.lore}${pairs[0].old}|${pairs[0].new}|$asked" } }
         assert sent.starts_with("one\ntwo\nthree\n|zero and a half\none\nTWO\nthree\n|Make it loud.") && !sent.contains("secret thoughts")
@@ -270,7 +264,7 @@ test "the changes are checked by one who sees them and not the talk, and only wh
         assert k.tab().name == "b.rs"
         // Only the chosen ones go to the agent, and what was in the box stays.
         k.team(.Mark(1))
-        k.presses("Fix these")
+        k.presses("修复这些问题")
         let (hands, _, t) = k.next_ask()
         let words = t.said[t.said.len() - 1].text
         assert hands is .Open && words.starts_with("Fix this bug.") && words.contains("1. a.rs, line 3: `TWO`\nNobody can hear it.") && !words.contains("stings") && k.r.s.team.check.is_none() && k.r.s.chat.words.text() == "More"
@@ -295,7 +289,7 @@ test "a file is checked as it stands in the window; nothing found, nothing under
         let k = talk_desk()?
         k.team(.Check(.File))
         let news = k.team_works()
-        k.presses("Stop")
+        k.presses("停止")
         assert k.r.s.team.check.is_none() && k.r.s.wanted() == 0
         for n in news[0] { k.team(.Heard(n.clone())) }
         assert k.r.s.team.check.is_none()
@@ -438,14 +432,14 @@ test "an empty chat suggests what fits to what is open, and one press asks it" {
     provide { std.sys.MemFs } {
         assert labels_of(State {}) == "打开文件夹; "
         let k = talk_desk()?
-        assert labels_of(k.r.s) == "Find bugs in this file; Explain this file; Explain this project; Plan a change; "
+        assert labels_of(k.r.s) == "查找此文件中的缺陷; 解释此文件; 解释本项目; 为改动出方案; "
         k.presses("为改动出方案")
         assert k.r.s.team.plan
         k.type_in("Be loud")
         assert k.r.s.chat.words.text() == "Be loud"
         k.presses("解释此文件")
         let (hands, _, t) = k.next_ask()
-        assert hands is .Plan && t.said[0].text.starts_with("Explain what this file does") && t.said[0].extras[0].name == "a.rs" && k.r.s.chat.words.text() == "Be loud"
+        assert hands is .Plan && t.said[0].text.starts_with("解释此文件的作用") && t.said[0].extras[0].name == "a.rs" && k.r.s.chat.words.text() == "Be loud"
     }
 }
 
@@ -509,9 +503,9 @@ test "who checks hears of files that are new, that go and that move" {
     assert !all.is_empty()
     for t in s.tabs { if t.is_proposed() { assert all.any { p => t.path.ends_with(p.rel) } } }
     s.tabs[0].fate = .Goes
-    assert s.proposed_pairs()[0].gone && agent.change_words(s.proposed_pairs()[0]).contains("(this file was deleted)")
+    assert s.proposed_pairs()[0].gone && agent.change_words(s.proposed_pairs()[0]).contains("(这个文件被删除了)")
     s.tabs[0].fate = .Moves("src/other.rs")
-    assert agent.change_words(s.proposed_pairs()[0]).contains("(this file moves to src/other.rs)")
+    assert agent.change_words(s.proposed_pairs()[0]).contains("(这个文件会移动到 src/other.rs)")
 }
 
 test "what a helper with another model takes is counted at that one's price" {
@@ -547,7 +541,7 @@ test "another service checks when the person chose it, with its own model and pr
         let far = made_up(1)
         // The menu names it, and what is chosen there is kept.
         k.team(.Checkers)
-        assert checker_choices(k.r.s).any({ x => x.label == "OpenAI: ${far.model}" })
+        assert checker_choices(k.r.s).any({ x => x.label == "OpenAI：${far.model}" })
         k.team(.CheckerAt(far.url.clone()))
         assert on_disk("/home/app/checker") == "${far.model}\n${far.url}" && k.r.s.chat.service.url == made_up(0).url
         k.team(.Check(.File))
@@ -657,7 +651,7 @@ test "Retry doesn't leave a check waiting for ever" {
         k.asks("Make it loud")
         let _ = k.takes([read("a.rs"), edit("a.rs", "two", "TWO")])
         k.hear(.Done { no: k.r.s.chat.no, end: .Failed(.NoServer) })
-        k.presses("Check")
+        k.presses("检查")
         assert k.r.s.check_here() is .Some(x) && x.no != 0
         // The button under the reply that failed is still there. It says what goes on, and nothing changes.
         let no = k.r.s.chat.no

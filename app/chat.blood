@@ -498,7 +498,7 @@ fn State.taken(mut s: State, rel: str, move content: project.Content) {
         .Failed(x) => x
     }
     let _ = s.chat.chips.remove(i) ?? return
-    s.tell("$rel was not added", why)
+    s.tell("$rel 没有被添加", why)
 }
 
 fn State.send(mut s: State, mut _c: ui.Cmds<Msg>) {

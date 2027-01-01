@@ -242,7 +242,7 @@ fn State.take_guests(mut s: State, words: str) {
 fn State.guest_may_hear(mut s: State) -> bool {
     if !s.has_guest() { return true }
     if s.root.is_empty() {
-        s.tell("请先打开一个文件夹", "${s.guest_called()} works in a folder.")
+        s.tell("请先打开一个文件夹", "${s.guest_called()} 需要在文件夹中工作。")
         return false
     }
     if s.guest_here() is .Some(g) { if !g.ready {
@@ -510,7 +510,7 @@ priv fn State.guest_says(mut s: State, no: u64, move says: project.GuestSays, mu
             let had = !s.chat.talk.session.is_empty()
             s.chat.talk.session = session
             s.keep_talk()
-            if had && !known { s.tell("${s.guest_called()} begins anew", "它已不认识这段对话了。之前说过的话仍留在这里，可供阅读。") }
+            if had && !known { s.tell("${s.guest_called()} 重新开始", "它已不认识这段对话了。之前说过的话仍留在这里，可供阅读。") }
         }
         .Modes { now, all } => {
             s.guest.mode = now
@@ -577,7 +577,7 @@ priv fn State.guest_says(mut s: State, no: u64, move says: project.GuestSays, mu
             s.guest_thought()
             s.end_reply(match why { "" => .Whole, "cancelled" => .Stopped, "max_tokens" => .Failed(.Full), "max_turn_requests" => .Failed(.Guest { name: s.guest_called(), why: "它已用完自己允许的步骤数。请让它继续。" }), "refusal" => .Failed(.Guest { name: s.guest_called(), why: "它不想回答这个问题。" }), _ => .Whole })
         }
-        .Failed(why) => if s.chat.busy { s.end_reply(.Failed(.Guest { name: s.guest_called(), why })) } else { s.tell("${s.guest_called()} had a problem", why) }
+        .Failed(why) => if s.chat.busy { s.end_reply(.Failed(.Guest { name: s.guest_called(), why })) } else { s.tell("${s.guest_called()} 出了点问题", why) }
     }
 }
 /// The names of a guest's steps, which tell their signs.
@@ -611,7 +611,7 @@ priv fn State.guest_words(mut s: State, x: str) {
 priv fn room_for(had: u64, x: str) -> str {
     if had > WORDS_MOST { return "" }
     if had + x.len() <= WORDS_MOST { return x.clone() }
-    "${x[0..x.floor_char_boundary(WORDS_MOST - had)]}\n\nThe rest of this is too long to be shown."
+    "${x[0..x.floor_char_boundary(WORDS_MOST - had)]}\n\n其余部分太长，无法显示。"
 }
 const WORDS_MOST: u64 = 200_000
 /// A step of its own, as it does it.
@@ -810,7 +810,7 @@ fn State.guest_decides(mut s: State, i: u64, yes: bool) -> bool {
             for x in s.guest.pleas[k].choices { if option.is_empty() && x.kind == (if yes { "allow_once" } else { "reject_once" }) { option = x.id.clone() } }
             if yes && (option.is_empty() || !seen) {
                 s.agent.shown = true
-                s.tell("在卡片上作答", "${s.guest_called()} doesn't ask about this one change only. Its card says what a yes would mean.")
+                s.tell("在卡片上作答", "${s.guest_called()} 不只是问这一处改动。它的卡片上写着同意意味着什么。")
                 return true
             }
         }
@@ -872,7 +872,7 @@ fn State.card_code(s: State, a: project.Act, answers: Vec<project.GuestChoice> =
             c.words.push("还有 ${agent.count_of(a.diffs.len() - i, "个文件")}，太多显示不下。")
             break
         }
-        if named || d.large != 0 { c.words.push("${s.place_shown(d.path)}${if d.fresh { ", the whole file" } else { "" }}\n") }
+        if named || d.large != 0 { c.words.push("${s.place_shown(d.path)}${if d.fresh { "，整个文件" } else { "" }}\n") }
         c.words.push(if d.large != 0 { "这项改动太大，无法显示：${d.large / 1000} KB。" } else { diff_words(d) })
     }
     c
@@ -894,9 +894,9 @@ priv fn State.card_rows_beside(s: State, a: project.Act) -> Vec<str> {
             "cwd" => !a.command.is_empty() && s.is_open_folder(x)
             _ => false
         }
-        if !there { rows.push("${agent.seen(name, "")}：${if x.is_empty() { "\"\"" } else { agent.seen(x, "") }}") }
+        if !there { rows.push("${agent.seen(name, "")}: ${if x.is_empty() { "\"\"" } else { agent.seen(x, "") }}") }
     }
-    for p in a.paths { if !a.diffs.any({ d => d.path == p }) && !a.given.any({ g => g.1 == p && g.0 != "cwd" }) { rows.push("File: ${s.place_shown(p)}") } }
+    for p in a.paths { if !a.diffs.any({ d => d.path == p }) && !a.given.any({ g => g.1 == p && g.0 != "cwd" }) { rows.push("文件：${s.place_shown(p)}") } }
     let long: Vec<(str, str)> = if titled { [("改动前的完整名称", a.before.clone())] } else { [("完整名称", a.whole.clone()), ("改动前的完整名称", a.before.clone()), ("关于它所说的全部", a.words.clone())] }
     for (what, x) in long { if agent.as_said(x).ends_with("…”") { rows.push("$what：${agent.seen(x, "")}") } }
     rows
@@ -906,7 +906,7 @@ priv fn State.is_open_folder(s: State, path: str) -> bool { project.rel_of(s.roo
 priv fn State.runs_where(s: State, a: project.Act) -> str {
     let place: str = ""
     for (name, x) in a.given { if name == "cwd" { place = x.clone() } }
-    if place.is_empty() { "" } else if s.is_open_folder(place) { ", in ${s.folder}" } else { "，不在 ${s.folder} 之中，而在 ${agent.as_said(place)} 之中" }
+    if place.is_empty() { "" } else if s.is_open_folder(place) { "，在 ${s.folder} 中" } else { "，不在 ${s.folder} 之中，而在 ${agent.as_said(place)} 之中" }
 }
 /// A guest's path as the person knows it, and with nothing in it that isn't seen.
 priv fn State.place_shown(s: State, path: str) -> str { agent.seen(agent.guest_place(s.root, path).ok() ?? path.clone(), "") }
@@ -968,9 +968,9 @@ fn State.guest_plea(s: State) -> Option<Plea> {
         .Get => return .Some(Plea {
             of: GET_CARD
             sign: .Info
-            title: "$name needs one more part"
+            title: "$name 还需要一个组件"
             code: project.how_to_get_guest(s.chat.talk.guest)
-            words: "$name is on this computer, but not the piece that lets it work inside an editor. This command gets it. It needs Node.js."
+            words: "$name 已在这台电脑上，但缺少让它在编辑器中工作的组件。这条命令可以装上它。它需要 Node.js。"
             choices: [PleaWay { name: "在终端中打开", msg: .Guest(.Get), main: true }, PleaWay { name: "暂不允许", msg: .Guest(.Away), safe: true }]
         })
         .Login => {

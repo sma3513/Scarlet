@@ -131,7 +131,7 @@ fn State.heard_skill(mut s: State, nth: u64, no: u64, name: str, move words: std
             }
             .Err(r) => {
                 let _ = s.chat.chips.remove(i) ?? return
-                s.tell("/$name can't be used", r.words(name).1)
+                s.tell("/$name 不能使用", r.words(name).1)
             }
         }
         return

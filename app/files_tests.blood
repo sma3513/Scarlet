@@ -110,7 +110,7 @@ test "a save that fails says so, and the text stays to be saved again" {
         k.type_in("x")
         provide { NoRoom } { k.keys('s') }
         let assert .Some(n) = k.r.s.note
-        assert n.what == "a.rs was not saved" && n.why.contains("disk is full")
+        assert n.what == "a.rs 没有保存" && n.why.contains("磁盘满了")
         assert k.text() == "xone\n" && k.names() == "a.rs* " && on_disk("/p/a.rs") == "one\n"
         k.keys('s')
         assert k.names() == "a.rs " && on_disk("/p/a.rs") == "xone\n"

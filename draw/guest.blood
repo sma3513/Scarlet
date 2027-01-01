@@ -62,7 +62,7 @@ fn draw_guest_size(mut v: ui.View<Msg>, s: State, w: f32) {
     let cost = if s.guest.cost.is_empty() || (s.chat.talk.guest == "claude" && !s.guest.through.is_empty()) { "" } else { ", ${s.guest.cost}" }
     v.row("size", ui.Box { h: px(24.0), align: .Center, pad: ui.Insets.xy(4.0, 0.0), style: v.style(ui.Style { radius: 6.0, hover_bg: .Some(white(0.05)) }) }) { v =>
         v.on_click(.Chat(.Show))
-        line(mut v, "t", "${s.guest_called()}, by its own rules$full$cost", px(w - 34.0), type_of(11.5, REGULAR, FAINT))
+        line(mut v, "t", "${s.guest_called()}，按它自己的规则$full$cost", px(w - 34.0), type_of(11.5, REGULAR, FAINT))
     }
     tip(mut v, if full.is_empty() { "查看发送内容" } else { "看看发送了什么。数字是它内存中的 token 数。" }, v.hover_within(v.scope_id().child("size")))
 }

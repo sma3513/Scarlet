@@ -93,7 +93,7 @@ test "a conflict is told as one, and staging it ends it" {
             assert e.at_commit(d, "a.txt") == .Some("one\nOURS\nthree\n")
             assert !marks_between("one\nOURS\nthree\n", now).is_empty()
             // Not as long as its marks are in it.
-            assert act(d, .Stage(["a.txt"]), who()).starts_with("a.txt still has the marks")
+            assert act(d, .Stage(["a.txt"]), who()).starts_with("a.txt 里还留着冲突的标记")
             assert told(state_of(d)) == "main (Merge branch 'other'): .C a.txt N. c.txt"
             put(d, "a.txt", "one\nBOTH\nthree\n")?
             assert act(d, .Stage(["a.txt"]), who()) == ""

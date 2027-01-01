@@ -337,7 +337,7 @@ priv fn State.heard_server(mut s: State, k: u64, move n: project.LangNews, mut c
         .Stand(x) => {
             // One that was stopped here still talks for a moment.
             if s.serve.all[k].unwanted && is_up(x) { return }
-            if x is .Broken(why) { s.tell("${project.lang_name(LANGS[k])} 的服务器已结束", "$why It was started again three times. You can start it at the foot of the window.") }
+            if x is .Broken(why) { s.tell("${project.lang_name(LANGS[k])} 的服务器已结束", "$why 它已经重启过三次。你可以在窗口底部启动它。") }
             s.serve.all[k].stand = x
             if !is_up(s.serve.all[k].stand) { for i in 0..s.tabs.len() { if s.tabs[i].server() == .Some(k) { s.tabs[i].put_faults([]) } } }
         }

@@ -97,7 +97,7 @@ pub layer Programs(move env: Vec<str>, move home: str): Speak needs { std.sys.Pr
         out
     }
     fn run(p: Program, root: str, turn: ([u8]) -> Turn) -> str {
-        let child = try { std.sys.spawn_io(command_for(p.path, p.args, root, home, env), std.sys.SpawnOptions.piped())? } catch { std.sys.IoError { kind, .. } => return "${p.name} could not be started. ${why(kind)}" }
+        let child = try { std.sys.spawn_io(command_for(p.path, p.args, root, home, env), std.sys.SpawnOptions.piped())? } catch { std.sys.IoError { kind, .. } => return "${p.name} 未能启动。${why(kind)}" }
         let (unsaid, last) = (std.bytes.Bytes.new(), std.bytes.Bytes.new())
         let quiet: u64 = 0
         let over = false

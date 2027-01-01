@@ -40,21 +40,21 @@ test "the agent asks for the problems of a file, which is opened beside and wait
     provide { std.sys.MemFs } {
         let k = judged_desk()?
         let x = k.takes([problems("a.rs")])[0].clone()
-        assert x.did == "Looked for problems in a.rs: 1 error, 1 warning" && x.result.contains("a.rs:2: error: old trouble\n") && x.result.contains("a.rs:1: warning: could be nicer")
+        assert x.did == "查过 a.rs 中的问题：1 个错误，1 个警告" && x.result.contains("a.rs:2: error: old trouble\n") && x.result.contains("a.rs:1: warning: could be nicer")
         let _ = k.question()
         let x = k.takes([problems("b.rs"), read("b.rs")])[0].clone()
-        assert !x.done && x.did == "Looking for problems in b.rs" && k.tab().name == "a.rs" && k.given_texts()[0].2 == "bee\n"
+        assert !x.done && x.did == "正在查找 b.rs 中的问题" && k.tab().name == "a.rs" && k.given_texts()[0].2 == "bee\n"
         k.finds("b.rs", [])
-        assert k.step(0).did == "Looked for problems in b.rs: 1 warning"
+        assert k.step(0).did == "查过 b.rs 中的问题：1 个警告"
         k.looks()
         assert k.question().0 > 0
         // One that doesn't answer isn't waited for longer than its time.
         let _ = k.takes([problems("ten.rs")])
         k.late()
-        assert k.step(0).done && !k.step(0).refused && k.step(0).result.contains("isn't ready yet")
+        assert k.step(0).done && !k.step(0).refused && k.step(0).result.contains("语言服务器还没就绪")
         let _ = k.question()
         let x = k.takes([problems("")])[0].clone()
-        assert x.result.contains("a.rs:2: error: old trouble") && x.result.contains("b.rs:1: warning") && x.did == "Looked for problems in the open files: 1 error, 2 warnings"
+        assert x.result.contains("a.rs:2: error: old trouble") && x.result.contains("b.rs:1: warning") && x.did == "查过已打开文件中的问题：1 个错误，2 个警告"
     }
 }
 
@@ -65,7 +65,7 @@ test "without a server that is told and no error; what may not be read isn't loo
         put("/p/x.py", "x\n")?
         k.r.s.serve.all[1].stand = .Missing
         let done = k.takes([problems("x.go"), problems("x.py"), problems(".env"), problems("../x.rs"), problems("no.rs"), problems("src")])
-        assert !done[0].refused && done[0].result.contains("no language server for files like x.go") && !done[1].refused && done[1].result.contains("no language server for Python on this computer")
+        assert !done[0].refused && done[0].result.contains("Scarlet 没有适用于 x.go 这类文件的语言服务器") && !done[1].refused && done[1].result.contains("本机没有 Python 的语言服务器")
         for i in 2u64..6 { assert "$i ${done[i].refused}" == "$i true" }
         // Nothing was opened for it.
         assert k.r.s.tabs.len() == 1
@@ -99,7 +99,7 @@ test "new problems in the changes go back to the agent before it is done, twice 
         k.late()
         let (no, talk) = k.question()
         let last = talk.said[talk.said.len() - 1].clone()
-        assert no > 0 && last.mine && last.text.contains("These problems are new") && last.extras[0].text == "a.rs:2: error: old trouble\na.rs:2: error: 2 is no word"
+        assert no > 0 && last.mine && last.text.contains("以下是新增的问题") && last.extras[0].text == "a.rs:2：错误：old trouble\na.rs:2：错误：2 is no word"
         assert by_itself(last) == .Some("已检查改动：2 处新问题") && talk.said[at].end is .Whole
         // The server has the real texts again.
         let back = k.given_texts()

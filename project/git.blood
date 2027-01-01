@@ -86,7 +86,7 @@ pub fn Eye.answer(mut e: Eye, move a: GitAsk, env: Vec<str>) -> Vec<GitNews> nee
 /// A few things that change whenever Git does something: where HEAD is, what it holds, and when the index was written.
 priv fn signs_of(root: str) -> str needs { std.sys.Fs } {
     let .Some(r) = (try git.discover(root)).ok() else { return "none" }
-    let out = "at ${head_of(r)} ${std.sys.Fs.read_text(in_dir(r.git_dir, "HEAD")) ?? ""}"
+    let out = "位于 ${head_of(r)} ${std.sys.Fs.read_text(in_dir(r.git_dir, "HEAD")) ?? ""}"
     if (try std.sys.Fs.lstat(r.index_path())).ok() is .Some(x) { out.push(" ${x.len} ${x.modified.ns}") }
     out.push(if std.sys.Fs.exists(in_dir(r.git_dir, "MERGE_HEAD")) ?? false { " merge" } else { "" })
     out

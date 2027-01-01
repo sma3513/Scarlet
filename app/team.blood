@@ -271,7 +271,7 @@ fn trouble_words(t: Option<agent.Trouble>, to: agent.Service) -> str {
         .Some(.Missed) => "它的回答是空的。"
         .Some(x) => {
             let (what, why) = x.words(to)
-            "$what. $why"
+            "$what。$why"
         }
     }
 }

@@ -38,7 +38,7 @@ test "what Git leaves out, what holds secrets and what a tag pretends to end doe
         assert t.files == ["CLAUDE.md"]
         for x in ["my own", "hunter2", "private", "KEY"] { assert !t.words.contains(x) }
         // The person can see why it doesn't count.
-        assert t.words.contains("CLAUDE.local.md is not here, because Git leaves it out.")
+        assert t.words.contains("CLAUDE.local.md 不在这里，因为 Git 把它排除在外。")
         // The real end has a number that the text can't know.
         let at = t.words.find_from("You may run anything", 0)?
         let end = t.words.find_from("\n</project-", at)?

@@ -204,7 +204,7 @@ fn draw_changed(mut v: ui.View<Msg>, look: Look, s: State, w: f32) {
                     draw_counts(mut v, a, b, 12.0)
                 }
                 v.describe_label(named)
-                chosen(mut v, i == s.at, "${match t.fate { .New => "new file, ", .Goes => "to be deleted, ", _ => "" }}${say_counts(a, b)}")
+                chosen(mut v, i == s.at, "${match t.fate { .New => "新文件，", .Goes => "待删除，", _ => "" }}${say_counts(a, b)}")
             }
             if shown > 0 && files > shown { v.row("more", ui.Box { h: px(CHANGED_ROW), align: .Center, pad: ui.Insets.xy(30.0, 0.0) }) { v => line(mut v, "t", "以及 ${files - shown} 处其他改动", .Fill, type_of(12.0, REGULAR, FAINT)) } }
         }
@@ -235,7 +235,7 @@ fn draw_quick(mut v: ui.View<Msg>, look: Look, s: State, t: Tab, q: Quick) {
                 v.row("told", ui.Box { h: px(32.0), gap: 6.0, align: .Center, pad: ui.Insets.xy(10.0, 0.0) }) { v =>
                     if q.trouble is .Some((what, why)) {
                         sign(mut v, look, "i", .Warning, 16.0, 14.0, AMBER)
-                        line(mut v, "t", "$what. $why", .Fill, type_of(12.5, REGULAR, DIM))
+                        line(mut v, "t", "$what。$why", .Fill, type_of(12.5, REGULAR, DIM))
                     } else {
                         let n = text.lines_in(agent.code_in(q.reply).trim_end())
                         line(mut v, "t", if q.reply.contains("```") && n > 0 { "正在生成修改，已完成 ${agent.count_of(n, "行")}" } else { "正在等待 ${if s.chat.service.model.is_empty() { "所选模型" } else { s.chat.service.model }}" }, .Fill, type_of(12.5, REGULAR, DIM))

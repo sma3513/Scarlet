@@ -152,9 +152,9 @@ pub fn Disk.work(mut d: Disk, move j: Job) -> Vec<News> needs { std.sys.Fs } {
             }
             if same { [] } else { [News.Changed { tab, content: c }] }
         }
-        .Make { no, rel, dir } => try { d.make(no, rel, dir)? } catch { std.sys.IoError { kind, .. } => [News.NotDone { what: "${name_of(rel)} was not made", why: why(kind) }] }
-        .Rename { no, from, to, shown } => try { d.rename(no, from, to, shown)? } catch { std.sys.IoError { kind, .. } => [News.NotDone { what: "${name_of(from)} was not renamed", why: why(kind), rel: from }] }
-        .Remove { no, rel, shown } => try { d.remove(no, rel, shown)? } catch { std.sys.IoError { kind, .. } => [News.NotDone { what: "${name_of(rel)} was not deleted", why: why(kind), rel }] }
+        .Make { no, rel, dir } => try { d.make(no, rel, dir)? } catch { std.sys.IoError { kind, .. } => [News.NotDone { what: "${name_of(rel)} 没有创建", why: why(kind) }] }
+        .Rename { no, from, to, shown } => try { d.rename(no, from, to, shown)? } catch { std.sys.IoError { kind, .. } => [News.NotDone { what: "${name_of(from)} 没有重命名", why: why(kind), rel: from }] }
+        .Remove { no, rel, shown } => try { d.remove(no, rel, shown)? } catch { std.sys.IoError { kind, .. } => [News.NotDone { what: "${name_of(rel)} 没有删除", why: why(kind), rel }] }
         .Forget { no } => {
             if no == d.no { d.ignores = Ignores.new() }
             []
@@ -171,11 +171,11 @@ pub fn Disk.work(mut d: Disk, move j: Job) -> Vec<News> needs { std.sys.Fs } {
                 std.sys.Fs.write_atomic(path, x)?
             } else { std.sys.Fs.remove(path)? }
             []
-        } catch { std.sys.IoError { kind, .. } => [News.NotDone { what: "$what was not ${if text.is_some() { "kept" } else { "deleted" }}", why: why(kind) }] }
+        } catch { std.sys.IoError { kind, .. } => [News.NotDone { what: "$what 没有${if text.is_some() { "保存" } else { "删除" }}", why: why(kind) }] }
         .Share { path, what, was, text, shape } => try { [News.Shared { text: share(path, was, text, shape)?, path }] } catch {
             std.sys.IoError { kind, .. } => {
                 let out: Vec<News> = [News.NotShared { path }]
-                if was != text { out.push(News.NotDone { what: "$what was not kept", why: why(kind) }) }
+                if was != text { out.push(News.NotDone { what: "$what 没有保存", why: why(kind) }) }
                 out
             }
         }
@@ -214,7 +214,7 @@ priv fn differs(path: str, shown: Shown) -> Option<str> needs { std.sys.Fs } fai
     let kind = std.sys.Fs.lstat(path)?.kind
     if kind is .Dir { return .Some("现在有一个同名的文件夹。") }
     let led = led_to(path)
-    if led.is_empty() || led != shown.led { return .Some("$ELSEWHERE${if led.is_empty() { "" } else { ": $led" }}.") }
+    if led.is_empty() || led != shown.led { return .Some("$ELSEWHERE${if led.is_empty() { "" } else { "：$led" }}。") }
     let same = match content_of(path) {
         .Text { stamp, .. } | .Large { stamp, .. } | .Binary { stamp, .. } => shown.stamp == .Some(stamp)
         .Gone => false
@@ -387,7 +387,7 @@ priv fn save(tab: u64, path: str, text: str, known: Option<Stamp>, anyway: bool,
 priv fn Disk.make(mut d: Disk, no: u64, rel: str, dir: bool) -> Vec<News> needs { std.sys.Fs } fails { std.sys.IoError } {
     if no != d.no { return [] }
     let path = join(d.root, rel)
-    if std.sys.Fs.exists(path)? { return [News.NotDone { what: "${name_of(rel)} was not made", why: TAKEN }] }
+    if std.sys.Fs.exists(path)? { return [News.NotDone { what: "${name_of(rel)} 没有创建", why: TAKEN }] }
     if dir { std.sys.Fs.make_dir_all(path)? } else {
         if dir_of(path) is .Some(p) { std.sys.Fs.make_dir_all(p)? }
         // Only where nothing is: somebody may have been faster.
@@ -400,13 +400,13 @@ priv fn Disk.make(mut d: Disk, no: u64, rel: str, dir: bool) -> Vec<News> needs 
 priv fn Disk.rename(mut d: Disk, no: u64, from: str, to: str, shown: Option<Shown>) -> Vec<News> needs { std.sys.Fs } fails { std.sys.IoError } {
     if no != d.no { return [] }
     let (a, b) = (join(d.root, from), join(d.root, to))
-    let not = "${name_of(from)} was not renamed"
+    let not = "${name_of(from)} 没有重命名"
     if shown is .Some(x) {
         // What is in it doesn't matter, for a new name loses nothing.
         let kind = std.sys.Fs.lstat(a)?.kind
         let led = led_to(a)
         if kind is .Dir { return [News.NotDone { what: not, why: "现在有一个同名的文件夹。", rel: from.clone() }] }
-        if led.is_empty() || led != x.led { return [News.NotDone { what: not, why: "$ELSEWHERE${if led.is_empty() { "" } else { ": $led" }}.", rel: from.clone() }] }
+        if led.is_empty() || led != x.led { return [News.NotDone { what: not, why: "$ELSEWHERE${if led.is_empty() { "" } else { "：$led" }}。", rel: from.clone() }] }
         let bar = match stands_at(d.root, to, false) {
             .Missing => ""
             .Link => "通往 $to 的路径现在经过一个链接，指向别处。"
@@ -430,7 +430,7 @@ priv fn Disk.remove(mut d: Disk, no: u64, rel: str, shown: Option<Shown>) -> Vec
     if no != d.no || rel.is_empty() { return [] }
     let path = join(d.root, rel)
     if shown is .Some(x) {
-        if differs(path, x)? is .Some(why) { return [News.NotDone { what: "${name_of(rel)} was not deleted", why, rel: rel.clone() }] }
+        if differs(path, x)? is .Some(why) { return [News.NotDone { what: "${name_of(rel)} 没有删除", why, rel: rel.clone() }] }
         // Never a folder, even if one takes its place this very moment.
         std.sys.Fs.remove(path)?
     // A link goes, not what it points to.

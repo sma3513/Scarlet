@@ -46,7 +46,7 @@ pub fn Step.refuse(mut s: Step, r: Refusal, rel: str) {
         "run_command" => "未运行"
         "problems" => "未检查：$name"
         _ => "未读取：$name"
-    }}. $why", true)
+    }}。$why", true)
 }
 priv fn short_name(rel: str) -> str { if rel.is_empty() { "一个文件" } else { scarlet.project.name_of(rel) } }
 

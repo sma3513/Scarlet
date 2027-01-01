@@ -10,7 +10,7 @@ fn fonts_dir() -> str needs { std.sys.Fs, std.sys.Process } {
 
 fn set_type(mut sh: ui.Window, dir: str) needs { ui.WindowHost, std.sys.Stdio } {
     for (face, weight, file) in [(TITLES, 0u8, "instrument-serif"), (REGULAR, 0, "geist-regular"), (MEDIUM, 1, "geist-medium"), (HALF, 2, "geist-half"), (MONO, 0, "geist-mono-regular")] {
-        if !sh.font(face, project.in_dir(dir, "$file.ttf"), weight) { std.sys.Stdio.eprintln("font not loaded: $file") }
+        if !sh.font(face, project.in_dir(dir, "$file.ttf"), weight) { std.sys.Stdio.eprintln("字体未能载入：$file") }
     }
 }
 
@@ -52,7 +52,7 @@ fn told(what: str, took: Vec<u64>) -> str {
     v.sort()
     let late: u64 = 0
     for t in v { if t > 16_666_667 { late += 1 } }
-    "$what: middle ${ms(v[v.len() / 2])} ms, 99 of 100 within ${ms(v[v.len() * 99 / 100])} ms, longest ${ms(v[v.len() - 1])} ms, $late of ${v.len()} frames over 16.7 ms\n"
+    "$what：中位数 ${ms(v[v.len() / 2])} ms，100 帧中有 99 帧不超过 ${ms(v[v.len() * 99 / 100])} ms，最长 ${ms(v[v.len() - 1])} ms，${v.len()} 帧中有 $late 帧超过 16.7 ms\n"
 }
 
 /// Does at once what the last message asked of the window, so that it happens before the next key.
@@ -296,9 +296,9 @@ fn window_loop(how: Start, to: agent.Service, jobs: std.sync.Channel<project.Job
             took.push(clock.elapsed_ns())
             own.push(spent.with { mut n => std.mem.replace(mut n, 0) })
             if took.len() == FRAMES {
-                for (what, a, b) in [("scrolling", 0u64, 300u64), ("typing", 300, 500), ("jumping", 500, 600)] {
+                for (what, a, b) in [("滚动", 0u64, 300u64), ("打字", 300, 500), ("跳转", 500, 600)] {
                     std.sys.Stdio.write_out(told(what, took[a..b].to_vec())) ?? {}
-                    std.sys.Stdio.write_out(told("  our own part", own[a..b].to_vec())) ?? {}
+                    std.sys.Stdio.write_out(told("  我们自己那部分", own[a..b].to_vec())) ?? {}
                 }
                 return 0
             }

@@ -113,7 +113,7 @@ fn State.on_files(mut s: State, move m: FilesMsg, mut c: ui.Cmds<Msg>) {
             let to = project.under(n.dir, name)
             if name.is_empty() || to == n.was { return }
             if bad_name(name) is .Some(r) {
-                s.tell("$name can't be a name", if r is .Device { r.words("").1 } else { "其中含有某些系统不允许的字符。" })
+                s.tell("$name 不能作为文件名", if r is .Device { r.words("").1 } else { "其中含有某些系统不允许的字符。" })
                 return
             }
             s.jobs.push(if n.was.is_empty() { project.Job.Make { no: s.no, rel: to, dir: n.folder } } else { project.Job.Rename { no: s.no, from: n.was.clone(), to } })
@@ -159,7 +159,7 @@ fn State.on_files(mut s: State, move m: FilesMsg, mut c: ui.Cmds<Msg>) {
             s.note = .None
             c.focus(code_id())
         }
-        .NoDialog(why) => s.tell("没有可以用来选择的窗口", if why.is_empty() { "用文件夹路径启动 Scarlet：scarlet FOLDER" } else { "$why. Start Scarlet with the folder's path: scarlet FOLDER" })
+        .NoDialog(why) => s.tell("没有可以用来选择的窗口", if why.is_empty() { "用文件夹路径启动 Scarlet：scarlet FOLDER" } else { "$why。用文件夹路径启动 Scarlet：scarlet FOLDER" })
         .Got(n) => s.heard(move n, mut c)
     }
 }
@@ -373,7 +373,7 @@ priv fn State.reload(mut s: State, i: u64) {
         s.tabs[i].known = .Some(stamp)
         s.tabs[i].base = .Some(stamp)
     } else {
-        s.tell("${s.tabs[i].name} was not read again", "现在那里面的东西不是文本。你的内容仍在这里。")
+        s.tell("${s.tabs[i].name} 没有重新读取", "现在那里面的东西不是文本。你的内容仍在这里。")
         s.tabs[i].clash = .Some(x)
     }
 }
@@ -415,7 +415,7 @@ priv fn State.heard(mut s: State, move n: project.News, mut c: ui.Cmds<Msg>) {
         }
         .NotOpened { no, path, why } => if no == s.asked_no {
             s.back = []
-            s.tell("$path was not opened", why)
+            s.tell("$path 没有被打开", why)
         }
         .Listed { no, rel, entries } => if no == s.no {
             s.tree.put(rel, entries)
@@ -454,13 +454,13 @@ priv fn State.heard(mut s: State, move n: project.News, mut c: ui.Cmds<Msg>) {
             s.stay(i)
             s.show(i, mut c)
             s.changed(i, move content)
-            s.run_waits("${s.tabs[i].name} changed on the disk, too. Choose first which one counts.")
+            s.run_waits("${s.tabs[i].name} 在磁盘上也变了。请先选择以哪个为准。")
         }
         .NotSaved { tab, why } => {
             let .Some(i) = s.tab_of(tab) else { return }
             s.stay(i)
-            s.tell("${s.tabs[i].name} was not saved", "$why Your text is still here.")
-            s.run_waits("${s.tabs[i].name} was not saved. $why")
+            s.tell("${s.tabs[i].name} 没有保存", "$why 你写的内容还在这里。")
+            s.run_waits("${s.tabs[i].name} 没有保存。$why")
         }
         .Changed { tab, content } => if s.tab_of(tab) is .Some(i) { if !s.tabs[i].saving { s.changed(i, move content) } }
         .Made { no, rel, dir } => if no == s.no {
@@ -496,7 +496,7 @@ priv fn State.heard(mut s: State, move n: project.News, mut c: ui.Cmds<Msg>) {
         }
         .NotDone { what, why, rel } => {
             s.tell(what, why)
-            if !rel.is_empty() { s.run_waits("$what. $why") }
+            if !rel.is_empty() { s.run_waits("$what。$why") }
             for i in 0..s.tabs.len() { if s.tabs[i].moving && project.rel_of(s.root, s.tabs[i].path) == .Some(rel.clone()) {
                 s.landed(i)
                 // What is there now is shown, for it isn't what was decided about.

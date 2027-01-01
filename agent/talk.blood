@@ -151,7 +151,7 @@ pub fn Trouble.words(t: Trouble, to: Service) -> (str, str) {
         .Cut => ("回复中断了", "连接在回复之前就断了。")
         .Full => ("回复到这里就停了", "这已是服务允许的最长长度。请让它继续。")
         .Guest { name, why } => ("$name 出了点问题", why.clone())
-        .Server(n, told) => ("$where_ had a problem${if n > 0 { " ($n)" } else { "" }}", if told.is_empty() { "它没有说明是哪个问题。" } else { told.clone() })
+        .Server(n, told) => ("$where_ 出了点问题${if n > 0 { "（$n）" } else { "" }}", if told.is_empty() { "它没有说明是哪个问题。" } else { told.clone() })
     }
 }
 /// Whether the same question may do better later.

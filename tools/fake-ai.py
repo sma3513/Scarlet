@@ -88,7 +88,8 @@ def team(system, first, last, rounds, results):
     if "SQL" in last:
         return [("propose_agent", {"name": "SQL reviewer", "instructions": "You look over SQL. Name every query that will be slow."})] if rounds == 0 else "The form is open. Change what you like, and save it."
     steps = [[("read_file", {"path": "src/main.rs"})], [("propose_edit", {"path": "src/main.rs", "old_text": "0..files.len() - 1", "new_text": "0..files.len()"})]]
-    if "Fix" not in last:
+    # The app is in Chinese, so the message that asks for a repair may be in Chinese too.
+    if "Fix" not in last and "修复" not in last:
         steps[1] = [("propose_edit", {"path": "src/main.rs", "old_text": "    Ok(())\n", "new_text": "    println!(\"{} files\", files.len());\n    Ok(())\n"})]
     return steps[rounds] if rounds < 2 else "Proposed. Have a look."
 
@@ -631,12 +632,12 @@ class Fake(BaseHTTPRequestHandler):
             elif rounds == 1:
                 v.phase = "commentary"
                 return v.ask([("propose_file", {"path": "tests/test_calc.py", "text": test}), run])
-            elif rounds == 2 and "Exit code 1" in results[-1]:
+            elif rounds == 2 and ("Exit code 1" in results[-1] or "退出码 1" in results[-1]):
                 v.phase = "commentary"
                 v.say("The mean divides by one too few.")
                 return v.ask([("propose_edit", {"path": "calc.py", "old_text": "(len(xs) - 1)", "new_text": "len(xs)"}), run])
             else:
-                v.say("All tests pass now." if "Exit code 0" in results[-1] else "It didn't work out: " + results[-1])
+                v.say("All tests pass now." if ("Exit code 0" in results[-1] or "退出码 0" in results[-1]) else "It didn't work out: " + results[-1])
         elif m == "helper" and "note" in q["messages"][last]["content"].split("\n")[-1]:
             here = os.name == "nt"
             plan = [
