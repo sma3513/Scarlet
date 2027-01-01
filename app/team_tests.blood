@@ -258,23 +258,23 @@ test "the changes are checked by one who sees them and not the talk, and only wh
         assert k.r.s.wanted() == 0 && x.no == 0 && x.looks == 1 && x.lost == 1 && x.found.len() == 2 && x.found[0].0.line == 3 && x.found[1].0.line == 1 && x.trouble.is_none()
         // A press goes to the line, in the text as it is: the one with "two", which the change would replace.
         k.r.s.tabs[k.r.s.at].doc.place(0, false)
-        k.presses("a.rs, line 3: Nobody can hear it.")
+        k.presses("a.rs，第 3 行：Nobody can hear it.")
         assert k.tab().name == "a.rs" && k.tab().doc.sel.caret == 4
-        k.presses("b.rs, line 1: It stings.")
+        k.presses("b.rs，第 1 行：It stings.")
         assert k.tab().name == "b.rs"
         // Only the chosen ones go to the agent, and what was in the box stays.
         k.team(.Mark(1))
         k.presses("修复这些问题")
         let (hands, _, t) = k.next_ask()
         let words = t.said[t.said.len() - 1].text
-        assert hands is .Open && words.starts_with("Fix this bug.") && words.contains("1. a.rs, line 3: `TWO`\nNobody can hear it.") && !words.contains("stings") && k.r.s.team.check.is_none() && k.r.s.chat.words.text() == "More"
+        assert hands is .Open && words.starts_with("Fix this bug.") && words.contains("1. a.rs，第 3 行: `TWO`\nNobody can hear it.") && !words.contains("stings") && k.r.s.team.check.is_none() && k.r.s.chat.words.text() == "More"
         k.r.s.chat.talk.said[k.r.s.chat.talk.said.len() - 2].end = .Whole
     }
 }
 
 test "a file is checked as it stands in the window; nothing found, nothing understood and Stop are told apart" {
     provide { std.sys.MemFs } {
-        for (play, title, words) in [("[]", "未发现问题", "这不代表一定没有其他问题。"), ("Looks good to me!", "检查没有查出任何东西", "m didn't answer with a list of bugs. Try another model.")] {
+        for (play, title, words) in [("[]", "未发现问题", "这不代表一定没有其他问题。"), ("Looks good to me!", "检查没有查出任何东西", "没有给出缺陷列表。换一个模型试试。")] {
             let k = talk_desk()?
             k.r.s.tabs[k.r.s.at].doc.insert("PLAY:say $play\n---\n")
             k.team(.Check(.File))
@@ -324,14 +324,14 @@ test "many findings are rolled through, and more than twenty are not shown" {
         k.team_does()
         let assert .Some(x) = k.r.s.check_here()
         assert x.found.len() == 20 && x.lost == 0
-        let hidden = "many.rs, line 20: ${x.found[19].0.wrong}, button"
+        let hidden = "many.rs，第 20 行：${x.found[19].0.wrong}, button"
         assert !k.r.spoken().any({ n => n.1 == hidden })
-        for (id, words) in k.r.spoken() { if words.starts_with("many.rs, line 1:") {
+        for (id, words) in k.r.spoken() { if words.starts_with("many.rs，第 1 行：") {
             let at = k.r.w.rect_of(id) ?? continue
             k.r.turn(.Wheel { x: at.x + 60.0, y: at.y + 20.0, dx: 0.0, dy: 100_000.0 })
         } }
         assert k.r.spoken().any({ n => n.1 == hidden })
-        k.presses("many.rs, line 20: ${x.found[19].0.wrong}")
+        k.presses("many.rs，第 20 行：${x.found[19].0.wrong}")
         assert k.tab().name == "many.rs" && k.tab().doc.buf.line_of(k.tab().doc.sel.caret) == 19
         k.team(.Mark(3))
         let assert .Some(y) = k.r.s.check_here()
@@ -655,11 +655,11 @@ test "Retry doesn't leave a check waiting for ever" {
         assert k.r.s.check_here() is .Some(x) && x.no != 0
         // The button under the reply that failed is still there. It says what goes on, and nothing changes.
         let no = k.r.s.chat.no
-        k.presses("Retry")
+        k.presses("重试")
         assert !k.r.s.chat.busy && k.r.s.chat.no == no && k.r.s.note is .Some(x) && x.what == "一次只做一件事"
         k.team_does()
         assert k.r.s.check_here() is .Some(x) && x.no == 0
-        k.presses("Retry")
+        k.presses("重试")
         assert k.r.s.chat.busy && k.r.s.chat.no > no
     }
 }

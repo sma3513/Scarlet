@@ -97,8 +97,8 @@ test "lists and searches leave out what may not be seen" {
         for hidden in [".env", "private.txt", "out.txt", "config", "x.txt"] { assert !x.result.contains(hidden) }
         assert looked("list_files", "{\"path\":\"src\"}").step.did == "已列出 2 个文件（位于 src）" && looked("list_files", "{\"path\":\"none\"}").step.did == "已列出 0 个文件（位于 none）"
         let x = looked("search", "{\"words\":\"two\"}").step
-        assert x.result.contains("a.rs:2: two") && x.result.contains("src/b.rs:1: Two too") && x.did == "Looked for “two”: 2 places in 2 files" && !x.result.contains("KEY") && !x.result.contains("x.txt") && !x.result.contains("private")
-        assert looked("search", "{\"words\":\"two\",\"path\":\"src\"}").step.did == "Looked for “two”: 1 place in 1 file"
+        assert x.result.contains("a.rs:2: two") && x.result.contains("src/b.rs:1: Two too") && x.did == "已查找 “two”：2 处，位于 2 个文件" && !x.result.contains("KEY") && !x.result.contains("x.txt") && !x.result.contains("private")
+        assert looked("search", "{\"words\":\"two\",\"path\":\"src\"}").step.did == "已查找 “two”：1 处，位于 1 个文件"
         assert looked("search", "{\"words\":\"nothing like it\"}").step.result == "没有找到。"
         // Nobody waits for it any more.
         assert look(Look { no: 1, nth: 0, root: "/p", want: .List { folder: "" } }, Step { id: "", name: "", args: "" }, { => false }).is_none()

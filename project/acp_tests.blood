@@ -162,7 +162,7 @@ test "one that makes no sense, is too old, silent or won't stop is given up" {
     g.says("npm warn old\n{not json\n[]\n")
     assert g.c.odd == ""
     g.answers("{\"protocolVersion\":2}")
-    assert g.c.odd.contains("版本 2")
+    assert g.c.odd.contains("协议的 2 版")
     let h = guest_talk(GuestBegin { root: "/p" })
     h.answers("7")
     assert h.c.odd.contains("毫无意义")
@@ -198,7 +198,7 @@ test "a login that is missing, and the way through another service" {
     // One that can't do that is not asked anything.
     let k = guest_talk(GuestBegin { root: "/p", gate: .Some(GuestGate { url: "https://api.x", key: "key" }) })
     k.answers("{\"protocolVersion\":1}")
-    assert k.c.odd.contains("another service") && k.said.len() == 1
+    assert k.c.odd.contains("另一个服务") && k.said.len() == 1
 }
 
 test "a command as it was typed" {
@@ -249,7 +249,7 @@ test "guests are found where the system looks, and never in the open folder" {
             let told = for x in around { if x.starts_with("CLAUDE_CODE_EXECUTABLE=") { break x[23..].clone() } } else { "" }
             assert is_program(told, d, "bin/claude", ".exe")
             let assert .Err(no) = guest_program("own", "codex-acp --x", root, env, "")
-            assert no.contains("no program codex-acp")
+            assert no.contains("没有名为 codex-acp 的程序")
             let assert .Ok((q, _)) = guest_program("own", "gemini --acp \"a b\"", root, env, "")
             // What runs scripts on Windows needs the marks around a word with a space.
             assert is_program(q.path, d, "bin/gemini") && q.args == ["--acp", if windows { "\"a b\"" } else { "a b" }]

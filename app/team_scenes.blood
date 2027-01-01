@@ -37,11 +37,11 @@ fn team_scene(mut s: State, name: str, mut c: ui.Cmds<Msg>) {
             on(mut s, .Team(.Heard(.Beat { no: 1, nth: 1, beat: .Looks { looks: 2, now: "Looking for “--sorted”" } })), mut c)
             for (nth, into) in [(0u64, 14_200u64), (1, 3_100), (2, 5_400)] { on(mut s, .Team(.Heard(.Beat { no: 1, nth, beat: .Used { used: agent.Used { into, out: 210 }, model: "qwen3" } })), mut c) }
             s.now += 12_400
-            on(mut s, .Team(.Heard(.Helped { no: 1, nth: 2, report: agent.Report { text: "There are **no tests** at all, so nothing shows that the sizes are right.", looked: ["Listed 4 files", "Looked for “#[test]”: 0 places in 0 files"], model: "qwen3" } })), mut c)
+            on(mut s, .Team(.Heard(.Helped { no: 1, nth: 2, report: agent.Report { text: "There are **no tests** at all, so nothing shows that the sizes are right.", looked: ["已列出 4 个文件", "已查找 “#[test]”：0 处，位于 0 个文件"], model: "qwen3" } })), mut c)
             if name == "helped" {
                 s.now += 9_000
-                on(mut s, .Team(.Heard(.Helped { no: 1, nth: 0, report: agent.Report { text: REPORTED, looked: ["Listed 4 files", "Read src/main.rs", "Read src/scan.rs", "Looked for “len() - 1”: 1 place in 1 file"], model: "qwen3" } })), mut c)
-                on(mut s, .Team(.Heard(.Helped { no: 1, nth: 1, report: agent.Report { trouble: .Some(.Busy(20)), looked: ["Read README.md"], model: "qwen3" } })), mut c)
+                on(mut s, .Team(.Heard(.Helped { no: 1, nth: 0, report: agent.Report { text: REPORTED, looked: ["已列出 4 个文件", "已读取 src/main.rs", "已读取 src/scan.rs", "已查找 “len() - 1”：1 处，位于 1 个文件"], model: "qwen3" } })), mut c)
+                on(mut s, .Team(.Heard(.Helped { no: 1, nth: 1, report: agent.Report { trouble: .Some(.Busy(20)), looked: ["已读取 README.md"], model: "qwen3" } })), mut c)
                 on(mut s, .Chat(.Heard(.Words { no: 2, text: "Not yet. The loop in `main.rs` leaves out the last file, and there are no tests." })), mut c)
                 on(mut s, .Chat(.Heard(.Done { no: 2, end: .Whole })), mut c)
                 on(mut s, .Team(.Read { i: 1, nth: 0 }), mut c)

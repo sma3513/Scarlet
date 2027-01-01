@@ -250,7 +250,7 @@ test "a service that only a newer version understands costs no other one, and st
         let k = next_desk()?
         assert k.r.s.settings.mine.len() == 2 && k.r.s.settings.unread == 1 && !k.r.s.settings.newer
         // It was the chosen one. Here another one answers, and for the newer version it still is.
-        assert k.r.s.settings.at == 2 && (if k.r.s.note is .Some(n) { n.why.contains("can't be read by this version") } else { false }) && in_app("settings.json") == json
+        assert k.r.s.settings.at == 2 && (if k.r.s.note is .Some(n) { n.why.contains("这个版本的 Scarlet 读不了它") } else { false }) && in_app("settings.json") == json
         assert file_words(k.r.s.settings).starts_with("有一个服务的配置方式")
         k.sets(.Open)
         k.sets(.Use(3))

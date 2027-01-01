@@ -104,7 +104,7 @@ fn OddDesk.file(g: OddDesk, rel: str) -> str needs { std.sys.Fs } { on_disk("${g
 test "what a guest writes stays in the project, and out of what Git leaves out" {
     provide { std.sys.Host, std.tasks.PoolTasks } {
         with_odd([("a.txt", "hello\n"), (".gitignore", "build/\n")]) { mut g, l =>
-            for (words, why) in [("around", "在项目之外"), ("through", "在项目之外"), ("hooks", ".git/hooks/post-checkout"), ("secret", "Scarlet 不会写入 .env"), ("ignored", "Git 把 build/new.txt 排除在外")] {
+            for (words, why) in [("around", "在项目之外。Scarlet 只写入当前打开的项目中的文件。"), ("through", "在项目之外。Scarlet 只写入当前打开的项目中的文件。"), ("hooks", ".git/hooks/post-checkout"), ("secret", "Scarlet 不会写入 .env，因为它可能含有密钥或密码。"), ("ignored", "Git 把 build/new.txt 排除在外")] {
                 g.asks_it(l, words)
                 // Nobody is asked about it.
                 assert g.card().0 == "" && g.until(l) { s => !s.chat.busy }
@@ -321,7 +321,7 @@ test "an endless reply has an end in the window" {
         with_odd([("a.txt", "hello\n")]) { mut g, l =>
             g.asks_it(l, "endless")
             assert g.until(l) { s => !s.chat.busy }
-            assert g.reply().len() < 201_000 && g.reply().ends_with("word \n\nThe rest of this is too long to be shown.")
+            assert g.reply().len() < 201_000 && g.reply().ends_with("word \n\n其余的内容太长，不予显示。")
             g.asks_it(l, "ponders")
             assert g.until(l) { s => !s.chat.busy }
             let said = g.k.r.s.chat.talk.said

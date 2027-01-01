@@ -347,7 +347,7 @@ test "what it writes through us waits for Accept, and what it reads is what is i
                 g.k.type_in("un")
                 assert g.gets(l, "read") == "It says: unhello\nworld\n"
                 assert g.gets(l, "read secret").starts_with("It says: refused, ") && !g.reply().contains("hunter2")
-                assert g.gets(l, "read outside").contains("在项目之外")
+                assert g.gets(l, "read outside").contains("这个路径超出了项目范围")
                 g.k.keys('s')
                 g.asks_it("write")
                 assert g.until(l) { s => s.plea().is_some() }
@@ -403,7 +403,7 @@ test "Stop ends its work, takes its question away, and ends one that doesn't lis
                 g.asks_it("wait deaf")
                 assert g.until(l) { s => s.guest.run != 0 && s.guest.asks.is_empty() }
                 g.k.tells(.Chat(.Stop))
-                assert g.until(l) { s => s.guest.run == 0 } && g.ended.contains("didn't stop")
+                assert g.until(l) { s => s.guest.run == 0 } && g.ended.contains("没有按要求停下")
                 assert g.gets(l, "Hi") == "Hello from **somebody else**."
             }
         }
@@ -447,7 +447,7 @@ test "one that crashes, fails, wants a login or says nothing is told apart" {
                 }
                 let g = l.desk()?
                 let _ = g.gets(l, "Hi")
-                assert g.end().contains("version 9")
+                assert g.end().contains("版本 9")
             }
         }
         {
@@ -757,7 +757,7 @@ test "a command of the project is typed after a slash, and its text goes along" 
         k.keys('l')
         k.type_in("/re")
         let assert .Some(h) = k.r.s.chat.hint
-        assert h.slash && h.items == ["/review"] && h.about == ["what: Looks at it"]
+        assert h.slash && h.items == ["/review"] && h.about == ["what：Looks at it"]
         k.r.hit(.Enter)
         assert k.r.s.chat.words.text() == "/review " && k.r.s.chat.hint.is_none()
         k.type_in("the loop")

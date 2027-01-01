@@ -167,6 +167,6 @@ test "what can't be kept is told" {
         k.type_in("Be brief")
         provide { NoRoom } { k.crew(.Save) }
         let assert .Some(n) = k.r.s.note
-        assert n.what == "Boss was not kept"
+        assert n.what == "Boss 没有保存"
     }
 }

@@ -105,7 +105,7 @@ test "a helper looks for itself and comes back with a report, and it never does 
         assert std.sys.Fs.read_text("/p/src/b.rs")?.contains("10 / n")
         // What the agent reads: the report between tags, and never what was refused.
         let words = x.told("Bug finder", "")
-        assert words.contains("name=\"report of Bug finder\"") && untagged(words) == x.text && first_words(x.text) == "src/b.rs:2 breaks with 0."
+        assert words.contains("name=\"Bug finder 的报告\"") && untagged(words) == x.text && first_words(x.text) == "src/b.rs:2 breaks with 0."
     }
 }
 

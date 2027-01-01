@@ -133,7 +133,7 @@ test "the agent takes back its new file, and what the person typed into it stays
         k.type_in("half an hour of my own words")
         assert k.tab().doc.text().contains("half an hour of my own words")
         let done = k.takes([del_file("notes.md")])
-        assert done[0].did == "撤回了新文件 notes.md。你写的内容予以保留" && done[0].result.contains("The person wrote in this file themselves")
+        assert done[0].did == "撤回了新文件 notes.md。你写的内容予以保留" && done[0].result.contains("使用者自己在这个文件里写了字")
         let i = k.tab_named("notes.md")
         assert k.r.s.tabs[i].doc.text() == "half an hour of my own words" && k.r.s.tabs[i].is_unsaved() && !k.r.s.tabs[i].is_proposed()
         assert k.r.s.changes().0 == 0 && on_disk("/p/notes.md") == "(none)"
@@ -225,7 +225,7 @@ test "what a guest writes goes only to the file on the card, and never over one 
         std.sys.Fs.symlink("/home/me", "/p/src")?
         k.tells(.Guest(.Choose { q: 2, option: "yes" }))
         k.settle()
-        assert on_disk("/home/me/keys") == "(none)" && k.noted().contains("通往它的路径变了，现在指向 /home/me/keys") && k.guest_hears().contains("could not be written")
+        assert on_disk("/home/me/keys") == "(none)" && k.noted().contains("通往它的路径变了，现在指向 /home/me/keys") && k.guest_hears().contains("那里什么也没有写入")
         // As usual, also with nothing in it.
         std.sys.Fs.remove("/p/src")?
         k.guest_tells(.Writes { q: 3, path: "/p/lib/empty.txt", text: "" })

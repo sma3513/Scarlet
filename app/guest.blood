@@ -1012,7 +1012,7 @@ fn State.guest_plea(s: State) -> Option<Plea> {
     let before = if p.act.before.is_empty() { "" } else { "\n此前，$name 把这一步称为 ${agent.as_said(p.act.before)}。" }
     let words = if p.act.words.trim().is_empty() || p.act.command.is_empty() && p.act.diffs.is_empty() { "" } else { agent.as_said(p.act.words) }
     let said = "${if title.is_empty() { "" } else { "\n$name 调用了这个：$title" }}$before${if words.is_empty() { "" } else { "\n$name 说：$words" }}"
-    let fresh = if !p.act.diffs.any({ d => d.fresh }) { "" } else if p.act.diffs.len() == 1 { " 它写入整个文件：如果已有文件，其中的一切都会被替换。" } else { " “整个文件”所指之处，其中现有的一切都会被替换。" }
+    let fresh = if !p.act.diffs.any({ d => d.fresh }) { "" } else if p.act.diffs.len() == 1 { "它写入整个文件：如果已有文件，其中的一切都会被替换。" } else { " “整个文件”所指之处，其中现有的一切都会被替换。" }
     let what = if p.rel.is_empty() { where_.clone() } else { project.name_of(where_) }
     let bar = if p.cut { "它太长，无法完整显示，因此不能允许。" } else { "" }
     if !p.act.command.is_empty() { return .Some(Plea { of: guest_card(p.q), sign: .Terminal, title: if where_.is_empty() { "$name 想运行一条命令" } else { "$name 想运行一条命令，并修改 $what" }, code: p.shown.clone(), words: "${bar}它会自行运行${s.runs_where(p.act)}${if where_.is_empty() { "" } else { "，并自行写入 $where_" }}.$fresh$more$said", choices: see_too(choices, p), left }) }

@@ -35,7 +35,7 @@ test "a double click on \"Run\" doesn't also run the next command, which nobody 
         // The card has only just come: "Run" looks resting, and does nothing.
         k.r.press(x, y)
         assert k.ran() == "" && ways_of(k.r.s) == "(运行*) | (始终允许在此运行) | 不运行"
-        assert k.r.spoken().any({ n => n.1.starts_with("Run, ") && n.1.contains("dimmed") }) && !k.r.spoken().any({ n => n.1.starts_with("Run, button") })
+        assert k.r.spoken().any({ n => n.1.starts_with("运行, ") && n.1.contains("dimmed") }) && !k.r.spoken().any({ n => n.1.starts_with("运行, button") })
         waits(mut k.r.s)
         k.r.show()
         assert k.r.spoken().any({ n => n.1.starts_with("Run, button") })

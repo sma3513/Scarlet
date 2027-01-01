@@ -60,7 +60,7 @@ test "the page opens from the keyboard, from the commands, from the menu of mode
         k.r.hit(.Escape)
         assert !k.r.s.settings.open && k.r.w.focused() == code_id()
         k.r.ctrl_shift('p')
-        k.type_in("settings")
+        k.type_in("设置")
         k.r.hit(.Enter)
         k.settle()
         assert k.r.s.settings.open && k.r.s.pick.is_none()

@@ -36,7 +36,7 @@ test "a screen reader hears the line of the caret, and what only colours show" {
     assert long.contains("src, list item, 已展开的文件夹, expanded, 1 of 6")
     assert long.contains("long.rs, button, selected")
     assert voiced("server").contains("下一个问题, button, 1 个错误，1 个警告")
-    assert voiced("search").contains("Line 5: let files = list(\".\")?;, list item, selected, 2 of 8")
+    assert voiced("search").contains("第 5 行：let files = list(\".\")?;, list item, selected, 2 of 8")
     let review = voiced("review")
     assert review.contains("main.rs, button, 有待审查的改动, selected")
     assert review.contains("main.rs, button, 新增 3 行，删除 4 行, selected")

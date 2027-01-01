@@ -169,7 +169,7 @@ priv fn scene_of(name: str) -> State {
             on(mut s, .Chat(.Heard(.Words { no: 1, text: "I'll look at the project first." })), mut c)
             on(mut s, .Chat(.Heard(.Steps { no: 1, steps: [a_step("search", "{\"words\": \"files.len()\"}"), a_step("propose_edit", "{\"path\": \"src/main.rs\", \"old_text\": \"    for i in 0..files.len() - 1 {\\n        println!(\\\"{} {}\\\", files[i].name, files[i].size);\\n    }\", \"new_text\": \"    for f in &files {\\n        println!(\\\"{} {}\\\", f.name, f.size); // नमस्ते\\n    }\\n    println!(\\\"{} files\\\", files.len());\"}"), a_step("propose_edit", "{\"path\": \"src/main.rs\", \"old_text\": \"use std::fs;\\n\\n\", \"new_text\": \"\"}"), a_step("propose_edit", "{\"path\": \"Cargo.toml\", \"old_text\": \"disk\", \"new_text\": \"x\"}"), a_step("read_file", "{\"path\": \"../secret\"}")] })), mut c)
             let looked = s.chat.talk.said[1].steps[0].clone()
-            looked.finish("", "Looked for “files.len()”: 1 place in 1 file")
+            looked.finish("", "已查找 “files.len()”：1 处，位于 1 个文件")
             s.saw("Cargo.toml", 0)
             on(mut s, .Chat(.Heard(.Seen { no: 1, nth: 0, seen: agent.Seen { step: looked } })), mut c)
             on(mut s, .Chat(.Heard(.Words { no: 2, text: "The loop left out the last file. I proposed to walk over the files themselves, and a line with their number." })), mut c)
