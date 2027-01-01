@@ -184,16 +184,16 @@ fn State.run_plea(s: State) -> Option<Plea> {
     } else if !mine.is_empty() { words.push("${if mine.len() == 1 { "${mine[0]} has edits that aren't" } else { "Edits in ${and_so_on(mine)} aren't" }} saved. The command sees only what is saved.") }
     if !r.why.is_empty() { words.push("The agent says: ${agent.as_said(r.why)}") }
     let ways: Vec<PleaWay> = if n > 0 { [
-        PleaWay { name: "Accept ${agent.count_of(n, "change")}, save and run", msg: .Run(.Answer(r.no, .Whole)), main: true }
-        PleaWay { name: "Run without ${if n == 1 { "it" } else { "them" }}", msg: .Run(.Answer(r.no, .Yes)) }
+        PleaWay { name: "接受 ${agent.count_of(n, "处改动")}，保存并运行", msg: .Run(.Answer(r.no, .Whole)), main: true }
+        PleaWay { name: "不应用改动直接运行", msg: .Run(.Answer(r.no, .Yes)) }
     ] } else if !mine.is_empty() { [
-        PleaWay { name: "Save and run", msg: .Run(.Answer(r.no, .Whole)), main: true }
-        PleaWay { name: "Run without saving", msg: .Run(.Answer(r.no, .Yes)) }
+        PleaWay { name: "保存并运行", msg: .Run(.Answer(r.no, .Whole)), main: true }
+        PleaWay { name: "不保存直接运行", msg: .Run(.Answer(r.no, .Yes)) }
     ] } else { [
-        PleaWay { name: "Run", msg: .Run(.Answer(r.no, .Yes)), main: true }
-        PleaWay { name: "Always run this here", msg: .Run(.Answer(r.no, .Always)) }
+        PleaWay { name: "运行", msg: .Run(.Answer(r.no, .Yes)), main: true }
+        PleaWay { name: "始终允许在此运行", msg: .Run(.Answer(r.no, .Always)) }
     ] }
-    ways.push(PleaWay { name: "Don't run", msg: .Run(.Answer(r.no, .No)), safe: true })
+    ways.push(PleaWay { name: "不运行", msg: .Run(.Answer(r.no, .No)), safe: true })
     .Some(Plea { of: "run ${r.no}", sign: .Terminal, title: "Run this command?", code: r.command.clone(), words: std.text.join(words, "\n"), choices: ways })
 }
 

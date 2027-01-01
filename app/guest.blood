@@ -962,7 +962,7 @@ fn State.guest_plea(s: State) -> Option<Plea> {
                 title: "Let $name work in ${s.folder}吗？"
                 code: "${agent.seen(s.root, "")}\n$path"
                 words: "It is your own program, not a part of Scarlet. By its own rules it can read and change files and run commands, and it follows what this project's settings tell it, hooks and commands included. Say yes only to a folder you trust."
-                choices: [PleaWay { name: "Let it work here", msg: .Guest(.Trust), main: true }, PleaWay { name: "Not now", msg: .Guest(.Away), safe: true }]
+                choices: [PleaWay { name: "允许它在此工作", msg: .Guest(.Trust), main: true }, PleaWay { name: "暂不允许", msg: .Guest(.Away), safe: true }]
             })
         }
         .Get => return .Some(Plea {
@@ -971,12 +971,12 @@ fn State.guest_plea(s: State) -> Option<Plea> {
             title: "$name needs one more part"
             code: project.how_to_get_guest(s.chat.talk.guest)
             words: "$name is on this computer, but not the piece that lets it work inside an editor. This command gets it. It needs Node.js."
-            choices: [PleaWay { name: "Open it in the terminal", msg: .Guest(.Get), main: true }, PleaWay { name: "Not now", msg: .Guest(.Away), safe: true }]
+            choices: [PleaWay { name: "在终端中打开", msg: .Guest(.Get), main: true }, PleaWay { name: "暂不允许", msg: .Guest(.Away), safe: true }]
         })
         .Login => {
             let ways: Vec<PleaWay> = []
             for i in 0..std.num.min(s.guest.logins.len(), 3) { ways.push(PleaWay { name: if s.guest.logins[i].name.is_empty() { "Log in" } else { s.guest.logins[i].name.clone() }, msg: .Guest(.Login(i)), main: i == 0 }) }
-            ways.push(PleaWay { name: "Not now", msg: .Guest(.Away), safe: true })
+            ways.push(PleaWay { name: "暂不允许", msg: .Guest(.Away), safe: true })
             return .Some(Plea { of: LOGIN_CARD, sign: .Info, title: "$name wants you to log in", words: "The login belongs to $name. Scarlet neither sees nor keeps it. Choose a way, and send your message again when it is done.", choices: ways })
         }
         .Nothing => {}
@@ -1006,7 +1006,7 @@ fn State.guest_plea(s: State) -> Option<Plea> {
         choices.push(PleaWay { name: if x.name.is_empty() { x.id.clone() } else { x.name.clone() }, msg: .Guest(.Choose { q: p.q, option: x.id.clone() }), main, safe: is_no(x.kind) })
     }
     let left = if p.cut { 0 } else { p.choices.len() - choices.len() }
-    if noes == 0 { choices.push(PleaWay { name: "Don't allow it", msg: .Guest(.Choose { q: p.q, option: "" }), safe: true }) }
+    if noes == 0 { choices.push(PleaWay { name: "不允许", msg: .Guest(.Choose { q: p.q, option: "" }), safe: true }) }
     // What it says about it stands on the card up to a limit, and can be read to its end.
     let title = if !p.act.before.is_empty() || names_more(p.act) { agent.as_said(p.act.whole) } else { "" }
     let before = if p.act.before.is_empty() { "" } else { "\nBefore, $name called this step ${agent.as_said(p.act.before)}." }
@@ -1039,6 +1039,6 @@ priv fn names_more(a: project.Act) -> bool {
 }
 priv fn see_too(all: Vec<PleaWay>, p: GuestPlea) -> Vec<PleaWay> {
     let out = all.clone()
-    if !p.rel.is_empty() && !p.act.diffs.any({ d => d.large != 0 }) { out.push(PleaWay { name: "Show it in the file", msg: .Guest(.See(p.q)), safe: true }) }
+    if !p.rel.is_empty() && !p.act.diffs.any({ d => d.large != 0 }) { out.push(PleaWay { name: "在文件中显示", msg: .Guest(.See(p.q)), safe: true }) }
     out
 }

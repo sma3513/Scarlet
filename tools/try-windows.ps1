@@ -170,7 +170,7 @@ function Team {
         Say (-not ((Talk) -match "files\.unwrap")) "the one that quotes a line that isn't there was left out"
         Say (Until { ([regex]::Matches((Talk), "Proposed\. Have a look")).Count -eq 2 } 15) "and it proposes the repair"
         Start-Sleep 1; Look "fixed"
-        Choose "Accept all changes"; Keys "^s" 1500
+        Choose "接受全部改动"; Keys "^s" 1500
         Say ((Read $file) -eq $was.Replace("len() - 1", "len()").Replace("    Ok(())", "    println!(`"{} files`", files.len());`n    Ok(())")) "both changes, accepted and saved, are in the file"
 
         # Another program changes the file while it is closed here.
@@ -338,11 +338,11 @@ public static class Lines {
 
         Keys "^," 1000
         for ($i = 0; $i -lt 6; $i++) { Keys "{TAB}" 200 }
-        Say ((Focus) -match "^改动") "six times Tab, and the pencil has the focus: '$(Focus)'"
+        Say ((Focus) -match "^修改") "six times Tab, and the pencil has the focus: '$(Focus)'"
         Keys "{ENTER}" 1000
         for ($i = 0; $i -lt 3; $i++) { Keys "{TAB}" 200 }
         Look "service-change"
-        Say ((Focus) -eq "Remove") "three times more: '$(Focus)'"
+        Say ((Focus) -eq "移除") "three times more: '$(Focus)'"
         Keys "{ENTER}" 1000
         for ($i = 0; $i -lt 3; $i++) { Keys "{TAB}" 200 }
         Look "service-remove"
@@ -430,7 +430,7 @@ Keys "^+g" 2500; Look "git"; Keys "^+g"
 # The agent's hands: a new file and a command with one press, one that may always run, and Stop.
 $note = Join-Path $one "notes\note.txt"
 $told = "from the agent नमस्ते"
-Choose "Reject all changes" 800
+Choose "拒绝全部改动" 800
 Choose "New chat" 800
 Keys "^l"; Keys "Write a note"; Keys "{ENTER}" 4000; Look "wants-to-run"
 Say (-not (Test-Path (Split-Path $note))) "a proposed file and a command that waits leave the disk alone"
