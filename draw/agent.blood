@@ -10,17 +10,17 @@ fn draw_agent(mut v: ui.View<Msg>, look: Look, s: State, w: f32) {
     let low = ask_h(mut v, s, w) + changed_h(s) + guest_plan_h(s) + plea_h(mut v, s, w) + check_h(mut v, s, w)
     v.col("agent", ui.Box { w: px(w), h: .Fill, style: v.style(ui.Style { clip_children: true }) }) { v =>
         v.row("head", ui.Box { h: px(42.0), gap: 2.0, align: .Center, pad: ui.Insets { left: SIDE_PAD, top: 0.0, right: 10.0, bottom: 0.0 } }) { v =>
-            title(mut v, "t", if !s.chat.talk.title.is_empty() { s.chat.talk.title.clone() } else if s.has_guest() { s.guest_called() } else if s.who() is .Some(p) { p.name } else { "Agent" }, .Fill)
-            icon(mut v, look, "settings", .Settings, "Settings", .Settings(.Open))
-            icon(mut v, look, "talks", .History, "Earlier chats", .MenuOpen { x: s.w - MENU_W - 8.0, y: 40.0, of: .Talks })
-            icon(mut v, look, "new", .Plus, "New chat", .Chat(.New))
+            title(mut v, "t", if !s.chat.talk.title.is_empty() { s.chat.talk.title.clone() } else if s.has_guest() { s.guest_called() } else if s.who() is .Some(p) { p.name } else { "智能体" }, .Fill)
+            icon(mut v, look, "settings", .Settings, "设置", .Settings(.Open))
+            icon(mut v, look, "talks", .History, "历史对话", .MenuOpen { x: s.w - MENU_W - 8.0, y: 40.0, of: .Talks })
+            icon(mut v, look, "new", .Plus, "新对话", .Chat(.New))
         }
         if s.chat.talk.said.is_empty() && s.has_guest() { draw_no_guest(mut v, look, s, w) } else if s.chat.talk.said.is_empty() && s.settings.lost {
-            empty(mut v, look, "lost", w, .Spark, "Which model shall answer?", "None runs on this computer yet. Take one from Claude, OpenAI, Gemini or another service, or a free one for this computer.") { v => pill(mut v, look, "choose", "Choose a model", .Settings(.Open), .None, .Main) }
+            empty(mut v, look, "lost", w, .Spark, "由哪个模型回答？", "还没有可用模型。可添加 Claude、OpenAI、Gemini 等服务，或使用本机免费模型。") { v => pill(mut v, look, "choose", "选择模型", .Settings(.Open), .None, .Main) }
         } else if s.chat.talk.said.is_empty() && s.h - 42.0 - low < IDEAS_FROM { v.space() } else if s.chat.talk.said.is_empty() {
             let who = s.who()
-            empty(mut v, look, "none", w, .Spark, if who is .Some(p) { "Ask ${p.name}" } else { "Ask about your code" }, "${if who is .Some(p) { if p.project { "It follows this project's instructions. " } else { "It follows your instructions. " } } else { "" }}It reads this project only, and changes nothing without your Accept.") { v =>
-                if who is .Some(p) { if !p.project { pill(mut v, look, "edit", "Edit", .Crew(.Edit(p.id)), .Some(.Pencil)) } } else { draw_ideas(mut v, look, s, s.h - 42.0 - low) }
+            empty(mut v, look, "none", w, .Spark, if who is .Some(p) { "向 ${p.name}" } else { "询问代码相关问题" }, "${if who is .Some(p) { if p.project { "遵循当前项目的指令。" } else { "遵循你的个人指令。" } } else { "" }}它只读取本项目，未经你点击“接受”不会改动任何内容。") { v =>
+                if who is .Some(p) { if !p.project { pill(mut v, look, "edit", "编辑", .Crew(.Edit(p.id)), .Some(.Pencil)) } } else { draw_ideas(mut v, look, s, s.h - 42.0 - low) }
             }
         } else { draw_talk(mut v, look, s, w, s.h - 42.0 - low) }
         draw_guest_plan(mut v, look, s, w)
@@ -70,12 +70,12 @@ priv fn draw_talk(mut v: ui.View<Msg>, look: Look, s: State, w: f32, h: f32) {
             let (d, x, y) = deeds[k]
             v.row_ix(k, ui.Box { w: .Hug, h: .Hug, pad: ui.Insets { left: x, top: y, right: 0.0, bottom: 0.0 }, style: v.style(ui.Style { blocks_input: false }) }) { v =>
                 match d {
-                    .Code(id) => icon(mut v, look, "copy", if ch.copied == id { .Check } else { .Copy }, if ch.copied == id { "Copied" } else { "Copy code" }, .Chat(.CopyCode(id)), 26.0, 14.0)
-                    .Reply(i) => icon(mut v, look, "copy", if ch.copied == std.u64.MAX - i { .Check } else { .Copy }, if ch.copied == std.u64.MAX - i { "Copied" } else { "Copy reply" }, .Chat(.CopyReply(i)), 26.0, 14.0)
+                    .Code(id) => icon(mut v, look, "copy", if ch.copied == id { .Check } else { .Copy }, if ch.copied == id { "已复制" } else { "复制代码" }, .Chat(.CopyCode(id)), 26.0, 14.0)
+                    .Reply(i) => icon(mut v, look, "copy", if ch.copied == std.u64.MAX - i { .Check } else { .Copy }, if ch.copied == std.u64.MAX - i { "已复制" } else { "复制回复" }, .Chat(.CopyReply(i)), 26.0, 14.0)
                     .Sign(what, rgb) => sign(mut v, look, "i", what, 16.0, 16.0, rgb)
                     .Helper(i, nth) => draw_helper_button(mut v, s, i, nth, room - 8.0)
-                    .Retry => pill(mut v, look, "retry", "Retry", .Chat(.Retry), .Some(.Refresh))
-                    .SetKey => pill(mut v, look, "key", "Set the key", .Key(.Open))
+                    .Retry => pill(mut v, look, "retry", "重试", .Chat(.Retry), .Some(.Refresh))
+                    .SetKey => pill(mut v, look, "key", "设置密钥", .Key(.Open))
                     .Output { said, nth, w: long, h: tall } => {
                         v.stack("out", ui.Box { w: px(long), h: px(tall) }) { v => unseen(mut v, "b", said_by(ch.talk.said[said].steps[nth]), ui.Style { radius: 6.0, bg: .Some(clear()), hover_bg: .Some(white(0.05)), pressed_bg: .Some(white(0.12)) }, if ch.talk.said[said].steps[nth].name.starts_with(GUEST_STEP) { .Chat(.Read { title: ch.talk.said[said].steps[nth].did.clone(), text: ch.talk.said[said].steps[nth].result.clone() }) } else { .Run(.Read { said, nth }) }) }
                         tip(mut v, said_by(ch.talk.said[said].steps[nth]), v.hover_within(v.scope_id().child("out")))
@@ -96,7 +96,7 @@ priv fn over(ps: agent.Parts, k: u64) -> f32 {
 /// What stands under a reply, if it isn't simply whole: a title and some words.
 priv fn trouble_of(s: State, x: agent.Said) -> Option<(str, str)> {
     match x.end {
-        .Stopped => .Some(("Stopped", if x.text.is_empty() && x.steps.is_empty() { "Nothing had come yet." } else { "The reply is not complete." }))
+        .Stopped => .Some(("已停止", if x.text.is_empty() && x.steps.is_empty() { "尚未收到回复内容。" } else { "回复尚未完成。" }))
         .Failed(t) => .Some(t.words(s.chat.service))
         _ => .None
     }
@@ -142,7 +142,7 @@ priv fn sign_of(t: agent.Step) -> Sign {
     match t.name { "list_files" => .Folder, "read_file" => .File, "search" => .Search, "propose_edit" | "propose_move" => .Pencil, "propose_file" => .Plus, "propose_delete" => .Trash, "run_command" => .Terminal, "problems" => .Info, _ => .Command }
 }
 /// What a press on a step shows.
-priv fn said_by(t: agent.Step) -> str { if t.name.starts_with(GUEST_STEP) { "Read what came of it" } else { "Show what it printed" } }
+priv fn said_by(t: agent.Step) -> str { if t.name.starts_with(GUEST_STEP) { "查看执行结果" } else { "查看输出内容" } }
 /// As much of a line as there is room for.
 fn fitting(mut v: ui.View<Msg>, words: str, room: f32, font: ui.Font) -> str {
     let all = v.measure_text(words, font)
@@ -275,15 +275,15 @@ priv fn going(s: State) -> Vec<Going> {
     let out: Vec<Going> = []
     match s.here_file() {
         .Nothing => {}
-        .Whole(rel) => out.push(Going { label: project.name_of(rel), tip: "Don't send this file", off: .NotHere })
-        .Lines(rel, a, z) => out.push(Going { label: agent.Extra { name: rel, from: a, to: z, text: "" }.label(), tip: "Don't send these lines", off: .NotHere })
-        .TooLarge(rel) => out.push(Going { label: "${project.name_of(rel)} is too large, choose a part", tip: "Don't show this", off: .NotHere, resting: true })
-        .Kept(rel) => out.push(Going { label: "${project.name_of(rel)} is not sent", tip: "Don't show this", off: .NotHere, resting: true })
+        .Whole(rel) => out.push(Going { label: project.name_of(rel), tip: "不发送此文件", off: .NotHere })
+        .Lines(rel, a, z) => out.push(Going { label: agent.Extra { name: rel, from: a, to: z, text: "" }.label(), tip: "不发送这些行", off: .NotHere })
+        .TooLarge(rel) => out.push(Going { label: "${project.name_of(rel)} 过大，请选择其中一部分", tip: "不再显示此项", off: .NotHere, resting: true })
+        .Kept(rel) => out.push(Going { label: "${project.name_of(rel)} 未发送", tip: "不再显示此项", off: .NotHere, resting: true })
     }
     for i in 0..s.chat.chips.len() {
         let x = s.chat.chips[i]
-        let label = if x.pasted { "Pasted, ${x.extra.text.split("\n").len()} lines" } else { x.extra.label() }
-        out.push(Going { label, tip: if !x.pasted && agent.is_secret(x.extra.name) { "May hold secrets. Don't send it" } else { "Don't send this" }, off: .Drop(i), wary: !x.pasted && agent.is_secret(x.extra.name), resting: x.waiting })
+        let label = if x.pasted { "已粘贴，共 ${x.extra.text.split("\n").len()} 行" } else { x.extra.label() }
+        out.push(Going { label, tip: if !x.pasted && agent.is_secret(x.extra.name) { "可能包含密钥，请勿发送" } else { "不发送此项" }, off: .Drop(i), wary: !x.pasted && agent.is_secret(x.extra.name), resting: x.waiting })
     }
     out
 }
@@ -335,17 +335,17 @@ priv fn draw_box(mut v: ui.View<Msg>, look: Look, s: State, w: f32) {
                 v.row_ix(a, ui.Box { h: px(CHIP_H + 6.0), gap: 6.0 }) { v => for i in a..z { draw_chip(mut v, look, gs[i], i, chip_w(mut v, gs[i], room)) } }
             }
             if !rows.is_empty() { gap(mut v, "g", 2.0) }
-            draw_words(mut v, look, s, ch.words, room, Paper { least: 1, most: BOX_ROWS, x: s.w - w + 22.0, y: s.h - 90.0, up: true, hint: if s.has_plan() { "What should be different?" } else if s.team.plan && !s.has_guest() { "What should change? A plan comes first" } else if s.has_slashes() { "Ask anything, @ adds a file, / a command" } else { "Ask anything, @ adds a file" }, label: "Ask the agent" })
+            draw_words(mut v, look, s, ch.words, room, Paper { least: 1, most: BOX_ROWS, x: s.w - w + 22.0, y: s.h - 90.0, up: true, hint: if s.has_plan() { "希望改成什么样？" } else if s.team.plan && !s.has_guest() { "需要修改什么？先生成修改方案" } else if s.has_slashes() { "输入问题，@ 引用文件，/ 调用命令" } else { "输入问题，@ 引用文件" }, label: "询问智能体" })
             gap(mut v, "g2", 8.0)
             v.row("deeds", ui.Box { h: px(32.0), gap: 4.0, align: .Center }) { v =>
-                icon(mut v, look, "at", .At, "Add a file", .Chat(.AddFile))
+                icon(mut v, look, "at", .At, "添加文件", .Chat(.AddFile))
                 // Beside them are the sign and the switch before, and the button after.
                 let short = room < 380.0
                 draw_plan_switch(mut v, s, short)
                 draw_choosers(mut v, look, s, room - 28.0 - (if s.has_guest() { 0.0 } else if short { 48.0 } else { 80.0 }) - (if short { 40.0 } else { 88.0 }) - 16.0)
                 v.space()
                 let waits = ch.words.text().trim().is_empty() || ch.chips.any { x => x.waiting }
-                if short { draw_send(mut v, look, ch.busy, waits) } else if ch.busy { pill(mut v, look, "stop", "Stop", .Chat(.Stop), .Some(.Stop)) } else { pill(mut v, look, "send", "Send", .Chat(.Send), .Some(.Send), if waits { .Resting } else { .Main }) }
+                if short { draw_send(mut v, look, ch.busy, waits) } else if ch.busy { pill(mut v, look, "stop", "停止", .Chat(.Stop), .Some(.Stop)) } else { pill(mut v, look, "send", "发送", .Chat(.Send), .Some(.Send), if waits { .Resting } else { .Main }) }
             }
         }
         if s.has_guest() { draw_guest_size(mut v, s, w) } else { draw_size(mut v, s, w) }
@@ -358,7 +358,7 @@ priv fn draw_size(mut v: ui.View<Msg>, s: State, w: f32) {
         v.on_click(.Chat(.Show))
         line(mut v, "t", s.sizes(), px(w - 34.0), type_of(11.5, REGULAR, FAINT))
     }
-    tip(mut v, "See what is sent", v.hover_within(v.scope_id().child("size")))
+    tip(mut v, "查看发送内容", v.hover_within(v.scope_id().child("size")))
 }
 /// 940, 3.2k, 120k
 fn short(n: u64) -> str { if n < 1000 { "$n" } else if n < 10_000 { "${n / 1000}.${n / 100 % 10}k" } else { "${n / 1000}k" } }
@@ -495,7 +495,7 @@ fn draw_hint(mut v: ui.View<Msg>, look: Look, s: State, h: Hint) {
     let tall = std.num.max(h.items.len(), 1).to_f32() * 30.0 + 12.0
     float(mut v, "hint", s.w - w + 12.0, std.f32.max(s.h - low - tall + 6.0, 8.0), w - 24.0, tall) { v =>
         v.col("in", ui.Box { pad: ui.Insets.all(6.0) }) { v =>
-            if h.items.is_empty() { v.row("no", ui.Box { h: px(30.0), align: .Center, pad: ui.Insets.xy(8.0, 0.0) }) { v => line(mut v, "t", "No file has a name like that.", .Fill, type_of(12.5, REGULAR, FAINT)) } }
+            if h.items.is_empty() { v.row("no", ui.Box { h: px(30.0), align: .Center, pad: ui.Insets.xy(8.0, 0.0) }) { v => line(mut v, "t", "没有匹配的文件名。", .Fill, type_of(12.5, REGULAR, FAINT)) } }
             for i in 0..h.items.len() {
                 let on = i == h.at
                 v.row_ix(i, ui.Box { h: px(30.0), gap: 8.0, align: .Center, pad: ui.Insets.xy(8.0, 0.0), style: v.style(ui.Style { radius: 7.0, bg: .Some(if on { ink(BLOOD, 0.85) } else { clear() }), hover_bg: .Some(if on { ink(BLOOD) } else { white(0.07) }) }) }) { v =>
@@ -526,9 +526,9 @@ fn draw_sheet(mut v: ui.View<Msg>, look: Look, s: State, x: Sheet) {
     float(mut v, "sheet", std.f32.round((s.w - w) * 0.5), 50.0, w, h + 90.0) { v =>
         v.col("in", ui.Box { h: .Fill }) { v =>
             v.row("head", ui.Box { h: px(52.0), gap: 8.0, align: .Center, pad: ui.Insets { left: 24.0, top: 0.0, right: 14.0, bottom: 0.0 } }) { v =>
-                word(mut v, "t", if x.title.is_empty() { "What is sent" } else { x.title }, type_of(FORM_PT, TITLES, TEXT))
-                line(mut v, "n", if x.title.is_empty() && s.has_guest() { "to ${s.guest_called()}" } else if x.title.is_empty() { "about ${short(tokens)} tokens to ${agent.host_of(s.chat.service.url)}" } else if long { agent.count_of(x.rows.len(), "line") } else { "" }, .Fill, type_of(12.5, REGULAR, FAINT))
-                icon(mut v, look, "x", .Close, "Close", .Close)
+                word(mut v, "t", if x.title.is_empty() { "发送内容预览" } else { x.title }, type_of(FORM_PT, TITLES, TEXT))
+                line(mut v, "n", if x.title.is_empty() && s.has_guest() { "to ${s.guest_called()}" } else if x.title.is_empty() { "约 ${short(tokens)} tokens，发往 ${agent.host_of(s.chat.service.url)}" } else if long { agent.count_of(x.rows.len(), "line") } else { "" }, .Fill, type_of(12.5, REGULAR, FAINT))
+                icon(mut v, look, "x", .Close, "关闭", .Close)
             }
             divider(mut v, "l")
             v.stack("rows", ui.Box { h: px(h + 30.0), style: v.style(ui.Style { clip_children: true }) }) { v =>

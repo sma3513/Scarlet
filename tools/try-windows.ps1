@@ -154,7 +154,7 @@ function Team {
         Choose "New chat" 800
         Keys "^l"; Keys "+{TAB}"; Keys "Make it right"; Keys "{ENTER}"
         Say (Until { (Talk) -match "say how many files there were" } 15) "Shift+Tab, and a plan comes back"
-        Say ((Talk) -match "Refused: this is the plan" -and (Read $file) -eq $was) "what it proposed while planning was refused"
+        Say ((Talk) -match "拒绝：当前处于方案阶段" -and (Read $file) -eq $was) "what it proposed while planning was refused"
         Start-Sleep 1; Look "plan"
         Choose "Do it"
         Say (Until { (Talk) -match "Proposed\. Have a look" } 15) "'Do it' carries out the plan"
@@ -313,7 +313,7 @@ public static class Lines {
         Set-Clipboard "-"
         Keys "{TAB}"; Keys "helper"; Keys "{ENTER}"
         $script:said = ""
-        $works = Until { $script:said = (Words) -split "`n" | Where-Object { $_ -match "^Works\." } | Select-Object -First 1; $script:said } 15
+        $works = Until { $script:said = (Words) -split "`n" | Where-Object { $_ -match "^连接正常。" } | Select-Object -First 1; $script:said } 15
         Say $works "Ctrl+, and a service by keys, its key pasted with Ctrl+V. 'Test' says: '$script:said'"
         Look "service"
         Say (-not (Words).Contains($key)) "a screen reader isn't told the key"
@@ -338,7 +338,7 @@ public static class Lines {
 
         Keys "^," 1000
         for ($i = 0; $i -lt 6; $i++) { Keys "{TAB}" 200 }
-        Say ((Focus) -match "^Change") "six times Tab, and the pencil has the focus: '$(Focus)'"
+        Say ((Focus) -match "^改动") "six times Tab, and the pencil has the focus: '$(Focus)'"
         Keys "{ENTER}" 1000
         for ($i = 0; $i -lt 3; $i++) { Keys "{TAB}" 200 }
         Look "service-change"

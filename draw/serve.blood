@@ -67,9 +67,9 @@ fn draw_counted(mut v: ui.View<Msg>, look: Look, t: Tab) {
             word(mut v, "$key-n", "$n", type_of(12.0, MEDIUM, if hot { TEXT } else { DIM }))
         }
     }
-    v.describe_label("Next problem")
+    v.describe_label("下一个问题")
     holds(mut v, "${agent.count_of(wrong, "error")}, ${agent.count_of(careful, "warning")}")
-    tip(mut v, "Next problem", hot)
+    tip(mut v, "下一个问题", hot)
 }
 
 /// How the server for the open file does. It opens a menu with what can be done about it.
@@ -78,13 +78,13 @@ fn draw_server(mut v: ui.View<Msg>, look: Look, s: State) {
     let x = s.serve.all[k]
     let name = project.lang_name(LANGS[k])
     let (words, what): (str, Option<Sign>) = match x.stand {
-        .Off | .There => ("$name: off", .None)
-        .Missing => ("$name: no server", .None)
-        .Starting => ("$name is starting", .None)
-        .Reading(_) => ("$name is reading the project", .None)
+        .Off | .There => ("$name：已关闭", .None)
+        .Missing => ("$name：无服务器", .None)
+        .Starting => ("$name 正在启动", .None)
+        .Reading(_) => ("$name 正在读取项目", .None)
         .Ready(_) => (name, .Some(.Check))
-        .Again(n) => ("$name starts again, $n of 3", .Some(.Warning))
-        .Broken(_) => ("$name has ended", .Some(.Warning))
+        .Again(n) => ("$name 正在重启，第 $n/3 次", .Some(.Warning))
+        .Broken(_) => ("$name 已退出", .Some(.Warning))
     }
     let hot = v.hover_within(v.scope_id().child("server"))
     v.row("server", ui.Box { w: .Hug, h: px(20.0), gap: 5.0, align: .Center, pad: ui.Insets.xy(6.0, 0.0), style: v.style(ui.Style { radius: 6.0, bg: .Some(clear()), hover_bg: .Some(white(0.09)) }) }) { v =>
@@ -92,7 +92,7 @@ fn draw_server(mut v: ui.View<Msg>, look: Look, s: State) {
         if what is .Some(i) { sign(mut v, look, "i", i, 14.0, 12.0, if i is .Warning { AMBER } else if hot { TEXT } else { DIM }) }
         word(mut v, "n", words, type_of(12.0, REGULAR, if hot { TEXT } else { FAINT }))
     }
-    tip(mut v, "Language server", hot)
+    tip(mut v, "语言服务器", hot)
 }
 
 const SERVER_W: f32 = 330.0
@@ -100,18 +100,18 @@ fn server_choices(s: State) -> Vec<Choice> {
     let .Some(k) = s.server_here() else { return [] }
     let x = s.serve.all[k]
     let name = project.lang_name(LANGS[k])
-    let start = Choice { label: "Start the server", msg: .Serve(.Start), sign: .Some(.Refresh) }
+    let start = Choice { label: "启动语言服务器", msg: .Serve(.Start), sign: .Some(.Refresh) }
     match x.stand {
         .Missing => [
-            Choice { label: "No server for $name is installed. In a terminal:", msg: .Nothing, quiet: true }
+            Choice { label: "尚未安装 $name 的语言服务器，可在终端中运行：", msg: .Nothing, quiet: true }
             Choice { label: project.how_to_get(LANGS[k]), msg: .Serve(.CopyHow), sign: .Some(.Copy) }
-            Choice { label: "Look again", msg: .Serve(.Again), sign: .Some(.Refresh), line: true }
+            Choice { label: "重新查找", msg: .Serve(.Again), sign: .Some(.Refresh), line: true }
         ]
         .Off | .There => [Choice { label: "A server can run code that is in this folder.", msg: .Nothing, quiet: true }, start]
         .Broken(why) => [Choice { label: why.clone(), msg: .Nothing, quiet: true }, start, Choice { label: project.how_to_get(LANGS[k]), msg: .Serve(.CopyHow), sign: .Some(.Copy), line: true }]
         _ => [
-            Choice { label: "Start it again", msg: .Serve(.Start), sign: .Some(.Refresh) }
-            Choice { label: "Stop it, and ask before the next time", msg: .Serve(.Stop), sign: .Some(.Stop) }
+            Choice { label: "重新启动它", msg: .Serve(.Start), sign: .Some(.Refresh) }
+            Choice { label: "停止它，下次运行前先询问我", msg: .Serve(.Stop), sign: .Some(.Stop) }
         ]
     }
 }
@@ -120,8 +120,8 @@ fn server_choices(s: State) -> Vec<Choice> {
 fn draw_starting(mut v: ui.View<Msg>, look: Look, s: State) {
     let .Some(l) = s.asks_to_start() else { return }
     let st = type_of(13.0, MEDIUM, TEXT)
-    let full = "Start the server for ${project.lang_name(l)}? It can run code that is in this folder."
-    let brief = "Start the server for ${project.lang_name(l)}?"
+    let full = "启动 ${project.lang_name(l)} 的语言服务器吗？它可能执行本文件夹中的代码。"
+    let brief = "启动 ${project.lang_name(l)}吗？"
     let most = s.mid_w() - 32.0
     let words = if wide(mut v, full, st) + 210.0 <= most { full } else { brief }
     let w = std.f32.min(wide(mut v, words, st) + 210.0, most)
@@ -129,8 +129,8 @@ fn draw_starting(mut v: ui.View<Msg>, look: Look, s: State) {
         v.row("in", ui.Box { h: .Fill, gap: 8.0, align: .Center, pad: ui.Insets { left: 14.0, top: 0.0, right: 8.0, bottom: 0.0 } }) { v =>
             sign(mut v, look, "i", .Info, 18.0, 16.0, DIM)
             line(mut v, "t", words, .Fill, st)
-            pill(mut v, look, "no", "Not here", .Serve(.Leave))
-            pill(mut v, look, "yes", "Start", .Serve(.Start), .None, .Main)
+            pill(mut v, look, "no", "此处不启用", .Serve(.Leave))
+            pill(mut v, look, "yes", "启动", .Serve(.Start), .None, .Main)
         }
     }
 }

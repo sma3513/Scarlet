@@ -21,45 +21,45 @@ fn choices(s: State, of: MenuOf) -> Vec<Choice> {
         .Checkers => checker_choices(s)
         .Kinds => {
             let had = if s.crew.form is .Some(f) { f.model.clone() } else { "" }
-            let out: Vec<Choice> = [Choice { label: "The one chosen in the panel", msg: .Crew(.Model("")), sign: if had.is_empty() { .Some(.Check) } else { .None } }]
-            if s.chat.models.is_empty() { out.push(Choice { label: "Looking for models", msg: .Close, line: true, quiet: true }) }
+            let out: Vec<Choice> = [Choice { label: "使用面板中选定的模型", msg: .Crew(.Model("")), sign: if had.is_empty() { .Some(.Check) } else { .None } }]
+            if s.chat.models.is_empty() { out.push(Choice { label: "正在获取模型列表", msg: .Close, line: true, quiet: true }) }
             for i in 0..std.num.min(s.chat.models.len(), std.num.max(((s.h - 260.0) / 30.0).to_u64(), 1)) {
                 let m = s.chat.models[i].clone()
                 out.push(Choice { label: m.clone(), msg: .Crew(.Model(m.clone())), sign: if m == had { .Some(.Check) } else { .None }, line: i == 0 })
             }
             out
         }
-        .Talks => if s.chat.earlier.is_empty() { [Choice { label: "No earlier chats", msg: .Close }] } else {
+        .Talks => if s.chat.earlier.is_empty() { [Choice { label: "暂无历史对话", msg: .Close }] } else {
             let out: Vec<Choice> = []
             for (id, title) in s.chat.earlier { out.push(Choice { label: title.clone(), msg: .Chat(.Open(id.clone())), sign: if id == s.chat.talk.id { .Some(.Check) } else { .None } }) }
             out
         }
         .Shell => [
-            Choice { label: "Copy", msg: .Shell(.Copy), sign: .Some(.Copy), keys: "Ctrl+Shift+C" }, Choice { label: "Paste", msg: .Shell(.Paste), keys: "Ctrl+Shift+V" }
-            Choice { label: "Find", msg: .Shell(.Find), sign: .Some(.Search), keys: "Ctrl+F" }
-            Choice { label: "Clear", msg: .Shell(.Clear), line: true }, Choice { label: "End this terminal", msg: .Shell(.EndHere), sign: .Some(.Close), grave: true }
+            Choice { label: "复制", msg: .Shell(.Copy), sign: .Some(.Copy), keys: "Ctrl+Shift+C" }, Choice { label: "粘贴", msg: .Shell(.Paste), keys: "Ctrl+Shift+V" }
+            Choice { label: "查找", msg: .Shell(.Find), sign: .Some(.Search), keys: "Ctrl+F" }
+            Choice { label: "清空", msg: .Shell(.Clear), line: true }, Choice { label: "关闭此终端", msg: .Shell(.EndHere), sign: .Some(.Close), grave: true }
         ]
         .Server => server_choices(s)
         .Text => {
             let out: Vec<Choice> = [
-                Choice { label: "Undo", msg: .Undo, sign: .Some(.Undo) }, Choice { label: "Redo", msg: .Redo }
-                Choice { label: "Cut", msg: .Cut, line: true }, Choice { label: "Copy", msg: .Copy, sign: .Some(.Copy) }, Choice { label: "Paste", msg: .Paste }
-                Choice { label: "Choose all", msg: .All, line: true }
+                Choice { label: "撤销", msg: .Undo, sign: .Some(.Undo) }, Choice { label: "重做", msg: .Redo }
+                Choice { label: "剪切", msg: .Cut, line: true }, Choice { label: "复制", msg: .Copy, sign: .Some(.Copy) }, Choice { label: "粘贴", msg: .Paste }
+                Choice { label: "全选", msg: .All, line: true }
             ]
             if s.server_here() is .Some(k) { if able(s.serve.all[k].stand) is .Some(_) {
-                out.push(Choice { label: "Go to definition", msg: .Serve(.Go), sign: .Some(.Code), line: true })
-                out.push(Choice { label: "What is this?", msg: .Serve(.Say), sign: .Some(.Info) })
-                out.push(Choice { label: "Format this file", msg: .Serve(.Form) })
+                out.push(Choice { label: "跳转到定义", msg: .Serve(.Go), sign: .Some(.Code), line: true })
+                out.push(Choice { label: "这是什么？", msg: .Serve(.Say), sign: .Some(.Info) })
+                out.push(Choice { label: "格式化此文件", msg: .Serve(.Form) })
             } }
             out
         }
         .Row { rel, dir } => {
             let at = if dir { rel.clone() } else { project.folder_of(rel) }
-            let out: Vec<Choice> = [Choice { label: "New file", msg: .Files(.New { dir: at.clone(), folder: false }), sign: .Some(.Plus) }, Choice { label: "New folder", msg: .Files(.New { dir: at, folder: true }), sign: .Some(.Folder) }]
-            if !dir && s.git.kinds.get_cloned(rel).is_some() { out.push(Choice { label: "Show what changed", msg: .Git(.Open(rel.clone())), sign: .Some(.Branch) }) }
+            let out: Vec<Choice> = [Choice { label: "新建文件", msg: .Files(.New { dir: at.clone(), folder: false }), sign: .Some(.Plus) }, Choice { label: "新建文件夹", msg: .Files(.New { dir: at, folder: true }), sign: .Some(.Folder) }]
+            if !dir && s.git.kinds.get_cloned(rel).is_some() { out.push(Choice { label: "显示改动对比", msg: .Git(.Open(rel.clone())), sign: .Some(.Branch) }) }
             if !rel.is_empty() {
-                out.push(Choice { label: "Rename", msg: .Files(.Rename(rel.clone())), sign: .Some(.Pencil), line: true })
-                out.push(Choice { label: "Delete", msg: .Files(.Delete(rel.clone())), sign: .Some(.Trash), grave: true })
+                out.push(Choice { label: "重命名", msg: .Files(.Rename(rel.clone())), sign: .Some(.Pencil), line: true })
+                out.push(Choice { label: "删除", msg: .Files(.Delete(rel.clone())), sign: .Some(.Trash), grave: true })
             }
             out
         }
@@ -73,15 +73,15 @@ fn draw_ask(mut v: ui.View<Msg>, look: Look, s: State, a: Ask) {
     let unsaved: Vec<str> = []
     for t in s.tabs { if t.is_unsaved() { unsaved.push(t.name.clone()) } }
     let (name, words, yes, no) = match a {
-        .Tab(id) => ("Save ${if s.tab_of(id) is .Some(i) { s.tabs[i].name.clone() } else { "it" }}?", "What you changed is lost if you don't save it.", "Save", "Don't save")
-        .All => if unsaved.len() == 1 { ("Save ${unsaved[0]}?", "What you changed is lost if you don't save it.", "Save", "Don't save") } else {
-            ("Save ${unsaved.len()} files?", "${std.text.join(unsaved[0..std.num.min(unsaved.len(), 6)].to_vec(), ", ")}${if unsaved.len() > 6 { " and others" } else { "" }}. What you changed in them is lost if you don't save it.", "Save all", "Don't save")
+        .Tab(id) => ("保存 ${if s.tab_of(id) is .Some(i) { s.tabs[i].name.clone() } else { "it" }}吗？", "如果不保存，你所做的修改将会丢失。", "保存", "不保存")
+        .All => if unsaved.len() == 1 { ("保存 ${unsaved[0]}吗？", "如果不保存，你所做的修改将会丢失。", "保存", "不保存") } else {
+            ("保存 ${unsaved.len()} 个文件吗？", "${std.text.join(unsaved[0..std.num.min(unsaved.len(), 6)].to_vec(), ", ")}${if unsaved.len() > 6 { " and others" } else { "" }}。如果不保存，其中的修改将丢失。", "全部保存", "不保存")
         }
-        .Delete { rel, dir } => ("Delete ${project.name_of(rel)}?", if dir { "The folder and everything in it is deleted for good." } else { "The file is deleted for good." }, "Delete", "")
-        .Persona(id) => ("Delete ${if s.persona(id) is .Some(p) { p.name } else { "it" }}?", "Its instructions are deleted for good. The chats stay.", "Delete", "")
-        .Form => ("Save this agent?", "What you wrote is lost if you don't save it.", "Save", "Don't save")
-        .Service(id) => ("Remove ${if s.owned(id) is .Some(x) { called(x) } else { "it" }}?", if s.owned(id) is .Some(x) { if s.shares_door(x.url, id) is .Some(y) { "Its key stays, because ${called(y)} at the same address needs it." } else { "Its key is forgotten too. Your chats and agents stay." } } else { "" }, "Remove", "")
-        .Setup => ("Save this service?", "What you changed is lost if you don't save it.", "Save", "Don't save")
+        .Delete { rel, dir } => ("删除 ${project.name_of(rel)}吗？", if dir { "该文件夹及其中的所有内容将被永久删除。" } else { "该文件将被永久删除。" }, "删除", "")
+        .Persona(id) => ("删除 ${if s.persona(id) is .Some(p) { p.name } else { "it" }}吗？", "它的指令将被永久删除，历史对话仍会保留。", "删除", "")
+        .Form => ("Save this agent?", "What you wrote is lost if you don't save it.", "保存", "不保存")
+        .Service(id) => ("移除 ${if s.owned(id) is .Some(x) { called(x) } else { "it" }}吗？", if s.owned(id) is .Some(x) { if s.shares_door(x.url, id) is .Some(y) { "密钥会保留，因为 ${called(y)} 在同一地址还需要它。" } else { "对应密钥也会一并清除，你的对话和智能体仍会保留。" } } else { "" }, "移除", "")
+        .Setup => ("Save this service?", "如果不保存，你所做的修改将会丢失。", "保存", "不保存")
     }
     let grave = a is .Delete { .. } | .Persona(_) | .Service(_)
     let high: f32 = if wide(mut v, words, type_of(13.0, REGULAR, DIM)) > ASK_W - 40.0 { 178.0 } else { 156.0 }
@@ -96,7 +96,7 @@ fn draw_ask(mut v: ui.View<Msg>, look: Look, s: State, a: Ask) {
             v.row("deeds", ui.Box { gap: 8.0, align: .Center }) { v =>
                 if !no.is_empty() { pill(mut v, look, "no", no, .Files(.No)) }
                 v.space()
-                pill(mut v, look, "back", "Cancel", .Close)
+                pill(mut v, look, "back", "取消", .Close)
                 pill(mut v, look, "yes", yes, .Files(.Yes), .None, .Main)
             }
         }
@@ -114,7 +114,7 @@ fn draw_note(mut v: ui.View<Msg>, look: Look, s: State, n: Note) {
                 line(mut v, "a", n.what, .Fill, type_of(13.0, HALF, TEXT))
                 lines(mut v, "b", n.why, type_of(12.5, REGULAR, DIM))
             }
-            icon(mut v, look, "x", .Close, "Close", .Files(.NoteAway), 24.0, 12.0)
+            icon(mut v, look, "x", .Close, "关闭", .Files(.NoteAway), 24.0, 12.0)
         }
         v.describe_live_polite()
     }
@@ -125,15 +125,15 @@ fn draw_page(mut v: ui.View<Msg>, look: Look, s: State, t: Tab) {
     match t.page {
         .Text | .Large(_) => draw_editor(mut v, look, s, t)
         .Waiting => v.col("code", ui.Box { h: .Fill }) { _v => }
-        .Binary(len) => empty(mut v, look, "code", s.mid_w(), .Info, "This is not a text file", "${t.name} is ${size_of(len)} of something else, so it is not shown here.") { _v => }
-        .Failed(why) => empty(mut v, look, "code", s.mid_w(), .Warning, "${t.name} can't be shown", why) { _v => }
+        .Binary(len) => empty(mut v, look, "code", s.mid_w(), .Info, "这不是文本文件", "${t.name} 是 ${size_of(len)} 大小的非文本内容，无法在此显示。") { _v => }
+        .Failed(why) => empty(mut v, look, "code", s.mid_w(), .Warning, "${t.name} 无法显示", why) { _v => }
     }
 }
-fn size_of(n: u64) -> str { if n >= 1_000_000 { "${n / 1_000_000} MB" } else if n >= 1000 { "${n / 1000} KB" } else { "$n bytes" } }
+fn size_of(n: u64) -> str { if n >= 1_000_000 { "${n / 1_000_000} MB" } else if n >= 1000 { "${n / 1000} KB" } else { "$n 字节" } }
 
 /// What has to be known about the open file.
 fn draw_state(mut v: ui.View<Msg>, look: Look, s: State, t: Tab) {
-    if t.page is .Large(len) { banner(mut v, look, s, "This file is ${size_of(len)}. Its beginning is shown, read-only.", false) } else if t.clash.is_some() { banner(mut v, look, s, "${t.name} changed on the disk.", true) } else if t.gone { banner(mut v, look, s, "${t.name} was deleted on the disk. Saving brings it back.", false) } else if !t.is_proposed() { draw_starting(mut v, look, s) }
+    if t.page is .Large(len) { banner(mut v, look, s, "此文件大小为 ${size_of(len)}，此处仅以只读方式显示开头部分。", false) } else if t.clash.is_some() { banner(mut v, look, s, "${t.name} 已在磁盘上被修改。", true) } else if t.gone { banner(mut v, look, s, "${t.name} 已在磁盘上被删除，保存后将会恢复。", false) } else if !t.is_proposed() { draw_starting(mut v, look, s) }
 }
 
 /// A line about the open file, over the foot of its text.
@@ -145,8 +145,8 @@ priv fn banner(mut v: ui.View<Msg>, look: Look, s: State, words: str, choose: bo
             sign(mut v, look, "i", .Warning, 18.0, 16.0, AMBER)
             line(mut v, "t", words, .Fill, st)
             if choose {
-                pill(mut v, look, "mine", "Keep mine", .Files(.Mine))
-                pill(mut v, look, "read", "Reload", .Files(.Reload), .None, .Main)
+                pill(mut v, look, "mine", "保留我的修改", .Files(.Mine))
+                pill(mut v, look, "read", "重新加载", .Files(.Reload), .None, .Main)
             }
         }
     }

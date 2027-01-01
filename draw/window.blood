@@ -131,13 +131,13 @@ priv fn keys(mut v: ui.View<Msg>, s: State) {
 /// The strip of tabs, over the light that comes down from the top.
 priv fn draw_tabs(mut v: ui.View<Msg>, look: Look, s: State) {
     v.row("tabs", ui.Box { h: px(TABS_H), gap: 8.0, align: .Center, pad: ui.Insets.xy(8.0, 0.0) }) { v =>
-        icon(mut v, look, "files", .PanelLeft, if s.files.shown { "Hide the files" } else { "Show the files" }, .Toggle(.Files))
+        icon(mut v, look, "个文件", .PanelLeft, if s.files.shown { "隐藏文件栏" } else { "显示文件栏" }, .Toggle(.Files))
         let p = s.strip()
         v.row("open", ui.Box { h: .Fill, gap: TAB_GAP, align: .Center, style: v.style(ui.Style { clip_children: true }) }) { v =>
             for i in p.first..p.first + p.shown { draw_tab(mut v, look, s, p, i) }
         }
-        if p.shown < s.tabs.len() { icon(mut v, look, "more", .ChevronDown, "All open files", .MenuOpen { x: s.width_of(.Files) + s.mid_w() - MENU_W - 8.0, y: TABS_H - 2.0, of: .Tabs }, 28.0, 13.0) }
-        icon(mut v, look, "agent", .PanelRight, if s.agent.shown { "Hide the agent" } else { "Show the agent" }, .Toggle(.Agent))
+        if p.shown < s.tabs.len() { icon(mut v, look, "more", .ChevronDown, "全部打开的文件", .MenuOpen { x: s.width_of(.Files) + s.mid_w() - MENU_W - 8.0, y: TABS_H - 2.0, of: .Tabs }, 28.0, 13.0) }
+        icon(mut v, look, "agent", .PanelRight, if s.agent.shown { "隐藏智能体面板" } else { "显示智能体面板" }, .Toggle(.Agent))
     }
 }
 
@@ -150,7 +150,7 @@ priv fn draw_tab(mut v: ui.View<Msg>, look: Look, s: State, p: Strip, i: u64) {
     v.stack_ix(id, ui.Box { w: px(p.w), h: px(30.0), style: v.style(ui.Style { radius: 8.0, bg: .Some(if on { white(if held { 0.17 } else { 0.12 }) } else { clear() }), clip_children: true }) }) { v =>
         let hot = v.hover_within(v.scope_id())
         unseen(mut v, "b", t.name, ui.Style { radius: 8.0, bg: .Some(clear()), hover_bg: .Some(white(0.05)), pressed_bg: .Some(clear()) }, .Tab(i))
-        chosen(mut v, on, if t.gone { "deleted on disk" } else if t.clash.is_some() { "changed on disk" } else if t.fate is .Goes { "to be deleted" } else if t.is_proposed() { "changes to review" } else if t.is_unsaved() { "not saved" } else { "" })
+        chosen(mut v, on, if t.gone { "已在磁盘上删除" } else if t.clash.is_some() { "已在磁盘上修改" } else if t.fate is .Goes { "待删除" } else if t.is_proposed() { "处改动待审查" } else if t.is_unsaved() { "未保存" } else { "" })
         let start = (i - p.first).to_f32() * (p.w + TAB_GAP)
         v.on_input { move e => match e.kind {
             .Down { button: .Left, .. } => .Send(.Files(.Hold(.Some(id))))
@@ -164,7 +164,7 @@ priv fn draw_tab(mut v: ui.View<Msg>, look: Look, s: State, p: Strip, i: u64) {
             line(mut v, "n", t.name, .Fill, type_of(13.0, if on { MEDIUM } else { REGULAR }, if on { TEXT } else { DIM }))
             v.stack("x", ui.Box { w: px(22.0), h: px(22.0) }) { v =>
                 if hot || !t.is_unsaved() {
-                    if hot || on { icon(mut v, look, "c", .Close, "Close tab", .Files(.CloseTab(id)), 22.0, 12.0) }
+                    if hot || on { icon(mut v, look, "c", .Close, "关闭标签页", .Files(.CloseTab(id)), 22.0, 12.0) }
                 } else {
                     v.col("d", ui.Box { h: .Fill, align: .Center, justify: .Center }) { v => v.rect("dot", ui.Box { w: px(7.0), h: px(7.0), style: v.style(ui.Style { corners: .Circle, bg: .Some(ink(BRIGHT)) }) }) }
                 }
@@ -176,8 +176,8 @@ priv fn draw_tab(mut v: ui.View<Msg>, look: Look, s: State, p: Strip, i: u64) {
 /// The editor's place while no file is open.
 priv fn draw_nothing(mut v: ui.View<Msg>, look: Look, s: State) {
     let none = s.folder.is_empty()
-    empty(mut v, look, "nothing", s.mid_w(), .Code, "Nothing open", if none { "Open a folder to begin." } else { "Choose a file on the left." }) { v =>
-        if none { pill(mut v, look, "open", "Open folder", .Files(.Choose), .Some(.FolderOpen), .Main) }
+    empty(mut v, look, "nothing", s.mid_w(), .Code, "没有打开的文件", if none { "打开一个文件夹开始使用。" } else { "从左侧选择一个文件。" }) { v =>
+        if none { pill(mut v, look, "open", "打开文件夹", .Files(.Choose), .Some(.FolderOpen), .Main) }
     }
 }
 
@@ -190,12 +190,12 @@ priv fn draw_status(mut v: ui.View<Msg>, look: Look, s: State) {
             let line = d.buf.line_of(d.sel.caret)
             word(mut v, "at", "Ln ${line + 1}, Col ${d.buf.nth_in_line(d.sel.caret) + 1}", st)
             let many = d.buf.slice(d.sel.from(), std.num.min(d.sel.to(), d.sel.from() + 100_000))
-            if !many.is_empty() { word(mut v, "many", "${count(many)} chosen", st) }
+            if !many.is_empty() { word(mut v, "many", "${count(many)} 项已选中", st) }
             draw_counted(mut v, look, s.tabs[s.at])
             v.space()
             draw_marked(mut v, s.tabs[s.at])
-            if d.locked { word(mut v, "locked", "Read-only", type_of(12.0, REGULAR, AMBER)) }
-            word(mut v, "indent", if d.indent.tabs { "Tabs" } else { "Spaces: ${d.indent.width}" }, st)
+            if d.locked { word(mut v, "locked", "只读", type_of(12.0, REGULAR, AMBER)) }
+            word(mut v, "indent", if d.indent.tabs { "制表符 Tab" } else { "空格数：${d.indent.width}" }, st)
             word(mut v, "ends", if d.crlf { "CRLF" } else { "LF" }, st)
             draw_server(mut v, look, s)
         }

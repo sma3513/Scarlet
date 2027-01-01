@@ -28,7 +28,7 @@ pub struct Check {
     pub root: str
     /// What is checked, as in "Checking the changes".
     pub what: str
-    pub now: str = "Thinking"
+    pub now: str = "思考中"
     pub looks: u64 = 0
     pub model: str
     /// Who is asked, and what the person calls it when that isn't the service of the panel.
@@ -128,7 +128,7 @@ fn State.on_team(mut s: State, move m: TeamMsg, mut c: ui.Cmds<Msg>) {
             let n: u64 = 0
             for (f, on_) in x.found { if on_ {
                 n += 1
-                words.push("\n\n$n. ${f.rel}, line ${f.line}: `${f.quote.trim()}`\n${f.wrong}")
+                words.push("\n\n$n. ${f.rel}，第 ${f.line}: `${f.quote.trim()}`\n${f.wrong}")
             } }
             if n == 0 || !s.may_say() { return }
             s.team.check = .None
@@ -160,7 +160,7 @@ fn State.take_helper(mut s: State, mut step: agent.Step, nth: u64, want: agent.W
         return
     }
     if s.chat.talk.helpers(nth) >= agent.HELPERS_MOST {
-        step.finish("Refused: one request may have ${agent.HELPERS_MOST} helpers, and they are used up. Go on with what you know, or look yourself.", "$name\n\nNot started: one request may have ${agent.HELPERS_MOST} helpers", true)
+        step.finish("Refused: one request may have ${agent.HELPERS_MOST} helpers, and they are used up. Go on with what you know, or look yourself.", "$name\n\nNot started: one request may have ${agent.HELPERS_MOST} 个助手", true)
         return
     }
     step.did = "$name\n\nWaiting for its turn"
@@ -201,8 +201,8 @@ priv fn State.heard_team(mut s: State, move n: HelpNews) {
     match move n {
         .Begun { no, nth } => if s.has_helper(no, nth) {
             s.team.began.push((nth, s.now))
-            s.helper_says(nth, 0, "Thinking")
-        } else if s.team.no == no && no != 0 { s.check_says(0, "Thinking") }
+            s.helper_says(nth, 0, "思考中")
+        } else if s.team.no == no && no != 0 { s.check_says(0, "思考中") }
         .Beat { no, nth, beat } => {
             let mine = s.has_helper(no, nth)
             if !mine && (no == 0 || s.team.no != no) { return }
@@ -291,7 +291,7 @@ fn State.team_begins(mut s: State) {
 }
 /// What only looks may be done while a plan is made, whatever the agent asks for.
 fn State.is_barred(s: State, want: agent.Want) -> bool { s.plans() && !(want is .List { .. } | .Read { .. } | .Search { .. } | .Problems { .. } | .Helper { .. } | .Skill { .. } | .Not(_, _)) }
-fn refuse_in_plan(mut step: agent.Step) { step.finish("Refused: this is the plan, and nothing is changed or run yet. Put it into the plan.", "Not done: a plan changes nothing", true) }
+fn refuse_in_plan(mut step: agent.Step) { step.finish("拒绝：当前处于方案阶段，此时不会修改任何文件，也不会执行任何命令。请先把它写进方案。", "未完成：方案阶段不会做任何改动", true) }
 
 /// The last reply is a plan that nobody has answered yet.
 pub fn State.has_plan(s: State) -> bool {
@@ -319,7 +319,7 @@ fn State.team_commands(s: State) -> Vec<Command> {
         if x.found.any({ f => f.1 }) { out.push(Command { name: "Fix what the check found", msg: .Team(.Fix) }) }
         for i in 0..x.found.len() {
             let (f, on_) = x.found[i]
-            let which = "the bug at ${project.name_of(f.rel)}:${f.line}: ${title_of(f.wrong)}"
+            let which = "the bug at ${project.name_of(f.rel)}:${f.line} 行：${title_of(f.wrong)}"
             out.push(Command { name: "Go to $which", msg: .Team(.GoTo(i)) })
             out.push(Command { name: if on_ { "Leave out $which" } else { "Take in $which" }, msg: .Team(.Mark(i)) })
         }
@@ -434,7 +434,7 @@ priv fn State.start_check(mut s: State, of: CheckOf) {
                 return
             }
             if (x.at.hidden || agent.is_secret(rel)) && !t.given.contains(rel) {
-                s.tell("$rel is not sent", "It may hold secrets, or Git leaves it out. Add it to a chat if the agent should see it.")
+                s.tell("$rel 未发送", "It may hold secrets, or Git leaves it out. Add it to a chat if the agent should see it.")
                 return
             }
             what = x.name.clone()
@@ -525,10 +525,10 @@ fn Tab.place_of(t: Tab, line: u64) -> u64 {
 pub struct Idea { pub label: str, pub sign: Sign, pub msg: Msg }
 /// Three or four of them, chosen by what is open.
 pub fn State.ideas(s: State) -> Vec<Idea> {
-    if s.root.is_empty() { return [Idea { label: "Open folder", sign: .FolderOpen, msg: .Files(.Choose) }] }
+    if s.root.is_empty() { return [Idea { label: "打开文件夹", sign: .FolderOpen, msg: .Files(.Choose) }] }
     let out: Vec<Idea> = []
     let here = s.here_file()
-    if s.changes().0 > 0 { out.push(Idea { label: "Check the changes", sign: .Check, msg: .Team(.Check(.Changes)) }) }
+    if s.changes().0 > 0 { out.push(Idea { label: "审查当前改动", sign: .Check, msg: .Team(.Check(.Changes)) }) }
     if here is .Lines(_, _, _) { out.push(Idea { label: "Explain these lines", sign: .Info, msg: .Team(.Say("Explain what these lines do, and why they are there.")) }) }
     if here is .Whole(_) | .Lines(_, _, _) { out.push(Idea { label: "Find bugs in this file", sign: .Search, msg: .Team(.Check(.File)) }) }
     if here is .Whole(_) { out.push(Idea { label: "Explain this file", sign: .Info, msg: .Team(.Say("Explain what this file does and how it fits into the project.")) }) }

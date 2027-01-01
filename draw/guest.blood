@@ -3,11 +3,11 @@ namespace scarlet
 
 /// The group under our own agents, in the list of who answers.
 fn guests_to_choose(s: State) -> Vec<Choice> {
-    let out: Vec<Choice> = [Choice { label: "On this computer", msg: .Nothing, line: true, quiet: true }]
+    let out: Vec<Choice> = [Choice { label: "本机运行", msg: .Nothing, line: true, quiet: true }]
     let now = s.chat.talk.guest.clone()
-    if s.guest.here is .Some(all) { for g in all { out.push(Choice { label: g.name.clone(), msg: .Guest(.Take(g.id.clone())), sign: if g.id == now { .Some(.Check) } else { .None } }) } } else { out.push(Choice { label: "Looking for programs", msg: .Nothing, quiet: true }) }
+    if s.guest.here is .Some(all) { for g in all { out.push(Choice { label: g.name.clone(), msg: .Guest(.Take(g.id.clone())), sign: if g.id == now { .Some(.Check) } else { .None } }) } } else { out.push(Choice { label: "正在查找可用程序", msg: .Nothing, quiet: true }) }
     if !s.guest.own.is_empty() { out.push(Choice { label: project.command_name(s.guest.own), msg: .Guest(.Take("own")), sign: if now == "own" { .Some(.Check) } else { .None } }) }
-    out.push(Choice { label: if s.guest.own.is_empty() { "Other program" } else { "Change its command" }, msg: .Guest(.Own), sign: .Some(.Terminal) })
+    out.push(Choice { label: if s.guest.own.is_empty() { "其他程序" } else { "修改启动命令" }, msg: .Guest(.Own), sign: .Some(.Terminal) })
     out
 }
 
@@ -20,16 +20,16 @@ fn guest_choices(s: State) -> Vec<Choice> {
     // With another service there is only the model that was chosen for it.
     let own = s.chat.talk.guest != "claude" || s.guest.through.is_empty()
     for k in s.guest.knobs { if k.id == "model" && own {
-        out.push(Choice { label: "Its model", msg: .Nothing, line: true, quiet: true })
+        out.push(Choice { label: "模型选择", msg: .Nothing, line: true, quiet: true })
         for (id, name) in k.all { if out.len() < most { out.push(Choice { label: name.clone(), msg: .Guest(.Knob { id: k.id.clone(), to: id.clone() }), sign: if id == k.now { .Some(.Check) } else { .None } }) } }
     } }
     if s.chat.talk.guest == "claude" {
         let ways = s.guest_ways()
-        out.push(Choice { label: "Answers through", msg: .Nothing, line: true, quiet: true })
-        out.push(Choice { label: "Its own login", msg: .Guest(.Through("")), sign: if s.guest.through.is_empty() { .Some(.Check) } else { .None } })
-        for to in ways { if out.len() < most + 4 { out.push(Choice { label: "${called(to)}: ${to.model}", msg: .Guest(.Through(to.url.clone())), sign: if s.guest.through == to.url { .Some(.Check) } else { .None } }) } }
+        out.push(Choice { label: "回答经由", msg: .Nothing, line: true, quiet: true })
+        out.push(Choice { label: "使用它自己的账号登录", msg: .Guest(.Through("")), sign: if s.guest.through.is_empty() { .Some(.Check) } else { .None } })
+        for to in ways { if out.len() < most + 4 { out.push(Choice { label: "${called(to)} 行：${to.model}", msg: .Guest(.Through(to.url.clone())), sign: if s.guest.through == to.url { .Some(.Check) } else { .None } }) } }
         // The program hands the key on to the commands it runs, so the person has to know before choosing.
-        if ways.is_empty() { out.push(Choice { label: "No other service fits", msg: .Nothing, quiet: true }) } else if ways.any({ x => x.keyed }) { out.push(Choice { label: "It and its commands get the key", msg: .Nothing, quiet: true }) }
+        if ways.is_empty() { out.push(Choice { label: "没有可接入的其他服务", msg: .Nothing, quiet: true }) } else if ways.any({ x => x.keyed }) { out.push(Choice { label: "它与它执行的命令都会获得该密钥", msg: .Nothing, quiet: true }) }
     }
     out
 }
@@ -40,38 +40,38 @@ fn draw_guest_choosers(mut v: ui.View<Msg>, look: Look, s: State, room: f32) {
     // Two words are too many here; the title has all of it.
     let whole = s.guest_called()
     let name = if whole == "Claude Code" { "Claude" } else { whole.clone() }
-    let mode = for m in s.guest.modes { if m.id == s.guest.mode { break m.name.clone() } } else { "Mode" }
+    let mode = for m in s.guest.modes { if m.id == s.guest.mode { break m.name.clone() } } else { "模式" }
     let (a, b) = (wide(mut v, name, st) + 35.0, wide(mut v, mode, st) + 35.0)
     if a + b > room {
         a = std.f32.min(a, std.f32.max(room * 0.5, room - b))
         b = room - a
     }
-    chooser(mut v, look, "who", name, "Who answers: $whole", a, s.chat.busy, .Crew(.Menu))
-    chooser(mut v, look, "model", mode, if mode == "Mode" { "How it works here" } else { "How freely it acts: $mode" }, b, false, .Guest(.Menu))
+    chooser(mut v, look, "who", name, "回答者：$whole", a, s.chat.busy, .Crew(.Menu))
+    chooser(mut v, look, "model", mode, if mode == "模式" { "在这里的工作方式" } else { "权限方式：$mode" }, b, false, .Guest(.Menu))
 }
 
 /// Before the first message.
 fn draw_no_guest(mut v: ui.View<Msg>, look: Look, s: State, w: f32) {
-    empty(mut v, look, "none", w, .Terminal, "Ask ${s.guest_called()}", "A program of yours that follows its own rules, not Scarlet's. It can change files and run commands by itself; the menu beside its name says when it asks you first.") { _v => {} }
+    empty(mut v, look, "none", w, .Terminal, "向 ${s.guest_called()}", "这是一个按自身规则运行的外部程序，不完全受 Scarlet 约束。它可以自行修改文件和执行命令；名称旁的下拉菜单可设置何时先征得你的同意。") { _v => {} }
 }
 
 /// Where a message goes, and how full the guest's memory is.
 fn draw_guest_size(mut v: ui.View<Msg>, s: State, w: f32) {
-    let full = if s.guest.size > 0 { ", ${short(s.guest.used)} of ${short(s.guest.size)}" } else { "" }
+    let full = if s.guest.size > 0 { ", ${short(s.guest.used)} / ${short(s.guest.size)}" } else { "" }
     // What it counts are its own maker's prices.
     let cost = if s.guest.cost.is_empty() || (s.chat.talk.guest == "claude" && !s.guest.through.is_empty()) { "" } else { ", ${s.guest.cost}" }
     v.row("size", ui.Box { h: px(24.0), align: .Center, pad: ui.Insets.xy(4.0, 0.0), style: v.style(ui.Style { radius: 6.0, hover_bg: .Some(white(0.05)) }) }) { v =>
         v.on_click(.Chat(.Show))
         line(mut v, "t", "${s.guest_called()}, by its own rules$full$cost", px(w - 34.0), type_of(11.5, REGULAR, FAINT))
     }
-    tip(mut v, if full.is_empty() { "See what is sent" } else { "See what is sent. The numbers are tokens in its memory." }, v.hover_within(v.scope_id().child("size")))
+    tip(mut v, if full.is_empty() { "查看发送内容" } else { "See what is sent. The numbers are tokens in its memory." }, v.hover_within(v.scope_id().child("size")))
 }
 
 /// What it is doing, under what came so far.
 fn guest_busy(s: State, x: agent.Said) -> str {
-    if s.card.is_some() { return "Waiting for your answer" }
-    if s.chat.thinks { return "Thinking" }
-    if x.text.is_empty() && x.steps.is_empty() { "Waiting for ${s.guest_called()}" } else { "Working" }
+    if s.card.is_some() { return "等待你的确认" }
+    if s.chat.thinks { return "思考中" }
+    if x.text.is_empty() && x.steps.is_empty() { "正在等待 ${s.guest_called()}" } else { "正在工作" }
 }
 
 /// The sign of a guest's step.
@@ -96,7 +96,7 @@ fn draw_guest_plan(mut v: ui.View<Msg>, look: Look, s: State, w: f32) {
     let first = std.num.min(if done > 1 { done - 1 } else { 0 }, rows.len() - n)
     v.col("plan-out", ui.Box { pad: ui.Insets { left: 12.0, top: 12.0, right: 12.0, bottom: 0.0 } }) { v =>
         v.col("plan", ui.Box { pad: ui.Insets { left: 12.0, top: 0.0, right: 12.0, bottom: 8.0 }, style: v.style(ui.Style { radius: 10.0, bg: .Some(ink(RAISED)) }) }) { v =>
-            v.row("head", ui.Box { h: px(34.0), gap: 8.0, align: .Center }) { v => line(mut v, "t", "Its plan, $done of ${rows.len()} done", .Fill, type_of(12.5, HALF, TEXT)) }
+            v.row("head", ui.Box { h: px(34.0), gap: 8.0, align: .Center }) { v => line(mut v, "t", "执行计划：$done / ${rows.len()} 已完成", .Fill, type_of(12.5, HALF, TEXT)) }
             for i in first..first + n {
                 let r = rows[i]
                 v.row_ix(i, ui.Box { h: px(PLAN_ROW), gap: 8.0, align: .Center }) { v =>
@@ -115,8 +115,8 @@ fn draw_own_guest(mut v: ui.View<Msg>, look: Look, s: State, x: str) {
     let w = std.f32.min(OWN_W, s.w - 40.0)
     float(mut v, "own", std.f32.round((s.w - w) * 0.5), std.f32.round(s.h * 0.28), w, 212.0) { v =>
         v.col("in", ui.Box { h: .Fill, gap: 10.0, pad: ui.Insets.all(20.0) }) { v =>
-            title(mut v, "t", "Another agent", .Fill, FORM_PT)
-            lines(mut v, "w", "Any program that speaks the Agent Client Protocol can answer here. Type the command that starts it, as in a terminal.", type_of(13.0, REGULAR, DIM))
+            title(mut v, "t", "其他智能体（ACP）", .Fill, FORM_PT)
+            lines(mut v, "w", "任何支持 Agent Client Protocol（ACP）的程序都可以接入。像终端里一样输入它的启动命令。", type_of(13.0, REGULAR, DIM))
             field(mut v, look, "q", "my-agent --acp", x, .Some(.Terminal), { mut v =>
                 v.on_key(.Enter, ui.Mods {}, .Guest(.OwnSave))
                 v.on_key(.Escape, ui.Mods {}, .Close)
@@ -124,8 +124,8 @@ fn draw_own_guest(mut v: ui.View<Msg>, look: Look, s: State, x: str) {
             v.space()
             v.row("deeds", ui.Box { h: px(32.0), gap: 8.0, align: .Center }) { v =>
                 v.space()
-                pill(mut v, look, "back", "Cancel", .Close)
-                pill(mut v, look, "yes", "Save", .Guest(.OwnSave), .None, if x.trim().is_empty() && s.guest.own.is_empty() { .Resting } else { .Main })
+                pill(mut v, look, "back", "取消", .Close)
+                pill(mut v, look, "yes", "保存", .Guest(.OwnSave), .None, if x.trim().is_empty() && s.guest.own.is_empty() { .Resting } else { .Main })
             }
         }
     }

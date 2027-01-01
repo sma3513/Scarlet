@@ -179,12 +179,12 @@ pub fn State.sizes(s: State) -> str {
     let said = !s.chat.talk.said.is_empty()
     let after: str = ""
     let cost = s.chat.talk.cost()
-    if cost > 0 { after.push(" · ${money(cost)} so far") }
+    if cost > 0 { after.push(" · ${money(cost)} 行") }
     if to.room > 0 && said { after.push(" · ${std.num.min(tokens * 100 / to.room, 100)}% full") }
     // The project's words are there from the first message on.
     if files == 0 && !said { return if s.lore.words.is_empty() { "To ${to.called()}: only what you write" } else { "To ${to.called()}: the project's rules, about ${short(tokens)} tokens" } }
     // The line is short: that the chat goes along is said when there is room for it.
-    "To ${to.called()}: ${if files == 0 { "" } else if files == 1 { "1 file, " } else { "$files files, " }}${if said && after.is_empty() { "this chat, " } else { "" }}about ${short(tokens)} tokens$after"
+    "To ${to.called()} 行：${if files == 0 { "" } else if files == 1 { "1 file, " } else { "$files files, " }}${if said && after.is_empty() { "this chat, " } else { "" }}约 ${short(tokens)} tokens$after"
 }
 /// Dollars, from millionths of one.
 fn money(n: u64) -> str {
@@ -195,9 +195,9 @@ fn money(n: u64) -> str {
 /// What stands where the reply will be, as long as nothing of it is there.
 pub fn State.waiting(s: State) -> str {
     if s.chat.waits > 0 { return "Waiting ${agent.count_of(s.chat.waits, "second")}, ${agent.host_of(s.chat.service.url)} ${if s.chat.crowded { "is busy" } else { "can't be reached" }}" }
-    if s.chat.thinks { return "Thinking" }
+    if s.chat.thinks { return "思考中" }
     let model = s.model()
-    "Waiting for ${if model.is_empty() { "the model" } else { model }}"
+    "正在等待 ${if model.is_empty() { "所选模型" } else { model }}"
 }
 /// Bytes that go along with every question.
 priv fn State.around(s: State, h: agent.Hands) -> u64 { agent.rules(h, s.who(), s.lore_now()).len() + agent.tools_weight(h) }

@@ -14,20 +14,20 @@ fn draw_key(mut v: ui.View<Msg>, look: Look, s: State, k: KeyBox) {
     float(mut v, "key", std.f32.round((s.w - KEY_W) * 0.5), std.f32.round(s.h * 0.28), KEY_W, 214.0) { v =>
         v.col("in", ui.Box { h: .Fill, pad: ui.Insets { left: 24.0, top: 14.0, right: 24.0, bottom: 18.0 } }) { v =>
             v.row("head", ui.Box { h: px(44.0), align: .Center }) { v =>
-                title(mut v, "t", "Set the key", .Fill, FORM_PT)
-                icon(mut v, look, "x", .Close, "Close", .Close)
+                title(mut v, "t", "设置密钥", .Fill, FORM_PT)
+                icon(mut v, look, "x", .Close, "关闭", .Close)
             }
-            line(mut v, "w", if here { "For $to, on this computer. Ollama needs none." } else { "For $to. It is sent nowhere else, and never shown." }, .Fill, type_of(13.0, REGULAR, DIM))
+            line(mut v, "w", if here { "用于 $to（本机服务）。Ollama 无需密钥。" } else { "用于 $to，只发往该服务，绝不外泄或明文显示。" }, .Fill, type_of(13.0, REGULAR, DIM))
             gap(mut v, "g", 12.0)
-            draw_dots(mut v, k, "Paste the key here", KEY_W, true, s.lit && s.focused) { e => key_input(e) }
+            draw_dots(mut v, k, "在此粘贴密钥", KEY_W, true, s.lit && s.focused) { e => key_input(e) }
             gap(mut v, "g2", 8.0)
             line(mut v, "lack", lack, .Fill, type_of(12.5, REGULAR, AMBER))
             v.space()
             v.row("deeds", ui.Box { h: px(32.0), gap: 8.0, align: .Center }) { v =>
-                if s.has_key(k.url) { pill(mut v, look, "gone", "Forget the key", .Key(.Forget), .Some(.Trash)) }
+                if s.has_key(k.url) { pill(mut v, look, "gone", "清除已存密钥", .Key(.Forget), .Some(.Trash)) }
                 v.space()
-                pill(mut v, look, "back", "Cancel", .Close)
-                pill(mut v, look, "yes", "Save", .Key(.Save), .None, if ready { .Main } else { .Resting })
+                pill(mut v, look, "back", "取消", .Close)
+                pill(mut v, look, "yes", "保存", .Key(.Save), .None, if ready { .Main } else { .Resting })
             }
         }
     }
@@ -39,7 +39,7 @@ fn draw_dots(mut v: ui.View<Msg>, k: KeyBox, hint: str, w: f32, on: bool, lit: b
         if n == 0 { let _ = v.paint_text(hint, ui.PaintText { at: ui.Rect { x: 14.0, y: 8.0, w, h: 20.0 }, color: ink(FAINT), font: ui.Font.sized(13.0, REGULAR) }) }
         for i in 0..n { let _ = v.paint_rect(ui.PaintRect { at: ui.Rect { x: 14.0 + i.to_f32() * 10.0, y: 15.0, w: 6.0, h: 6.0 }, fill: ink(TEXT), radius: 3.0 }) }
         if lit { let _ = v.paint_rect(ui.PaintRect { at: ui.Rect { x: 13.0 + n.to_f32() * 10.0, y: 9.0, w: 2.0, h: 18.0 }, fill: ink(BRIGHT) }) }
-        unseen(mut v, "keys", if n == 0 { "Key, hidden, empty" } else { "Key, hidden, ${k.words.len()} characters" }, ui.Style { bg: .Some(clear()), hover_bg: .Some(clear()), pressed_bg: .Some(clear()) }, .Focus)
+        unseen(mut v, "keys", if n == 0 { "密钥输入框（隐藏，当前为空）" } else { "密钥输入框（隐藏），共 ${k.words.len()} 个字符" }, ui.Style { bg: .Some(clear()), hover_bg: .Some(clear()), pressed_bg: .Some(clear()) }, .Focus)
         v.on_input { move e => send(e) }
     }
 }

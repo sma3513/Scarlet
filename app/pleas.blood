@@ -106,7 +106,7 @@ priv fn have_same_names(a: Vec<PleaWay>, b: Vec<PleaWay>) -> bool {
 fn State.card_ways(s: State) -> Vec<PleaWay> {
     let .Some(k) = s.card else { return [] }
     if s.card_hides() == 0 { return k.plea.choices.clone() }
-    let all = PleaWay { name: "Read all of it", msg: .Card(.All(false)), safe: true }
+    let all = PleaWay { name: "全部读取", msg: .Card(.All(false)), safe: true }
     let out: Vec<PleaWay> = []
     if s.is_unread() {
         all.main = true

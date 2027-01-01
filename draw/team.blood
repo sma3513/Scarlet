@@ -28,9 +28,9 @@ priv fn cut_to(mut v: ui.View<Msg>, words: str, room: f32, font: ui.Font) -> str
 priv fn tokens_of(u: agent.Used) -> str { if u.into + u.out == 0 { "" } else { ", ${short(u.into + u.out)} tokens" } }
 /// How a helper stands: its name, how long and how much, and what it does or found.
 priv fn standing_of(t: agent.Step, ended: bool) -> (str, str, str) {
-    if t.did.is_empty() { return ("Helper", "", "Waiting for its turn") }
-    if !t.did.contains("\n") { return ("Helper", "", t.did.clone()) }
-    (line_in(t.did, 0), line_in(t.did, 1), if ended && !t.done { "Stopped" } else { line_in(t.did, 2) })
+    if t.did.is_empty() { return ("助手", "", "等待轮到它执行") }
+    if !t.did.contains("\n") { return ("助手", "", t.did.clone()) }
+    (line_in(t.did, 0), line_in(t.did, 1), if ended && !t.done { "已停止" } else { line_in(t.did, 2) })
 }
 /// The helpers of message `i` from the step `k` on. `deeds` gets the places that can be pressed.
 fn paint_crowd(mut v: ui.View<Msg>, x: agent.Said, i: u64, k: u64, left: f32, y0: f32, room: f32, h: f32, mut deeds: Vec<(Deed, f32, f32)>) {
@@ -43,8 +43,8 @@ fn paint_crowd(mut v: ui.View<Msg>, x: agent.Said, i: u64, k: u64, left: f32, y0
     if z - k > 1 {
         let busy: u64 = 0
         for n in k..z { if !x.steps[n].done { busy += 1 } }
-        let how = if busy == 0 { "done" } else if ended { "stopped" } else { "$busy at work" }
-        let _ = v.paint_text("${z - k} helpers${tokens_of(x.helped())}", ui.PaintText { at: ui.Rect { x: left + 12.0, y: y + 1.0, w: room, h: 18.0 }, color: ink(DIM), font: ui.Font.sized(12.0, MEDIUM) })
+        let how = if busy == 0 { "done" } else if ended { "stopped" } else { "$busy 个助手正在工作" }
+        let _ = v.paint_text("${z - k} 个助手${tokens_of(x.helped())}", ui.PaintText { at: ui.Rect { x: left + 12.0, y: y + 1.0, w: room, h: 18.0 }, color: ink(DIM), font: ui.Font.sized(12.0, MEDIUM) })
         let _ = v.paint_text(how, ui.PaintText { at: ui.Rect { x: edge - v.measure_text(how, small), y: y + 2.0, w: 100.0, h: 16.0 }, color: ink(FAINT), font: small })
         y += CROWD_HEAD
     }
@@ -71,8 +71,8 @@ fn paint_crowd(mut v: ui.View<Msg>, x: agent.Said, i: u64, k: u64, left: f32, y0
 fn draw_helper_button(mut v: ui.View<Msg>, s: State, i: u64, nth: u64, w: f32) {
     let x = s.chat.talk.said[i]
     let (name, facts, now) = standing_of(x.steps[nth], !(x.end is .Open))
-    v.stack("helper", ui.Box { w: px(w), h: px(HELPER_ROW - 2.0) }) { v => unseen(mut v, "b", "$name: $now${if facts.is_empty() { "" } else { ", $facts" }}", ui.Style { radius: 8.0, bg: .Some(clear()), hover_bg: .Some(white(0.07)), pressed_bg: .Some(white(0.12)) }, .Team(.Read { i, nth })) }
-    tip(mut v, "See its report", v.hover_within(v.scope_id().child("helper")))
+    v.stack("helper", ui.Box { w: px(w), h: px(HELPER_ROW - 2.0) }) { v => unseen(mut v, "b", "$name 行：$now${if facts.is_empty() { "" } else { ", $facts" }}", ui.Style { radius: 8.0, bg: .Some(clear()), hover_bg: .Some(white(0.07)), pressed_bg: .Some(white(0.12)) }, .Team(.Read { i, nth })) }
+    tip(mut v, "查看它的报告", v.hover_within(v.scope_id().child("helper")))
 }
 
 // The plan
@@ -84,11 +84,11 @@ fn draw_plan_switch(mut v: ui.View<Msg>, s: State, short: bool) {
     let hot = v.hover_within(v.scope_id().child("plan"))
     v.row("plan", ui.Box { w: .Hug, h: px(26.0), align: .Center, pad: ui.Insets.xy(9.0, 0.0), style: v.style(ui.Style { corners: .Capsule, bg: .Some(if on_ { ink(BLOOD, 0.5) } else { clear() }), hover_bg: .Some(if on_ { ink(BLOOD, 0.65) } else { white(0.09) }) }) }) { v =>
         v.on_click(.Team(.Plan))
-        word(mut v, "t", if short { "Plan" } else { "Plan first" }, type_of(12.0, MEDIUM, if on_ { TEXT } else { DIM }))
+        word(mut v, "t", if short { "计划" } else { "先出方案" }, type_of(12.0, MEDIUM, if on_ { TEXT } else { DIM }))
     }
-    v.describe_label("Plan first")
+    v.describe_label("先出方案")
     chosen(mut v, on_)
-    tip(mut v, if on_ { "Don't plan first" } else { "Plan first" }, hot)
+    tip(mut v, if on_ { "直接执行（不先出方案）" } else { "先出方案" }, hot)
 }
 
 /// "Send" or "Stop" without its word, in a narrow panel.
@@ -100,9 +100,9 @@ fn draw_send(mut v: ui.View<Msg>, look: Look, busy: bool, waits: bool) {
         if busy || !waits { v.on_click(.Chat(if busy { .Stop } else { .Send })) }
         sign(mut v, look, "i", if busy { .Stop } else { .Send }, 16.0, 15.0, if red { 0xffffffu32 } else if busy { TEXT } else { FAINT })
     }
-    v.describe_label(if busy { "Stop" } else { "Send" })
+    v.describe_label(if busy { "停止" } else { "发送" })
     if !busy && waits { v.describe(ui.DISABLED, "") }
-    tip(mut v, if busy { "Stop" } else { "Send" }, hot)
+    tip(mut v, if busy { "停止" } else { "发送" }, hot)
 }
 
 // The check
@@ -122,11 +122,11 @@ priv fn found_all(mut v: ui.View<Msg>, s: State, x: Check, w: f32) -> (f32, f32)
 /// What is said under the title, and what under the findings.
 priv fn check_notes(x: Check) -> (str, str) {
     let less: str = ""
-    if x.lost > 0 { less.push("${if x.lost == 1 { "1 more was" } else { "${x.lost} more were" }} left out: ${if x.lost == 1 { "the line it quotes is" } else { "the lines they quote are" }} not in the file.") }
-    if x.skipped > 0 { less.push("${if less.is_empty() { "" } else { " " }}${agent.count_of(x.skipped, "file")} ${if x.skipped == 1 { "was" } else { "were" }} too long to send whole.") }
+    if x.lost > 0 { less.push("${if x.lost == 1 { "有 1 处" } else { "${x.lost} more were" }} 处被跳过：${if x.lost == 1 { "the line it quotes is" } else { "the lines they quote are" }} 在文件中未找到。") }
+    if x.skipped > 0 { less.push("${if less.is_empty() { "" } else { " " }}${agent.count_of(x.skipped, "个文件")} ${if x.skipped == 1 { "was" } else { "were" }} 过长，未能完整发送。") }
     if x.no != 0 { return ("${x.now}${if x.looks > 0 { ", ${agent.count_of(x.looks, "look")}" } else { "" }}", "") }
     if x.trouble is .Some((_, why)) { return (why.clone(), "") }
-    (if x.found.is_empty() { "That is no proof there are none." } else { "" }, less)
+    (if x.found.is_empty() { "这不代表一定没有其他问题。" } else { "" }, less)
 }
 priv fn note_h(mut v: ui.View<Msg>, words: str, w: f32) -> f32 { if words.is_empty() { 0.0 } else { rows_of(mut v, words, w - 24.0 - 28.0, found_font()).len().to_f32() * FOUND_ROW + 4.0 } }
 /// How high the card of the check is; 0 without one.
@@ -140,15 +140,15 @@ fn draw_check(mut v: ui.View<Msg>, look: Look, s: State, w: f32) {
     let (over_, under) = check_notes(x)
     let fix: u64 = 0
     for (_, on_) in x.found { if on_ { fix += 1 } }
-    let name = if x.no != 0 { "Checking ${x.what}${if x.at.is_empty() { "" } else { " with ${x.at}" }}" } else if x.trouble is .Some((what, _)) { what } else if x.found.is_empty() { "No bugs found" } else { "${agent.count_of(x.found.len(), "possible bug")}" }
+    let name = if x.no != 0 { "正在检查 ${x.what}${if x.at.is_empty() { "" } else { " with ${x.at}" }}" } else if x.trouble is .Some((what, _)) { what } else if x.found.is_empty() { "未发现问题" } else { "${agent.count_of(x.found.len(), "possible bug")}" }
     v.col("check", ui.Box { pad: ui.Insets { left: 12.0, top: 12.0, right: 12.0, bottom: 0.0 } }) { v =>
         v.col("card", ui.Box { pad: ui.Insets { left: 6.0, top: 0.0, right: 6.0, bottom: 8.0 }, style: v.style(ui.Style { radius: 10.0, bg: .Some(ink(RAISED)) }) }) { v =>
             v.row("head", ui.Box { h: px(38.0), gap: 8.0, align: .Center, pad: ui.Insets { left: 8.0, top: 0.0, right: 2.0, bottom: 0.0 } }) { v =>
                 sign(mut v, look, "i", if x.no != 0 { .Search } else if x.trouble.is_some() { .Warning } else if x.found.is_empty() { .Check } else { .Info }, 16.0, 14.0, if x.trouble.is_some() { AMBER } else { DIM })
                 line(mut v, "t", name, .Fill, type_of(12.5, HALF, TEXT))
-                if x.no != 0 { tiny(mut v, "stop", "Stop", "", .Team(.CheckOff)) } else {
-                    if fix > 0 { tiny(mut v, "fix", if fix == 1 && x.found.len() == 1 { "Fix it" } else { "Fix these" }, "Have the agent propose the repair", .Team(.Fix), true) }
-                    icon(mut v, look, "x", .Close, "Close", .Team(.CheckOff), 26.0, 12.0)
+                if x.no != 0 { tiny(mut v, "stop", "停止", "", .Team(.CheckOff)) } else {
+                    if fix > 0 { tiny(mut v, "fix", if fix == 1 && x.found.len() == 1 { "修复这个问题" } else { "修复这些问题" }, "让智能体给出修复方案", .Team(.Fix), true) }
+                    icon(mut v, look, "x", .Close, "关闭", .Team(.CheckOff), 26.0, 12.0)
                 }
             }
             draw_notes(mut v, "over", over_, w, DIM)
@@ -156,10 +156,10 @@ fn draw_check(mut v: ui.View<Msg>, look: Look, s: State, w: f32) {
             draw_notes(mut v, "under", under, w, FAINT)
             if x.no == 0 {
                 v.row("who", ui.Box { h: px(28.0), align: .Center }) { v =>
-                    let told = "Checked by ${if x.model.is_empty() { "the first model there is" } else { x.model }}${if x.at.is_empty() { "" } else { " at ${x.at}" }}${tokens_of(x.used)}${if x.cost > 0 { ", ${money(x.cost)}" } else { "" }}"
-                    chooser(mut v, look, "by", told, "Choose the model that checks", std.f32.min(wide(mut v, told, type_of(12.0, MEDIUM, DIM)) + 35.0, w - 40.0), false, .Team(.Checkers))
+                    let told = "检查模型：${if x.model.is_empty() { "第一个可用模型" } else { x.model }}${if x.at.is_empty() { "" } else { " at ${x.at}" }}${tokens_of(x.used)}${if x.cost > 0 { ", ${money(x.cost)}" } else { "" }}"
+                    chooser(mut v, look, "by", told, "选择负责检查问题的模型", std.f32.min(wide(mut v, told, type_of(12.0, MEDIUM, DIM)) + 35.0, w - 40.0), false, .Team(.Checkers))
                 }
-                if s.team.checker.is_empty() { v.row("more", ui.Box { h: px(18.0), pad: ui.Insets.xy(8.0, 0.0) }) { v => line(mut v, "t", "A second, strong model finds more.", .Fill, type_of(12.0, REGULAR, FAINT)) } }
+                if s.team.checker.is_empty() { v.row("more", ui.Box { h: px(18.0), pad: ui.Insets.xy(8.0, 0.0) }) { v => line(mut v, "t", "换用更强的第二个模型能发现更多隐患。", .Fill, type_of(12.0, REGULAR, FAINT)) } }
             }
         }
     }
@@ -212,7 +212,7 @@ priv fn draw_found(mut v: ui.View<Msg>, look: Look, s: State, x: Check, w: f32) 
             let (f, on_) = x.found[k]
             v.row_ix(k, ui.Box { w: .Hug, h: .Hug, pad: ui.Insets { left: 0.0, top: a, right: 0.0, bottom: 0.0 }, style: v.style(ui.Style { blocks_input: false }) }) { v =>
                 v.stack("go", ui.Box { w: px(in_ - 6.0), h: px(z - a) }) { v =>
-                    unseen(mut v, "b", "${f.rel}, line ${f.line}: ${f.wrong}", ui.Style { radius: 8.0, bg: .Some(clear()), hover_bg: .Some(white(0.06)), pressed_bg: .Some(white(0.1)) }, .Team(.GoTo(k)))
+                    unseen(mut v, "b", "${f.rel}，第 ${f.line} 行：${f.wrong}", ui.Style { radius: 8.0, bg: .Some(clear()), hover_bg: .Some(white(0.06)), pressed_bg: .Some(white(0.1)) }, .Team(.GoTo(k)))
                     if y + 5.0 >= 0.0 && y + 27.0 <= seen_ {
                         v.row("mark", ui.Box { w: .Hug, h: .Hug, pad: ui.Insets { left: 6.0, top: y - a + 5.0, right: 0.0, bottom: 0.0 }, style: v.style(ui.Style { blocks_input: false }) }) { v => draw_mark(mut v, look, k, on_) }
                     }
@@ -224,14 +224,14 @@ priv fn draw_found(mut v: ui.View<Msg>, look: Look, s: State, x: Check, w: f32) 
 }
 priv fn draw_mark(mut v: ui.View<Msg>, look: Look, k: u64, on_: bool) {
     v.stack("box", ui.Box { w: px(22.0), h: px(22.0) }) { v =>
-        unseen(mut v, "b", "Fix this one", ui.Style { radius: 6.0, bg: .Some(clear()), hover_bg: .Some(white(0.09)) }, .Team(.Mark(k)))
+        unseen(mut v, "b", "修复这一项", ui.Style { radius: 6.0, bg: .Some(clear()), hover_bg: .Some(white(0.09)) }, .Team(.Mark(k)))
         chosen(mut v, on_)
         v.col("r", ui.Box { h: .Fill, align: .Center, justify: .Center }) { v =>
             v.decorative()
             v.col("q", ui.Box { w: px(14.0), h: px(14.0), align: .Center, justify: .Center, style: v.style(ui.Style { radius: 4.0, bg: .Some(if on_ { white(0.24) } else { clear() }), border_w: 1.0, border: .Some(white(if on_ { 0.3 } else { 0.4 })) }) }) { v => if on_ { sign(mut v, look, "i", .Check, 12.0, 10.0, TEXT) } }
         }
     }
-    tip(mut v, if on_ { "Leave this one out" } else { "Fix this one, too" }, v.hover_within(v.scope_id().child("box")))
+    tip(mut v, if on_ { "跳过这一项" } else { "同时修复这一项" }, v.hover_within(v.scope_id().child("box")))
 }
 /// Who can check: the model of the panel, another one of its service, or the one that was set up for another service.
 fn checker_choices(s: State) -> Vec<Choice> {
@@ -240,15 +240,15 @@ fn checker_choices(s: State) -> Vec<Choice> {
     for x in s.settings.mine { if x.to.url != s.chat.service.url && !x.to.model.is_empty() && !others.any({ o => o.to.url == x.to.url }) { others.push(x.clone()) } }
     let most = std.num.max(((s.h - 100.0) / 30.0).to_u64(), 4)
     others.truncate(most / 2)
-    let out: Vec<Choice> = [Choice { label: "The one chosen in the panel", msg: .Team(.Checker("")), sign: if s.team.checker.is_empty() { .Some(.Check) } else { .None } }]
-    if s.chat.models.is_empty() { out.push(Choice { label: "Looking for models", msg: .Close, line: true, quiet: true }) }
+    let out: Vec<Choice> = [Choice { label: "使用面板中选定的模型", msg: .Team(.Checker("")), sign: if s.team.checker.is_empty() { .Some(.Check) } else { .None } }]
+    if s.chat.models.is_empty() { out.push(Choice { label: "正在获取模型列表", msg: .Close, line: true, quiet: true }) }
     for i in 0..std.num.min(s.chat.models.len(), most - others.len()) {
         let m = s.chat.models[i].clone()
         out.push(Choice { label: m.clone(), msg: .Team(.Checker(m.clone())), sign: if m == had { .Some(.Check) } else { .None }, line: i == 0 })
     }
     for i in 0..others.len() {
         let to = others[i].to.clone()
-        out.push(Choice { label: "${called(to)}: ${to.model}", msg: .Team(.CheckerAt(to.url.clone())), sign: if to.url == s.team.checker_at { .Some(.Check) } else { .None }, line: i == 0 })
+        out.push(Choice { label: "${called(to)} 行：${to.model}", msg: .Team(.CheckerAt(to.url.clone())), sign: if to.url == s.team.checker_at { .Some(.Check) } else { .None }, line: i == 0 })
     }
     out
 }

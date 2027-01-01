@@ -9,7 +9,7 @@ const HOME_PAGE: str = "https://github.com/parthchilwerwar/Scarlet"
 @derive(Copy, Eq, Show)
 pub enum Topic { Models, Agent, Editor, About }
 const TOPICS: [Topic; 4] = [.Models, .Agent, .Editor, .About]
-fn Topic.name(t: Topic) -> str { match t { .Models => "Models", .Agent => "Agent", .Editor => "Editor", .About => "About" } }
+fn Topic.name(t: Topic) -> str { match t { .Models => "模型服务", .Agent => "智能体", .Editor => "编辑器", .About => "关于" } }
 
 /// A service that the person set up. Its number stays the same when others go.
 @derive(Eq, Show, std.Json)
@@ -226,9 +226,9 @@ priv fn State.adopt(mut s: State, x: Saved, unread: u64) {
 priv fn State.set_aside(mut s: State, json: str) -> str {
     let name = "settings-damaged-${std.num.max(s.now, 1)}.json"
     let new = s.settings_words()
-    s.jobs.push(.Hold { path: project.in_dir(s.shelf, name), what: "The damaged settings file", text: .Some(json.clone()) })
-    s.jobs.push(.Hold { path: Shared.Settings.path(s.shelf), what: "This setting", text: .Some(new.clone()) })
-    s.tell("Your settings could not be read", "The file is damaged. Scarlet ${if s.settings.mine.is_empty() { "starts with fresh settings" } else { "goes on with the settings of this window" }}, and keeps the old file as $name in ${s.shelf}.")
+    s.jobs.push(.Hold { path: project.in_dir(s.shelf, name), what: "已损坏的设置文件", text: .Some(json.clone()) })
+    s.jobs.push(.Hold { path: Shared.Settings.path(s.shelf), what: "此项设置", text: .Some(new.clone()) })
+    s.tell("Your settings could not be read", "设置文件已损坏。Scarlet 将${if s.settings.mine.is_empty() { "starts with fresh settings" } else { "goes on with the settings of this window" }}，原文件已备份为 $name in ${s.shelf}.")
     new
 }
 fn State.settings_words(s: State) -> str { std.json.encode_pretty(Saved { at: s.settings.at, services: s.settings.mine.clone(), effort: s.settings.effort.clone(), start: s.settings.start }) }
@@ -274,7 +274,7 @@ priv fn State.choose_another(mut s: State, named: u64) {
         return
     }
     s.settings.at = if s.owned(named).is_some() { named } else { s.settings.mine[0].id }
-    if s.settings.guest.is_none() { s.tell("Another service answers", "The one that was chosen ${if s.settings.unread > 0 { "can't be read by this version of Scarlet" } else { "is not set up any more" }}. From now on ${called(s.base())} answers.") }
+    if s.settings.guest.is_none() { s.tell("Another service answers", "原先选择的服务${if s.settings.unread > 0 { "can't be read by this version of Scarlet" } else { "is not set up any more" }}。从现在起由 ${called(s.base())} 负责回答。") }
 }
 /// Nobody is left who was chosen: whatever answers on this computer does.
 priv fn State.nobody(mut s: State) {
@@ -485,19 +485,19 @@ pub fn verdict(t: agent.Trial, to: agent.Service) -> Verdict {
     let (what, why) = match t {
         .Works { ms, tools, .. } => {
             let took = "${std.num.max((ms + 50) / 100, 1) / 10}.${std.num.max((ms + 50) / 100, 1) % 10} s"
-            return if tools { Verdict { what: "Works. Answers in $took and can use tools.", fine: true } } else { Verdict { what: "Answers, but can't use tools.", why: "It can talk about code but not work on it. For work on a project choose another model." } }
+            return if tools { Verdict { what: "连接正常。响应耗时 $took，支持工具调用。", fine: true } } else { Verdict { what: "连接正常，但无法调用工具。", why: "它只能谈论代码，无法真正处理代码。若要在项目上工作，请换一个模型。" } }
         }
-        .Names(all) => return Verdict { what: "$who answers, and has ${agent.count_of(all.len(), "model")}.", fine: true }
-        .Late => ("No answer came in time", if here { "The model may be too large for this computer. Try a smaller one." } else { "Try again in a while, or choose another model." })
-        .Learned(_) => ("$who wants to be asked in another way", "Scarlet does so now.")
-        .Stopped => ("The test was interrupted", "Something else was asked in between. Press Test again.")
+        .Names(all) => return Verdict { what: "$who 可正常回答，共有 ${agent.count_of(all.len(), "model")}.", fine: true }
+        .Late => ("未在规定时间内收到回应", if here { "该模型对本机而言可能过大，请改用更小的模型。" } else { "请稍后重试，或改用其他模型。" })
+        .Learned(_) => ("$who 要求使用不同的接口格式", "Scarlet 现已按此方式处理。")
+        .Stopped => ("测试被中断", "期间执行了其他操作，请再次点击“测试”。")
         .Bad(x) => match x {
-            .NoServer if here => ("Nothing answers on this computer", "Is $who running? Start it, then press Test again.")
-            .NoKey => ("$who wants a key", "Paste one above.")
-            .WrongKey => ("$who refused the key", "Is all of it there, and is it for $who? Paste it again, or make a new one.")
-            .BadKey => ("The key can't be right", "It holds characters that no key has. Paste it again.")
-            .BadUrl => ("The address can't be right", "It should look like https://api.example.com/v1.")
-            .NoModel(name) => if name.is_empty() { ("$who has no model yet", if here { "Get one there first, then press Test again." } else { "Write the name of one above." }) } else { ("$who has no model called $name", "Choose one from the list.") }
+            .NoServer if here => ("Nothing answers on this computer", "是否正在运行 $who？请先启动它，然后再次点击“测试”。")
+            .NoKey => ("$who 需要填写 API 密钥", "Paste one above.")
+            .WrongKey => ("$who 拒绝了该密钥（鉴权失败）", "密钥是否完整，且适用于 $who？请重新粘贴，或重新生成一个新密钥。")
+            .BadKey => ("该 API 密钥不可能正确", "其中包含密钥不可能含有的字符，请重新粘贴。")
+            .BadUrl => ("该接口地址不可能正确", "它应当形如 https://api.example.com/v1。")
+            .NoModel(name) => if name.is_empty() { ("$who 尚未指定模型", if here { "Get one there first, then press Test again." } else { "Write the name of one above." }) } else { ("$who 没有名为 $name", "Choose one from the list.") }
             .Server(404, _) => ("Nothing is found at this address", "Is it whole, as in https://api.example.com/v1? The format under More may be another one, too.")
             _ => x.words(to)
         }

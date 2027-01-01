@@ -19,7 +19,7 @@ fn draw_pick(mut v: ui.View<Msg>, look: Look, s: State, p: Picker) {
     float(mut v, "pick", std.f32.round((s.w - w) * 0.5), y0, w, h) { v =>
         v.col("in", ui.Box { h: .Fill }) { v =>
             v.row("ask", ui.Box { h: px(PICK_ASK), gap: 6.0, align: .Center, pad: ui.Insets { left: 18.0, top: 0.0, right: 12.0, bottom: 0.0 } }) { v =>
-                let (what, hint) = match p.kind { .Files => (Sign.File, "Go to file"), .Commands => (Sign.Command, "Run a command"), .Words => (Sign.Search, "Search in project") }
+                let (what, hint) = match p.kind { .Files => (Sign.File, "跳转到文件"), .Commands => (Sign.Command, "执行命令"), .Words => (Sign.Search, "在项目内搜索") }
                 sign(mut v, look, "i", what, 20.0, 17.0, BLOOD)
                 v.field("f", hint, p.text, ui.FieldSpec { h: px(40.0), style: v.style(ui.Style { bg: .Some(clear()), border_w: 0.0, color: .Some(ink(if p.text.is_empty() { FAINT } else { TEXT })), caret_ink: .Some(ink(BRIGHT)), pad: in_field(6.0, 40.0, 16.0), font: ui.Font.sized(16.0, REGULAR) }) }) { move t => .Pick(.Text(t)) }
                 v.on_key(.Down, ui.Mods {}, .Pick(.Move(1)))
@@ -29,8 +29,8 @@ fn draw_pick(mut v: ui.View<Msg>, look: Look, s: State, p: Picker) {
                 v.on_key(.Enter, ui.Mods {}, .Pick(.Take))
                 v.on_key(.Escape, ui.Mods {}, .Close)
                 if p.kind is .Words {
-                    letters(mut v, "case", "Aa", "Match case", p.case, .Pick(.Case))
-                    letters(mut v, "word", "ab", "Whole word", p.word, .Pick(.Word))
+                    letters(mut v, "case", "Aa", "区分大小写", p.case, .Pick(.Case))
+                    letters(mut v, "word", "ab", "全字匹配", p.word, .Pick(.Word))
                 }
             }
             if rows > 0 {
@@ -62,10 +62,10 @@ priv fn seen_from(p: Picker, rows: u64) -> f32 {
 priv fn foot_of(p: Picker) -> str {
     if p.text.trim().is_empty() { return "" }
     match p.kind {
-        .Files => if p.items.is_empty() { "No file has a name like that." } else { "" }
-        .Commands => if p.items.is_empty() { "No command has a name like that." } else { "" }
-        .Words => if p.old { "Searching" } else if p.items.is_empty() && !p.busy { "Not found in this project." } else {
-            "${if p.full { "2,000 or more" } else { "${p.places}" }} ${if p.places == 1 { "place" } else { "places" }} in ${p.found.len()} ${if p.found.len() == 1 { "file" } else { "files" }}${if p.busy { ", still searching" } else { "" }}"
+        .Files => if p.items.is_empty() { "没有匹配的文件名。" } else { "" }
+        .Commands => if p.items.is_empty() { "没有匹配的命令。" } else { "" }
+        .Words => if p.old { "正在搜索" } else if p.items.is_empty() && !p.busy { "本项目内未找到匹配内容。" } else {
+            "${if p.full { "超过 2,000 处匹配" } else { "${p.places} 处匹配" }}（位于 ${p.found.len()} 个文件）${if p.busy { "，仍在搜索中" } else { "" }}"
         }
     }
 }
@@ -111,8 +111,8 @@ priv fn draw_item(mut v: ui.View<Msg>, look: Look, s: State, p: Picker, i: u64, 
             }
         }
     }
-    if x is .Hit(n, k) { v.describe_label("Line ${p.found[n].places[k].line + 1}: ${p.found[n].places[k].part.trim()}") }
-    if x is .Head(n) { v.describe_label("${p.found[n].rel}, ${agent.count_of(p.found[n].places.len(), "place")}") }
+    if x is .Hit(n, k) { v.describe_label("第 ${p.found[n].places[k].line + 1} 行：${p.found[n].places[k].part.trim()}") }
+    if x is .Head(n) { v.describe_label("${p.found[n].rel}, ${agent.count_of(p.found[n].places.len(), "处")}") }
     if x is .File(rel) { v.describe_label(rel) }
     chosen(mut v, on)
 }

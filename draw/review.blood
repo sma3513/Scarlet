@@ -14,7 +14,7 @@ priv fn tiny(mut v: ui.View<Msg>, key: str, label: str, tip_: str, move msg: Msg
 }
 
 /// The lines added and taken away, for screen readers.
-priv fn say_counts(more: u64, less: u64) -> str { "${agent.count_of(more, "line")} added, $less taken away" }
+priv fn say_counts(more: u64, less: u64) -> str { "${agent.count_of(more, "line")} 行新增，$less 行删除" }
 
 /// The lines added and taken away, as "+3 −1".
 priv fn draw_counts(mut v: ui.View<Msg>, more: u64, less: u64, size: f32) {
@@ -101,8 +101,8 @@ fn draw_hunk_deeds(mut v: ui.View<Msg>, t: Tab, w: f32, h: f32) {
         let on = here == .Some(nth)
         let (id, at) = (t.id, t.blocks[nth].from)
         v.row_ix(nth, ui.Box { w: px(w - BAR_W - 4.0), h: .Hug, gap: 6.0, justify: .End, pad: ui.Insets { left: 0.0, top: std.f32.max(y, 0.0), right: 0.0, bottom: 0.0 }, style: v.style(ui.Style { blocks_input: false }) }) { v =>
-            tiny(mut v, "no", "Reject", if on { "Reject this change (Ctrl+Alt+N)" } else { "" }, .Review(.One { id, nth, from: at, yes: false }))
-            tiny(mut v, "yes", "Accept", if on { "Accept this change (Ctrl+Alt+Y)" } else { "" }, .Review(.One { id, nth, from: at, yes: true }), on)
+            tiny(mut v, "no", "拒绝", if on { "拒绝此改动 (Ctrl+Alt+N)" } else { "" }, .Review(.One { id, nth, from: at, yes: false }))
+            tiny(mut v, "yes", "接受", if on { "接受此改动 (Ctrl+Alt+Y)" } else { "" }, .Review(.One { id, nth, from: at, yes: true }), on)
         }
     }
 }
@@ -114,31 +114,31 @@ fn draw_review(mut v: ui.View<Msg>, look: Look, s: State, t: Tab) {
     let (more, less) = t.counts()
     let st = type_of(13.0, MEDIUM, TEXT)
     let at = t.block_here() ?? 0
-    let changes = if n == 1 { "1 change" } else { "${at + 1} of $n changes" }
+    let changes = if n == 1 { "1 处改动" } else { "${at + 1} / $n 处改动" }
     let (words, no_all, yes_all) = match t.fate {
         // A guest asked about all of it at once.
-        .Stays => if t.guest != 0 { (changes, "Reject", "Accept") } else { (changes, "Reject file", "Accept file") }
-        .New => ("New file", "Reject file", "Accept file")
-        .Goes => ("To be deleted", "Keep the file", "Delete the file")
-        .Moves(to) => ("${moved_words(s, t, to)}${if n > 0 { ", $changes" } else { "" }}", if n > 0 { "Reject file" } else { "Don't rename" }, if n > 0 { "Accept file" } else { "Rename" })
+        .Stays => if t.guest != 0 { (changes, "拒绝", "接受") } else { (changes, "拒绝此文件改动", "接受此文件改动") }
+        .New => ("新建文件", "拒绝此文件改动", "接受此文件改动")
+        .Goes => ("待删除", "保留文件", "删除文件")
+        .Moves(to) => ("${moved_words(s, t, to)}${if n > 0 { ", $changes" } else { "" }}", if n > 0 { "拒绝此文件改动" } else { "不重命名" }, if n > 0 { "接受此文件改动" } else { "重命名" })
     }
     let full = wide(mut v, words, st) + wide(mut v, "+$more−$less", st) + wide(mut v, no_all, st) + wide(mut v, yes_all, st) + (if t.fate is .Goes { 190.0 } else { 166.0 })
     let w = std.f32.min(full, s.mid_w() - 24.0)
     // Where that has no room, the buttons say it in one word and the keys go from change to change.
     let short = full > w
-    let (no, yes) = if !short { (no_all, yes_all) } else { match t.fate { .Goes => ("Keep", "Delete"), .Moves(_) if n == 0 => ("Don't", "Rename"), _ => ("Reject", "Accept") } }
+    let (no, yes) = if !short { (no_all, yes_all) } else { match t.fate { .Goes => ("保留", "删除"), .Moves(_) if n == 0 => ("取消", "重命名"), _ => ("拒绝", "接受") } }
     // What the disk says stands below it.
     let up: f32 = if t.clash.is_some() || t.gone { 108.0 } else { 58.0 }
     float(mut v, "review", std.f32.round(s.width_of(.Files) + (s.mid_w() - w) * 0.5), s.floor() - up, w, 46.0) { v =>
         v.row("in", ui.Box { h: .Fill, gap: 8.0, align: .Center, pad: ui.Insets { left: 14.0, top: 0.0, right: 8.0, bottom: 0.0 } }) { v =>
             if t.fate is .Goes { sign(mut v, look, "i", .Trash, 16.0, 15.0, GONE) }
             let cut = short || t.fate is .Moves(_)
-            if cut { line(mut v, "t", if !short { words } else { match t.fate { .Goes => "Delete it?", .Stays => "${at + 1} of $n", _ => words } }, .Fill, st) } else { word(mut v, "t", words, st) }
+            if cut { line(mut v, "t", if !short { words } else { match t.fate { .Goes => "确认删除它吗？", .Stays => "${at + 1} / $n", _ => words } }, .Fill, st) } else { word(mut v, "t", words, st) }
             draw_counts(mut v, more, less, 13.0)
             if !cut { v.space() }
             if !short { v.row("go", ui.Box { w: .Hug, gap: 0.0 }) { v =>
-                icon(mut v, look, "up", .ChevronUp, "Previous change", .Review(.Go(.Back)), 26.0, 13.0)
-                icon(mut v, look, "down", .ChevronDown, "Next change", .Review(.Go(.Ahead)), 26.0, 13.0)
+                icon(mut v, look, "up", .ChevronUp, "上一处改动", .Review(.Go(.Back)), 26.0, 13.0)
+                icon(mut v, look, "down", .ChevronDown, "下一处改动", .Review(.Go(.Ahead)), 26.0, 13.0)
             } }
             pill(mut v, look, "no", no, .Review(.File { id: t.id, yes: false }))
             pill(mut v, look, "yes", yes, .Review(.File { id: t.id, yes: true }), .None, if s.is_too_early(guest_card(t.guest)) { .Resting } else { .Main })
@@ -169,7 +169,7 @@ fn changed_h(s: State) -> f32 {
 /// What "Accept all" would delete, so that nobody does it unawares.
 priv fn goes_words(s: State) -> str {
     let all = s.to_go()
-    if all.is_empty() { "" } else if all.len() == 1 { "Accept all also deletes ${project.name_of(all[0])}" } else { "Accept all also deletes ${all.len()} files" }
+    if all.is_empty() { "" } else if all.len() == 1 { "“全部接受”还会同时删除 ${project.name_of(all[0])}" } else { "“全部接受”还会同时删除 ${all.len()} 个文件" }
 }
 fn draw_changed(mut v: ui.View<Msg>, look: Look, s: State, w: f32) {
     let (files, more, less) = s.changes()
@@ -178,11 +178,11 @@ fn draw_changed(mut v: ui.View<Msg>, look: Look, s: State, w: f32) {
         v.col("card", ui.Box { pad: ui.Insets { left: 6.0, top: 0.0, right: 6.0, bottom: 6.0 }, style: v.style(ui.Style { radius: 10.0, bg: .Some(ink(RAISED)) }) }) { v =>
             v.row("head", ui.Box { h: px(38.0), gap: 6.0, align: .Center, pad: ui.Insets { left: 8.0, top: 0.0, right: 4.0, bottom: 0.0 } }) { v =>
                 // The words are there while all three buttons have room beside them.
-                line(mut v, "t", "${agent.count_of(files, "file")}${if w > 380.0 { " to review" } else { "" }}", px(std.f32.max(w - 272.0, 40.0)), type_of(12.5, HALF, TEXT))
+                line(mut v, "t", "${agent.count_of(files, "个文件")}${if w > 380.0 { " to review" } else { "" }}", px(std.f32.max(w - 272.0, 40.0)), type_of(12.5, HALF, TEXT))
                 v.space()
-                tiny(mut v, "check", "Check", "Look for bugs before you accept", .Team(.Check(.Changes)))
-                tiny(mut v, "no", "Reject all", "", .Review(.All(false)))
-                tiny(mut v, "yes", "Accept all", if s.to_go().is_empty() { "" } else { "Also deletes ${std.text.join(s.to_go(), ", ")}" }, .Review(.All(true)), true)
+                tiny(mut v, "check", "检查", "接受前先检查潜在问题", .Team(.Check(.Changes)))
+                tiny(mut v, "no", "全部拒绝", "", .Review(.All(false)))
+                tiny(mut v, "yes", "全部接受", if s.to_go().is_empty() { "" } else { "还会删除：${std.text.join(s.to_go(), ", ")}" }, .Review(.All(true)), true)
             }
             if !s.to_go().is_empty() {
                 v.row("goes", ui.Box { h: px(CHANGED_ROW), gap: 6.0, align: .Center, pad: ui.Insets.xy(8.0, 0.0) }) { v =>
@@ -206,7 +206,7 @@ fn draw_changed(mut v: ui.View<Msg>, look: Look, s: State, w: f32) {
                 v.describe_label(named)
                 chosen(mut v, i == s.at, "${match t.fate { .New => "new file, ", .Goes => "to be deleted, ", _ => "" }}${say_counts(a, b)}")
             }
-            if shown > 0 && files > shown { v.row("more", ui.Box { h: px(CHANGED_ROW), align: .Center, pad: ui.Insets.xy(30.0, 0.0) }) { v => line(mut v, "t", "and ${files - shown} more", .Fill, type_of(12.0, REGULAR, FAINT)) } }
+            if shown > 0 && files > shown { v.row("more", ui.Box { h: px(CHANGED_ROW), align: .Center, pad: ui.Insets.xy(30.0, 0.0) }) { v => line(mut v, "t", "以及 ${files - shown} 处其他改动", .Fill, type_of(12.0, REGULAR, FAINT)) } }
         }
     }
 }
@@ -223,12 +223,12 @@ fn draw_quick(mut v: ui.View<Msg>, look: Look, s: State, t: Tab, q: Quick) {
     let y = std.f32.clamp(if over >= 4.0 { over } else { t.y_of(last) + CODE_ROW + 6.0 }, 4.0, std.f32.max(s.code_h() - h - 8.0, 4.0))
     float(mut v, "quick", std.f32.round(s.width_of(.Files) + std.f32.min(t.gutter(), s.mid_w() - w - 16.0)), TABS_H + std.f32.round(y), w, h) { v =>
         v.col("in", ui.Box { pad: ui.Insets.all(6.0) }) { v =>
-            field(mut v, look, "q", "What shall change in these lines?", q.words, .Some(.Spark), { mut v =>
+            field(mut v, look, "q", "这几行需要怎样修改？", q.words, .Some(.Spark), { mut v =>
                 v.on_key(.Enter, ui.Mods {}, .Quick(.Send))
                 v.on_key(.Escape, ui.Mods {}, .Quick(.Close))
-                if q.no != 0 { icon(mut v, look, "stop", .Stop, "Stop", .Quick(.Close), 26.0, 13.0) } else {
-                    icon(mut v, look, "send", .Send, "Write the change", .Quick(.Send), 26.0, 14.0, !q.words.trim().is_empty())
-                    icon(mut v, look, "x", .Close, "Close", .Quick(.Close), 26.0, 13.0)
+                if q.no != 0 { icon(mut v, look, "stop", .Stop, "停止", .Quick(.Close), 26.0, 13.0) } else {
+                    icon(mut v, look, "send", .Send, "生成修改", .Quick(.Send), 26.0, 14.0, !q.words.trim().is_empty())
+                    icon(mut v, look, "x", .Close, "关闭", .Quick(.Close), 26.0, 13.0)
                 }
             }) { move x => .Quick(.Text(x)) }
             if told {
@@ -238,7 +238,7 @@ fn draw_quick(mut v: ui.View<Msg>, look: Look, s: State, t: Tab, q: Quick) {
                         line(mut v, "t", "$what. $why", .Fill, type_of(12.5, REGULAR, DIM))
                     } else {
                         let n = text.lines_in(agent.code_in(q.reply).trim_end())
-                        line(mut v, "t", if q.reply.contains("```") && n > 0 { "Writing, ${agent.count_of(n, "line")} so far" } else { "Waiting for ${if s.chat.service.model.is_empty() { "the model" } else { s.chat.service.model }}" }, .Fill, type_of(12.5, REGULAR, DIM))
+                        line(mut v, "t", if q.reply.contains("```") && n > 0 { "正在生成修改，已完成 ${agent.count_of(n, "line")} 行" } else { "正在等待 ${if s.chat.service.model.is_empty() { "所选模型" } else { s.chat.service.model }}" }, .Fill, type_of(12.5, REGULAR, DIM))
                     }
                 }
             }

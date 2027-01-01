@@ -227,7 +227,7 @@ priv fn State.start_shell(mut s: State) {
     pane.italic_face = MONO
     pane.bold_italic_face = MONO
     s.shells.asks.push(.Start { id, dir: s.root.clone(), rows: size.rows, cols: size.cols })
-    s.shells.all.push(Shell { id, name: "Terminal", pane, room: ui.Size { w, h } })
+    s.shells.all.push(Shell { id, name: "终端", pane, room: ui.Size { w, h } })
     s.shells.at = s.shells.all.len() - 1
 }
 priv fn State.end_shell(mut s: State, i: u64, mut c: ui.Cmds<Msg>) {

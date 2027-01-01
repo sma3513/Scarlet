@@ -110,7 +110,7 @@ pub fn help(t: Task, to: Service, key: Key, on: () -> bool, tell: (move Beat) ->
                 .Learned { to: x, .. } => way = x
                 .Kept { thoughts: x, .. } => thoughts = x
                 .Forget { .. } => for i in 0..talk.said.len() { talk.said[i].thoughts = Thoughts {} }
-                .Waits { seconds, .. } => if seconds > 0 { tell(.Looks { looks: out.looked.len(), now: "Waiting ${count_of(seconds, "second")} for the service" }) } else { tell(.Looks { looks: out.looked.len(), now: "Thinking" }) }
+                .Waits { seconds, .. } => if seconds > 0 { tell(.Looks { looks: out.looked.len(), now: "Waiting ${count_of(seconds, "second")} for the service" }) } else { tell(.Looks { looks: out.looked.len(), now: "思考中" }) }
                 .Plain { .. } => out.blind = looks_too
                 .Done { end: x, .. } => end = x
                 _ => {}
@@ -146,7 +146,7 @@ pub fn help(t: Task, to: Service, key: Key, on: () -> bool, tell: (move Beat) ->
             }
             out.looked.push(steps[i].did.clone())
         }
-        tell(.Looks { looks: out.looked.len(), now: "Thinking" })
+        tell(.Looks { looks: out.looked.len(), now: "思考中" })
         talk.said.push(Said { mine: false, text, steps, thoughts, used: spent })
     }
 }
@@ -209,7 +209,7 @@ pub fn Talk.helpers(t: Talk, nth: u64) -> u64 {
 /// A name that fits on a line, made of whatever came.
 fn helper_name(name: str) -> str {
     let n = Persona { id: 0, name: name.clone(), orders: "" }.tidy().name
-    if n.is_empty() { "Helper" } else { n }
+    if n.is_empty() { "助手" } else { n }
 }
 
 /// The name and the instructions in what a model wrote for `WRITER`. None when there is nothing to use.

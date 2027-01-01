@@ -209,20 +209,20 @@ fn draw_find(mut v: ui.View<Msg>, look: Look, s: State, f: Find) {
     let w = std.f32.min(FIND_W, mid - 24.0)
     float(mut v, "find", s.width_of(.Files) + mid - w - 16.0, TABS_H + 6.0, w, 44.0) { v =>
         v.row("in", ui.Box { h: .Fill, gap: 2.0, align: .Center, pad: ui.Insets.xy(6.0, 0.0) }) { v =>
-            field(mut v, look, "q", "Find", f.query.text, .Some(.Search), { mut v =>
+            field(mut v, look, "q", "查找", f.query.text, .Some(.Search), { mut v =>
                 v.on_key(.Enter, ui.Mods {}, .FindGo(.Ahead))
                 v.on_key(.Enter, ui.Mods { shift: true }, .FindGo(.Back))
                 v.on_key(.Escape, ui.Mods {}, .Close)
             }) { move t => .FindText(t) }
             let sel = if s.has_tab() { s.tabs[s.at].doc.sel } else { text.Sel {} }
             let nth = for i in 0..f.hits.len() { if f.hits[i].from == sel.from() && f.hits[i].to == sel.to() { break i + 1 } } else { 0u64 }
-            let told = if f.query.text.is_empty() { "" } else if f.hits.is_empty() { "No results" } else if nth > 0 { "$nth of ${f.hits.len()}" } else { "${f.hits.len()}" }
+            let told = if f.query.text.is_empty() { "" } else if f.hits.is_empty() { "无匹配结果" } else if nth > 0 { "$nth / ${f.hits.len()}" } else { "${f.hits.len()}" }
             if !told.is_empty() { word(mut v, "n", told, type_of(12.0, REGULAR, if f.hits.is_empty() { AMBER } else { DIM })) }
-            letters(mut v, "case", "Aa", "Match case", f.query.case, .FindCase)
-            letters(mut v, "word", "ab", "Whole word", f.query.word, .FindWord)
-            icon(mut v, look, "up", .ChevronUp, "Previous", .FindGo(.Back), 26.0, 14.0)
-            icon(mut v, look, "down", .ChevronDown, "Next", .FindGo(.Ahead), 26.0, 14.0)
-            icon(mut v, look, "x", .Close, "Close", .Close, 26.0, 14.0)
+            letters(mut v, "case", "Aa", "区分大小写", f.query.case, .FindCase)
+            letters(mut v, "word", "ab", "全字匹配", f.query.word, .FindWord)
+            icon(mut v, look, "up", .ChevronUp, "上一个", .FindGo(.Back), 26.0, 14.0)
+            icon(mut v, look, "down", .ChevronDown, "下一个", .FindGo(.Ahead), 26.0, 14.0)
+            icon(mut v, look, "x", .Close, "关闭", .Close, 26.0, 14.0)
         }
     }
 }

@@ -75,7 +75,7 @@ fn State.take_look(mut s: State, mut step: agent.Step, nth: u64, want: agent.Wan
 priv fn few_of(lines: Vec<str>) -> str {
     let first = lines.clone()
     first.truncate(FAULTS_TOLD)
-    "${std.text.join(first, "\n")}${if lines.len() > FAULTS_TOLD { "\nand ${lines.len() - FAULTS_TOLD} more" } else { "" }}"
+    "${std.text.join(first, "\n")}${if lines.len() > FAULTS_TOLD { "\nand ${lines.len() - FAULTS_TOLD} 处其他改动" } else { "" }}"
 }
 /// "2 errors, 1 warning"
 priv fn counted_faults(wrong: u64, careful: u64) -> str {
@@ -101,7 +101,7 @@ priv fn fault_line(rel: str, b: text.Buffer, x: project.Fault) -> str {
         while !words.is_char_boundary(at) { at -= 1 }
         words = "${words[..at]}…"
     }
-    "$rel:${line + 1}: ${if x.grave is .Wrong { "error" } else { "warning" }}: $words"
+    "$rel:${line + 1} 行：${if x.grave is .Wrong { "error" } else { "warning" }} 行：$words"
 }
 
 /// The file was looked up on the disk. It is opened beside the others, if it isn't open yet.
@@ -155,7 +155,7 @@ priv fn State.end_look(mut s: State) {
     let late = if s.is_judged(i) { "" } else { "The language server isn't ready yet, so there may be more: ask again later, or check with run_command. " }
     let mine = if t.blocks.is_empty() { "" } else { "Your proposals aren't in this: it is about the file as it is." }
     let known = counted_faults(wrong, careful)
-    s.end_step(l.said, l.nth, "${if lines.is_empty() { "No problems are known in ${l.rel}. " } else { agent.told_as("problems", few_of(lines)) }}$late$mine", "Looked for problems in ${l.rel}: ${if late.is_empty() { known } else if lines.is_empty() { "the server isn't ready yet" } else { "$known so far" }}")
+    s.end_step(l.said, l.nth, "${if lines.is_empty() { "No problems are known in ${l.rel}. " } else { agent.told_as("problems", few_of(lines)) }}$late$mine", "Looked for problems in ${l.rel} 行：${if late.is_empty() { known } else if lines.is_empty() { "the server isn't ready yet" } else { "$known 行" }}")
 }
 
 // When the agent is done
@@ -306,7 +306,7 @@ priv fn State.end_check(mut s: State) {
         s.question()
         return
     }
-    if !looked.is_empty() { s.runs.checked.push((last, "Checked ${if missed.is_empty() { "the changes" } else { and_so_on(looked) }}: ${if lines.is_empty() { "no new problems" } else { agent.count_of(lines.len(), "new problem") }}${if missed.is_empty() { "" } else { ". Not checked: ${and_so_on(missed)}" }}", lines.is_empty())) }
+    if !looked.is_empty() { s.runs.checked.push((last, "Checked ${if missed.is_empty() { "the changes" } else { and_so_on(looked) }} 行：${if lines.is_empty() { "no new problems" } else { agent.count_of(lines.len(), "new problem") }}${if missed.is_empty() { "" } else { ". Not checked: ${and_so_on(missed)}" }}", lines.is_empty())) }
     s.end_reply(.Whole)
 }
 /// How long the servers have to be quiet before what they told counts as all.

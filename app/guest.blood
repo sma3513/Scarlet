@@ -315,7 +315,7 @@ fn State.guest_parts(s: State, x: agent.Said) -> Vec<project.GuestPart> {
     let out: Vec<project.GuestPart> = [.Words(x.text.clone())]
     for e in x.extras {
         let path = project.join(s.root, e.name)
-        if e.name == "pasted text" { out.push(.Words("The person pasted this:\n\n${e.text}")) } else if e.from != 0 { out.push(.Words("${if e.from == e.to { "Line ${e.from}" } else { "Lines ${e.from} to ${e.to}" }} of $path, which the person chose:\n\n${e.text}")) } else {
+        if e.name == "pasted text" { out.push(.Words("The person pasted this:\n\n${e.text}")) } else if e.from != 0 { out.push(.Words("${if e.from == e.to { "第 ${e.from}" } else { "Lines ${e.from} 至 ${e.to}" }} / $path, which the person chose:\n\n${e.text}")) } else {
             let same = if s.tab_at(path) is .Some(i) { !s.tabs[i].is_unsaved() && s.tabs[i].blocks.is_empty() } else { true }
             out.push(if same { .File(path) } else { .Text { path, text: e.text.clone() } })
         }
@@ -535,7 +535,7 @@ priv fn State.guest_says(mut s: State, no: u64, move says: project.GuestSays, mu
             let last = s.chat.talk.said.len() - 1
             let n = s.chat.talk.said[last].steps.len()
             let on_ = if n > 0 { s.chat.talk.said[last].steps[n - 1].name == THOUGHT && !s.chat.talk.said[last].steps[n - 1].done } else { false }
-            if on_ { s.chat.talk.said[last].steps[n - 1].result.push(room_for(s.chat.talk.said[last].steps[n - 1].result.len(), x)) } else { s.chat.talk.said[last].steps.push(agent.Step { id: "", name: THOUGHT, args: "", did: "Thinking", result: room_for(0, x) }) }
+            if on_ { s.chat.talk.said[last].steps[n - 1].result.push(room_for(s.chat.talk.said[last].steps[n - 1].result.len(), x)) } else { s.chat.talk.said[last].steps.push(agent.Step { id: "", name: THOUGHT, args: "", did: "思考中", result: room_for(0, x) }) }
         }
         .Act(a) => if live { s.guest_act(a) }
         .Plan(rows) => if live { s.guest.plan = rows }
@@ -894,11 +894,11 @@ priv fn State.card_rows_beside(s: State, a: project.Act) -> Vec<str> {
             "cwd" => !a.command.is_empty() && s.is_open_folder(x)
             _ => false
         }
-        if !there { rows.push("${agent.seen(name, "")}: ${if x.is_empty() { "\"\"" } else { agent.seen(x, "") }}") }
+        if !there { rows.push("${agent.seen(name, "")} 行：${if x.is_empty() { "\"\"" } else { agent.seen(x, "") }}") }
     }
     for p in a.paths { if !a.diffs.any({ d => d.path == p }) && !a.given.any({ g => g.1 == p && g.0 != "cwd" }) { rows.push("File: ${s.place_shown(p)}") } }
     let long: Vec<(str, str)> = if titled { [("All of its name before", a.before.clone())] } else { [("All of its name", a.whole.clone()), ("All of its name before", a.before.clone()), ("All that is said of it", a.words.clone())] }
-    for (what, x) in long { if agent.as_said(x).ends_with("…”") { rows.push("$what: ${agent.seen(x, "")}") } }
+    for (what, x) in long { if agent.as_said(x).ends_with("…”") { rows.push("$what 行：${agent.seen(x, "")}") } }
     rows
 }
 priv fn State.is_open_folder(s: State, path: str) -> bool { project.rel_of(s.root, "$path/x") == .Some("x") }
@@ -933,7 +933,7 @@ priv fn lines_of_part(t: str) -> Vec<str> {
 fn State.guest_commands(s: State) -> Vec<Command> {
     let out: Vec<Command> = []
     if !s.root.is_empty() && !s.chat.busy {
-        if s.guest.here is .Some(all) { for g in all { if g.id != s.chat.talk.guest { out.push(Command { name: "Ask ${g.name}", msg: .Guest(.Take(g.id.clone())) }) } } }
+        if s.guest.here is .Some(all) { for g in all { if g.id != s.chat.talk.guest { out.push(Command { name: "向 ${g.name}", msg: .Guest(.Take(g.id.clone())) }) } } }
         out.push(Command { name: "Ask another program", msg: .Guest(.Own) })
     }
     out
@@ -959,7 +959,7 @@ fn State.guest_plea(s: State) -> Option<Plea> {
             return .Some(Plea {
                 of: TRUST_CARD
                 sign: .Warning
-                title: "Let $name work in ${s.folder}?"
+                title: "Let $name work in ${s.folder}吗？"
                 code: "${agent.seen(s.root, "")}\n$path"
                 words: "It is your own program, not a part of Scarlet. By its own rules it can read and change files and run commands, and it follows what this project's settings tell it, hooks and commands included. Say yes only to a folder you trust."
                 choices: [PleaWay { name: "Let it work here", msg: .Guest(.Trust), main: true }, PleaWay { name: "Not now", msg: .Guest(.Away), safe: true }]
@@ -985,10 +985,10 @@ fn State.guest_plea(s: State) -> Option<Plea> {
     let p = s.guest.pleas[0]
     if p.waiting && p.text.is_some() { return .None }
     let more = if s.guest.pleas.len() > 1 { " ${agent.count_of(s.guest.pleas.len() - 1, "more question")} after this one." } else { "" }
-    let where_ = if p.act.diffs.is_empty() { "" } else if p.act.diffs.len() > 1 { "${p.act.diffs.len()} files" } else { s.place_shown(p.act.diffs[0].path) }
+    let where_ = if p.act.diffs.is_empty() { "" } else if p.act.diffs.len() > 1 { "${p.act.diffs.len()} 个文件" } else { s.place_shown(p.act.diffs[0].path) }
     let choices: Vec<PleaWay> = []
     if p.text.is_some() {
-        choices = [PleaWay { name: "Accept", msg: .Guest(.Choose { q: p.q, option: "yes" }), main: true }, PleaWay { name: "Reject", msg: .Guest(.Choose { q: p.q, option: "" }), safe: true }]
+        choices = [PleaWay { name: "接受", msg: .Guest(.Choose { q: p.q, option: "yes" }), main: true }, PleaWay { name: "拒绝", msg: .Guest(.Choose { q: p.q, option: "" }), safe: true }]
         let own = if s.tab_at(project.join(s.root, p.rel)) is .Some(i) { s.tabs[i].is_unsaved() } else { false }
         return .Some(Plea { of: guest_card(p.q), sign: .Pencil, title: "$name wants to write ${project.name_of(where_)}", whole: false, code: if p.shown.is_empty() { where_.clone() } else { p.shown.clone() }, words: "Scarlet writes $where_ when you accept.${if p.mixed { " You changed it meanwhile: the card shows what comes of it now, and $name is told." } else if own { " What you changed there yourself is saved with it." } else { "" }}$more", choices: see_too(choices, p) })
     }

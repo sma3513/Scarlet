@@ -96,7 +96,7 @@ fn State.lore_plea(s: State) -> Option<Plea> {
         title: "Use what this project says about itself?"
         code: std.text.join(s.lore.here, "\n")
         words: "The agent then follows these files in ${s.folder}. They go along with every question, after Scarlet's own rules, and can't allow the agent anything. Say yes if you trust who wrote them."
-        choices: [PleaWay { name: "Use them", msg: .Guest(.Lore(true)), main: true }, PleaWay { name: "Not here", msg: .Guest(.Lore(false)), safe: true }]
+        choices: [PleaWay { name: "使用它们", msg: .Guest(.Lore(true)), main: true }, PleaWay { name: "此处不启用", msg: .Guest(.Lore(false)), safe: true }]
     })
 }
 
@@ -153,7 +153,7 @@ fn State.heard_skill(mut s: State, nth: u64, no: u64, name: str, move words: std
 /// The commands there are, each with what it is about: the guest's own, or the project's.
 priv fn State.slashes(s: State) -> Vec<(str, str)> {
     let out: Vec<(str, str)> = []
-    if s.has_guest() { for x in s.guest.commands { out.push(("/${x.name}", if x.hint.is_empty() { x.about.clone() } else { "${x.hint}: ${x.about}" })) } } else { for x in s.lore.skills { if x.typed { out.push(("/${x.name}", if x.hint.is_empty() { x.about.clone() } else { "${x.hint}: ${x.about}" })) } } }
+    if s.has_guest() { for x in s.guest.commands { out.push(("/${x.name}", if x.hint.is_empty() { x.about.clone() } else { "${x.hint} 行：${x.about}" })) } } else { for x in s.lore.skills { if x.typed { out.push(("/${x.name}", if x.hint.is_empty() { x.about.clone() } else { "${x.hint} 行：${x.about}" })) } } }
     out
 }
 pub fn State.has_slashes(s: State) -> bool { !s.slashes().is_empty() }

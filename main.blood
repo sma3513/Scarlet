@@ -270,7 +270,7 @@ fn window_loop(how: Start, to: agent.Service, jobs: std.sync.Channel<project.Job
         let on_ = r.next(
             mut s,
             { s, mut sh =>
-                sh.window_with(ui.app.MAIN, "Scarlet", ui.app.WindowSpec { kind: .Standard { initial_size: ui.Size { w: how.w, h: how.h }, min: .Some(WINDOW_MIN) }, capacity: 1024 })
+                sh.window_with(ui.app.MAIN, "Scarlet 中文版", ui.app.WindowSpec { kind: .Standard { initial_size: ui.Size { w: how.w, h: how.h }, min: .Some(WINDOW_MIN) }, capacity: 1024 })
                 sh.on_change { i => .Resized { w: i.w, h: i.h, scale: i.scale, focused: i.focused } }
                 if s.beats_on() { sh.every("blink", std.time.millis(530), .Blink) }
                 if real { sh.on_close(.Files(.Leave)) }

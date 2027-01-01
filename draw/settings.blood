@@ -20,7 +20,7 @@ fn draw_settings(mut v: ui.View<Msg>, look: Look, s: State) {
         v.row("in", ui.Box { h: .Fill }) { v =>
             v.key(.Escape, ui.Mods {}, .Close)
             v.col("topics", ui.Box { w: px(TOPICS_W), h: .Fill, gap: 2.0, pad: ui.Insets { left: 12.0, top: 14.0, right: 12.0, bottom: 12.0 }, style: v.style(ui.Style { bg: .Some(ink(SIDE, 0.6)) }) }) { v =>
-                v.row("head", ui.Box { h: px(PAGE_HEAD), align: .Center, pad: ui.Insets.xy(8.0, 0.0) }) { v => title(mut v, "t", "Settings", .Fill, FORM_PT) }
+                v.row("head", ui.Box { h: px(PAGE_HEAD), align: .Center, pad: ui.Insets.xy(8.0, 0.0) }) { v => title(mut v, "t", "设置", .Fill, FORM_PT) }
                 for i in 0..TOPICS.len() {
                     let t = TOPICS[i]
                     let on = s.settings.topic == t
@@ -36,8 +36,8 @@ fn draw_settings(mut v: ui.View<Msg>, look: Look, s: State) {
             }
             v.col("page", ui.Box { h: .Fill, pad: ui.Insets { left: PAGE_PAD, top: 14.0, right: PAGE_PAD, bottom: PAGE_EDGE - 14.0 } }) { v =>
                 v.row("head", ui.Box { h: px(PAGE_HEAD), align: .Center }) { v =>
-                    title(mut v, "t", if s.settings.form is .Some(f) { if f.id == 0 { if f.name.is_empty() { "New service" } else { "Add ${f.name}" } } else { called(f.service()) } } else { s.settings.topic.name() }, .Fill, FORM_PT)
-                    icon(mut v, look, "x", .Close, "Close the settings", if s.settings.form.is_some() { .Settings(.Back) } else { .Settings(.Close) })
+                    title(mut v, "t", if s.settings.form is .Some(f) { if f.id == 0 { if f.name.is_empty() { "添加模型服务" } else { "添加 ${f.name}" } } else { called(f.service()) } } else { s.settings.topic.name() }, .Fill, FORM_PT)
+                    icon(mut v, look, "x", .Close, "关闭设置", if s.settings.form.is_some() { .Settings(.Back) } else { .Settings(.Close) })
                 }
                 if s.settings.form is .Some(f) { draw_setup(mut v, look, s, f, cw, ch_) } else {
                     match s.settings.topic {
@@ -65,7 +65,7 @@ priv fn draw_services(mut v: ui.View<Msg>, look: Look, s: State, w: f32, h: f32)
     let grid = std.f32.ceil(new.len().to_f32() / 3.0) * (MAKER_ROW + 6.0) + 36.0
     let odd = file_words(x)
     let intro: f32 = 44.0 + if env.is_empty() { 0.0f32 } else { 20.0 } + if odd.is_empty() { 0.0f32 } else { 20.0 }
-    lines(mut v, "intro", "The chosen one answers in the agent's panel. A key goes to its own service only${if std.os.target() is .Windows | .Linux { ", and is kept in ${store_name()}" } else { "" }}.", type_of(13.0, REGULAR, DIM))
+    lines(mut v, "intro", "选中的服务负责在智能体面板中回答。密钥只发送给它自己的服务${if std.os.target() is .Windows | .Linux { "，并保存在 ${store_name()}" } else { "" }}.", type_of(13.0, REGULAR, DIM))
     if !env.is_empty() { line(mut v, "env", env, .Fill, type_of(12.5, REGULAR, AMBER)) }
     if !odd.is_empty() { line(mut v, "odd", odd, .Fill, type_of(12.5, REGULAR, AMBER)) }
     gap(mut v, "g", 12.0)
@@ -75,11 +75,11 @@ priv fn draw_services(mut v: ui.View<Msg>, look: Look, s: State, w: f32, h: f32)
     v.col("mine", ui.Box { h: .Hug }) { v =>
         if x.guest is .Some(to) { owned_row(mut v, look, s, 0, to, first, fit) }
         for i in first..std.num.min(first + fit, x.mine.len()) { owned_row(mut v, look, s, x.mine[i].id, x.mine[i].to, i, fit) }
-        if x.mine.is_empty() && x.guest.is_none() { line(mut v, "none", if s.chat.service.model.is_empty() { "No service yet. Choose one below: it takes a minute." } else { "Until you choose one, ${s.chat.service.model} on this computer answers." }, .Fill, type_of(13.0, REGULAR, TEXT)) }
+        if x.mine.is_empty() && x.guest.is_none() { line(mut v, "none", if s.chat.service.model.is_empty() { "还没有配置服务，从下方选一个添加，一分钟即可完成。" } else { "在你选择服务之前，将使用 ${s.chat.service.model} 作为本机回答模型。" }, .Fill, type_of(13.0, REGULAR, TEXT)) }
     }
     gap(mut v, "g2", 12.0)
     v.row("more", ui.Box { h: px(24.0), align: .Center }) { v =>
-        line(mut v, "t", "Add a service", .Fill, type_of(12.0, MEDIUM, DIM))
+        line(mut v, "t", "添加服务", .Fill, type_of(12.0, MEDIUM, DIM))
         if x.mine.len() > fit { further(mut v, look, first, fit, x.mine.len()) }
     }
     let each = (w - 12.0) / 3.0
@@ -87,13 +87,13 @@ priv fn draw_services(mut v: ui.View<Msg>, look: Look, s: State, w: f32, h: f32)
         v.row_ix(r, ui.Box { h: px(MAKER_ROW + 6.0), gap: 6.0 }) { v =>
             for k in r * 3..std.num.min(r * 3 + 3, new.len()) {
                 let n = new[k]
-                let (name, says) = if n < agent.MAKERS.len() { (agent.MAKERS[n].name.clone(), agent.MAKERS[n].says.clone()) } else { ("Other", "Any other address") }
+                let (name, says) = if n < agent.MAKERS.len() { (agent.MAKERS[n].name.clone(), agent.MAKERS[n].says.clone()) } else { ("其他", "填写任意兼容接口地址") }
                 v.col("m$n", ui.Box { w: px(each), h: px(MAKER_ROW), gap: 1.0, justify: .Center, pad: ui.Insets.xy(12.0, 0.0), style: v.style(ui.Style { radius: 8.0, bg: .Some(white(0.05)), hover_bg: .Some(white(0.1)), pressed_bg: .Some(white(0.14)) }) }) { v =>
                     v.on_click(.Settings(.Add(n)))
                     line(mut v, "n", name, .Fill, type_of(13.0, MEDIUM, TEXT))
                     line(mut v, "s", says, .Fill, type_of(12.0, REGULAR, FAINT))
                 }
-                v.describe_label("Add $name")
+                v.describe_label("添加 $name")
             }
         }
     }
@@ -107,21 +107,21 @@ fn env_words(e: FromEnv) -> str {
     let lone = if e.key && !e.has_key() { "SCARLET_AI_KEY is not used: SCARLET_AI_URL has to say which service it is for." } else { "" }
     if set.is_empty() { return lone }
     let last = set.len() - 1
-    let all = if last == 0 { set[0].clone() } else { "${std.text.join(set[0..last].to_vec(), ", ")} and ${set[last]}" }
-    "$all ${if last == 0 { "is" } else { "are" }} set. At every start ${if last == 0 { "it counts" } else { "they count" }} more than what is chosen here.${if lone.is_empty() { "" } else { " $lone" }}"
+    let all = if last == 0 { set[0].clone() } else { "${std.text.join(set[0..last].to_vec(), ", ")} 和 ${set[last]}" }
+    "环境变量 $all 已设置，每次启动时优先于此处所选服务。${if lone.is_empty() { "" } else { " 另：$lone" }}"
 }
 /// What the file with the settings holds that this version can't deal with.
 fn file_words(x: Settings) -> str {
-    if x.newer { return "A newer Scarlet wrote these settings. What you change here counts only until you close this window." }
+    if x.newer { return "这些设置由更新版本的 Scarlet 写入，你在此处的修改仅在本次窗口关闭前有效。" }
     match x.unread {
         0 => ""
         1 => "One service was set up in a way that this Scarlet can't read. It is left as it is."
-        n => "$n services were set up in a way that this Scarlet can't read. They are left as they are."
+        n => "$n 个服务配置了当前版本无法识别的参数，已保持原样未改动。"
     }
 }
 priv fn owned_row(mut v: ui.View<Msg>, look: Look, s: State, id: u64, to: agent.Service, nth: u64, fit: u64) {
     let on = if s.settings.guest.is_some() { id == 0 } else { id == s.settings.at }
-    let name = if id == 0 { "From the environment" } else { called(to) }
+    let name = if id == 0 { "来自环境变量" } else { called(to) }
     v.row("o$id", ui.Box { h: px(OWNED_ROW), gap: 4.0, align: .Center }) { v =>
         v.row("s", ui.Box { h: px(OWNED_ROW - 4.0), gap: 10.0, align: .Center, pad: ui.Insets.xy(10.0, 0.0), style: row_style(mut v, on) }) { v =>
             v.on_click(if id == 0 { .Nothing } else { .Settings(.Use(id)) })
@@ -130,7 +130,7 @@ priv fn owned_row(mut v: ui.View<Msg>, look: Look, s: State, id: u64, to: agent.
                 line(mut v, "n", name, .Fill, type_of(13.0, MEDIUM, TEXT))
                 line(mut v, "m", "${if to.model.is_empty() { "No model chosen: the first there is answers" } else { to.model }}${if id == 0 { " at ${agent.host_of(to.url)}" } else { "" }}", .Fill, type_of(12.0, REGULAR, FAINT))
             }
-            let state = if agent.is_here(to.url) { "On this computer" } else if to.keyed { "Has a key" } else { "No key yet" }
+            let state = if agent.is_here(to.url) { "本机运行" } else if to.keyed { "已配置密钥" } else { "尚未设置密钥" }
             word(mut v, "k", state, type_of(12.0, REGULAR, if to.keyed || agent.is_here(to.url) { FAINT } else { AMBER }))
         }
         let n = s.settings.mine.len()
@@ -140,14 +140,14 @@ priv fn owned_row(mut v: ui.View<Msg>, look: Look, s: State, id: u64, to: agent.
             v.on_key(.Up, ui.Mods {}, .Settings(if nth > s.settings.first { .To(service_id(s.settings.mine[nth - 1].id)) } else if nth > 0 { .Further(-1) } else { .To(service_id(id)) }))
         }
         chosen(mut v, on)
-        if id != 0 { icon(mut v, look, "e", .Pencil, "Change $name", .Settings(.Edit(id))) } else { v.spacer("e", px(28.0), px(28.0)) }
+        if id != 0 { icon(mut v, look, "e", .Pencil, "修改 $name", .Settings(.Edit(id))) } else { v.spacer("e", px(28.0), px(28.0)) }
     }
 }
 /// Which part of a long list is seen, and the way to the rest.
 priv fn further(mut v: ui.View<Msg>, look: Look, first: u64, fit: u64, all: u64) {
-    word(mut v, "part", "${first + 1} to ${std.num.min(first + fit, all)} of $all", type_of(12.0, REGULAR, FAINT))
-    icon(mut v, look, "up", .ChevronUp, "Further up", .Settings(.Further(-1)), 24.0, 12.0)
-    icon(mut v, look, "down", .ChevronDown, "Further down", .Settings(if first + fit < all { .Further(1) } else { .Further(0) }), 24.0, 12.0)
+    word(mut v, "part", "${first + 1} 至 ${std.num.min(first + fit, all)} / $all", type_of(12.0, REGULAR, FAINT))
+    icon(mut v, look, "up", .ChevronUp, "上移", .Settings(.Further(-1)), 24.0, 12.0)
+    icon(mut v, look, "down", .ChevronDown, "下移", .Settings(if first + fit < all { .Further(1) } else { .Further(0) }), 24.0, 12.0)
 }
 
 // One service
@@ -177,7 +177,7 @@ priv fn entry(mut v: ui.View<Msg>, look: Look, f: Setup, b: Blank, name: str, hi
                 v.on_key(.PageDown, ui.Mods {}, .Settings(.Move(8)))
                 v.on_key(.PageUp, ui.Mods {}, .Settings(.Move(-8)))
                 v.on_key(.Enter, ui.Mods {}, .Settings(if f.listing && !f.fits.is_empty() { .Take } else { .Test }))
-                icon(mut v, look, "list", if f.listing { .ChevronUp } else { .ChevronDown }, if f.listing { "Hide the models" } else { "Models there are" }, .Settings(.List), 26.0, 12.0)
+                icon(mut v, look, "list", if f.listing { .ChevronUp } else { .ChevronDown }, if f.listing { "收起模型列表" } else { "全部可用模型" }, .Settings(.List), 26.0, 12.0)
             } else { v.on_key(.Enter, ui.Mods {}, .Settings(.Test)) }
         }) { move x => .Settings(.Write(b, x)) }
     }
@@ -188,37 +188,37 @@ priv fn draw_setup(mut v: ui.View<Msg>, look: Look, s: State, f: Setup, w: f32, 
     let lack = s.holds_up(f)
     v.key(ch('s'), ui.Mods { cmd: true }, .Settings(.Save))
     v.key(.Enter, ui.Mods { cmd: true }, .Settings(.Save))
-    segments(mut v, "faces", [("Key and model", !f.more, .Settings(.More(false))), ("More", f.more, .Settings(.More(true)))])
+    segments(mut v, "faces", [("密钥与模型", !f.more, .Settings(.More(false))), ("更多选项", f.more, .Settings(.More(true)))])
     gap(mut v, "g", 12.0)
     v.col("form", ui.Box { h: .Fill, gap: 10.0 }) { v =>
         if f.more { draw_more(mut v, look, f) } else {
             let used: f32 = 44.0 + 42.0 + 68.0
             if maker.is_none() {
-                entry(mut v, look, f, .Url, "Address", "https://api.example.com/v1")
+                entry(mut v, look, f, .Url, "接口地址", "https://api.example.com/v1")
                 used += 68.0
             }
             if wants_key(f) || maker.is_none() {
                 draw_setup_key(mut v, look, s, f, maker, w)
                 used += 114.0
             }
-            entry(mut v, look, f, .Model, "Model", if maker.is_none() { "The model's name" } else { "The first there is" })
+            entry(mut v, look, f, .Model, "模型", if maker.is_none() { "模型名称" } else { "默认使用第一个" })
             if f.listing { draw_models(mut v, look, f, std.num.max(((h - used - 34.0) / MODEL_ROW).to_u64(), 2), w) } else if maker is .Some(m) { if !m.tip.is_empty() { lines(mut v, "tip", m.tip, type_of(12.5, REGULAR, FAINT)) } }
         }
     }
     if !f.listing { draw_trial(mut v, look, s, f) }
     gap(mut v, "g3", 10.0)
     v.row("deeds", ui.Box { h: px(32.0), gap: 8.0, align: .Center }) { v =>
-        if f.id != 0 { pill(mut v, look, "gone", "Remove", .Settings(.Drop(f.id)), .Some(.Trash)) }
+        if f.id != 0 { pill(mut v, look, "gone", "移除", .Settings(.Drop(f.id)), .Some(.Trash)) }
         // What is missing is said once something was begun.
         line(mut v, "lack", if f.id == 0 && f.url.is_empty() && f.model.is_empty() { "" } else { lack }, .Fill, type_of(12.5, REGULAR, AMBER))
-        pill(mut v, look, "back", "Cancel", .Settings(.Back))
-        pill(mut v, look, "yes", if f.id == 0 { "Save and use" } else { "Save" }, .Settings(.Save), .None, if lack.is_empty() { .Main } else { .Resting })
+        pill(mut v, look, "back", "取消", .Settings(.Back))
+        pill(mut v, look, "yes", if f.id == 0 { "保存并使用" } else { "保存" }, .Settings(.Save), .None, if lack.is_empty() { .Main } else { .Resting })
     }
 }
 priv fn draw_setup_key(mut v: ui.View<Msg>, look: Look, s: State, f: Setup, maker: Option<agent.Maker>, w: f32) {
     v.col("key", ui.Box { h: .Hug }) { v =>
-        named(mut v, "Key")
-        draw_dots(mut v, f.key, if f.there { "A key is there. Paste another one to change it." } else { "Paste the key here" }, w, f.at_key, f.at_key && s.lit && s.focused) { e => match e.kind {
+        named(mut v, "API 密钥")
+        draw_dots(mut v, f.key, if f.there { "A key is there. Paste another one to change it." } else { "在此粘贴密钥" }, w, f.at_key, f.at_key && s.lit && s.focused) { e => match e.kind {
             .Focus => .Send(.Settings(.AtKey(true)))
             .Blur => .Send(.Settings(.AtKey(false)))
             _ => key_input(e)
@@ -226,19 +226,19 @@ priv fn draw_setup_key(mut v: ui.View<Msg>, look: Look, s: State, f: Setup, make
         let page = if maker is .Some(m) { m.keys.clone() } else { "" }
         if !page.is_empty() || f.there { v.row("get", ui.Box { h: px(44.0), gap: 6.0, align: .Center }) { v =>
             if !page.is_empty() {
-                word(mut v, "a", "Make one at", type_of(12.5, REGULAR, FAINT))
+                word(mut v, "a", "前往获取密钥", type_of(12.5, REGULAR, FAINT))
                 word(mut v, "b", page, type_of(12.5, REGULAR, DIM))
-                copier(mut v, look, s, "copy", page, "Copy the address")
+                copier(mut v, look, s, "copy", page, "复制接口地址")
             }
             v.space()
-            if f.there { pill(mut v, look, "forget", "Forget the key", .Settings(.ForgetKey)) }
+            if f.there { pill(mut v, look, "forget", "清除已存密钥", .Settings(.ForgetKey)) }
         } }
     }
 }
 /// Puts `x` on the clipboard, and says so.
 priv fn copier(mut v: ui.View<Msg>, look: Look, s: State, key: str, x: str, label: str) {
     let done = s.settings.copied == x
-    icon(mut v, look, key, if done { .Check } else { .Copy }, if done { "Copied" } else { label.clone() }, .Settings(.Copy(x.clone())), 24.0, 13.0)
+    icon(mut v, look, key, if done { .Check } else { .Copy }, if done { "已复制" } else { label.clone() }, .Settings(.Copy(x.clone())), 24.0, 13.0)
 }
 
 /// The models there are, with the chosen line in the middle of a long list.
@@ -247,7 +247,7 @@ priv fn draw_models(mut v: ui.View<Msg>, look: Look, f: Setup, rows: u64, w: f32
     let seen = std.num.min(rows, n)
     let first = std.num.min(f.line - std.num.min(f.line, seen / 2), n - seen)
     let waits = f.trying != 0 && !f.whole
-    let told = if waits { "Asking for the models" } else if n == 0 { "No model has a name like that. It can be used all the same, if the service has it." } else if f.trial is .Some(t) { verdict(t, f.service()).what } else if n > seen { "${f.line + 1} of $n" } else { "" }
+    let told = if waits { "正在请求模型列表" } else if n == 0 { "No model has a name like that. It can be used all the same, if the service has it." } else if f.trial is .Some(t) { verdict(t, f.service()).what } else if n > seen { "${f.line + 1} / $n" } else { "" }
     v.col("list", ui.Box { h: .Hug, pad: ui.Insets.all(4.0), style: v.style(ui.Style { radius: 8.0, bg: .Some(white(0.05)) }) }) { v =>
         for i in first..first + seen {
             let k = f.known[f.fits[i]]
@@ -265,7 +265,7 @@ priv fn draw_models(mut v: ui.View<Msg>, look: Look, f: Setup, rows: u64, w: f32
     }
     v.on_input { move e => if e.kind is .Wheel { dy, .. } { .Send(.Settings(.Move(if dy > 0.0 { 2 } else { -2 }))) } else { .Pass } }
     // Whatever listens is a stop for the Tab key: this one goes through the list.
-    v.describe_label("The models there are")
+    v.describe_label("服务提供的模型")
     v.on_key(.Down, ui.Mods {}, .Settings(.Move(1)))
     v.on_key(.Up, ui.Mods {}, .Settings(.Move(-1)))
     if n > 0 { v.on_key(.Enter, ui.Mods {}, .Settings(.Take)) }
@@ -273,17 +273,17 @@ priv fn draw_models(mut v: ui.View<Msg>, look: Look, f: Setup, rows: u64, w: f32
 /// "reads 1M, $4 in, $20 out"
 fn facts_of(k: agent.Known) -> str {
     let out: Vec<str> = []
-    if k.room > 0 { out.push("reads ${tokens_said(k.room)}") }
-    if k.price.into > 0 || k.price.out > 0 { out.push("$$${agent.dollars(k.price.into)} in, $$${agent.dollars(k.price.out)} out") }
+    if k.room > 0 { out.push("可读上下文 ${tokens_said(k.room)}") }
+    if k.price.into > 0 || k.price.out > 0 { out.push("$$${agent.dollars(k.price.into)}，输出 $$${agent.dollars(k.price.out)}") }
     std.text.join(out, ", ")
 }
 
 priv fn draw_trial(mut v: ui.View<Msg>, look: Look, s: State, f: Setup) {
     let waits = f.trying != 0
     v.row("trial", ui.Box { h: px(54.0), gap: 12.0, align: .Center }) { v =>
-        pill(mut v, look, "test", "Test", .Settings(.Test), .None, if waits || f.lacks().is_some() { .Resting } else { .Plain })
+        pill(mut v, look, "test", "测试连接", .Settings(.Test), .None, if waits || f.lacks().is_some() { .Resting } else { .Plain })
         if waits {
-            line(mut v, "wait", if s.chat.busy { "The test begins when the agent is done answering" } else if f.sure && f.whole { "The models are there. Asking one small question" } else { "Asking for the models" }, .Fill, type_of(13.0, REGULAR, DIM))
+            line(mut v, "wait", if s.chat.busy { "智能体回答结束后自动开始测试" } else if f.sure && f.whole { "已获取模型列表，正在发送一条测试问题" } else { "正在请求模型列表" }, .Fill, type_of(13.0, REGULAR, DIM))
         } else if f.trial is .Some(t) {
             let x = verdict(t, f.service())
             sign(mut v, look, "i", if x.fine { .Check } else { .Warning }, 18.0, 16.0, if x.fine { ADDED } else { AMBER })
@@ -291,42 +291,42 @@ priv fn draw_trial(mut v: ui.View<Msg>, look: Look, s: State, f: Setup) {
                 line(mut v, "a", x.what, .Fill, type_of(13.0, HALF, TEXT))
                 if !x.why.is_empty() { lines(mut v, "b", x.why, type_of(12.0, REGULAR, DIM)) }
             }
-        } else { line(mut v, "say", "Asks one very small question, to see whether it answers and can use tools", .Fill, type_of(12.5, REGULAR, FAINT)) }
+        } else { line(mut v, "say", "发送一条极短的测试消息，验证能否正常回答和调用工具", .Fill, type_of(12.5, REGULAR, FAINT)) }
     }
     v.describe_live_polite()
 }
 
 /// The words for how hard a model shall think, with what the services call it.
-priv const HARD: [(str, str); 3] = [("Quick", "low"), ("Normal", "medium"), ("Thorough", "high")]
+priv const HARD: [(str, str); 3] = [("快速", "low"), ("标准", "medium"), ("深入", "high")]
 
 priv fn draw_more(mut v: ui.View<Msg>, look: Look, f: Setup) {
     v.row("who", ui.Box { h: .Hug, gap: 14.0 }) { v =>
-        entry(mut v, look, f, .Name, "Name", if f.url.is_empty() { "What you call it" } else { called(agent.Service { name: "", ..f.service() }) })
-        entry(mut v, look, f, .Url, "Address", "https://api.example.com/v1")
+        entry(mut v, look, f, .Name, "名称", if f.url.is_empty() { "自定义显示名称" } else { called(agent.Service { name: "", ..f.service() }) })
+        entry(mut v, look, f, .Url, "接口地址", "https://api.example.com/v1")
     }
     v.row("how", ui.Box { h: .Hug, gap: 14.0 }) { v =>
         v.col("wire", ui.Box { h: .Hug }) { v =>
-            named(mut v, "Format")
+            named(mut v, "接口格式")
             segments(mut v, "s", [("Chat", f.wire is .Chat, .Settings(.Speak(.Chat))), ("Messages", f.wire is .Messages, .Settings(.Speak(.Messages))), ("Responses", f.wire is .Responses, .Settings(.Speak(.Responses)))])
         }
         v.col("hard", ui.Box { h: .Hug }) { v =>
-            named(mut v, "Thinking")
-            let all: Vec<(str, bool, Msg)> = [("As for all", f.effort.is_empty(), .Settings(.Think("")))]
+            named(mut v, "思考中")
+            let all: Vec<(str, bool, Msg)> = [("跟随全局默认", f.effort.is_empty(), .Settings(.Think("")))]
             for (name, word_) in HARD { all.push((name.clone(), f.effort == word_, .Settings(.Think(word_.clone())))) }
             segments(mut v, "s", all)
         }
     }
     v.row("size", ui.Box { h: .Hug, gap: 14.0 }) { v =>
-        entry(mut v, look, f, .Room, "The model can read, in tokens", "Not known")
-        entry(mut v, look, f, .Most, "Longest reply, in tokens", "Not known")
+        entry(mut v, look, f, .Room, "上下文长度（tokens）", "未知")
+        entry(mut v, look, f, .Most, "最大回复长度（tokens）", "未知")
     }
     v.row("price", ui.Box { h: .Hug, gap: 14.0 }) { v =>
-        entry(mut v, look, f, .Into, "Reading", "Not known")
-        entry(mut v, look, f, .Cached, "From its memory", "Not known")
-        entry(mut v, look, f, .Written, "Into its memory", "Not known")
-        entry(mut v, look, f, .Out, "Writing", "Not known")
+        entry(mut v, look, f, .Into, "输入单价", "未知")
+        entry(mut v, look, f, .Cached, "缓存读取", "未知")
+        entry(mut v, look, f, .Written, "缓存写入", "未知")
+        entry(mut v, look, f, .Out, "输出单价", "未知")
     }
-    lines(mut v, "note", "Prices are dollars for a million tokens, from the services' own pages on ${agent.LOOKED_UP}. They only serve to show what a chat costs. Chat is the format that nearly all services speak.", type_of(12.0, REGULAR, FAINT))
+    lines(mut v, "note", "价格单位为美元/百万 tokens，数据来自各服务官网（更新于 ${agent.LOOKED_UP}），仅供预估对话费用参考。Chat 格式兼容市面上绝大多数服务。", type_of(12.0, REGULAR, FAINT))
 }
 
 // The agent, the editor, and about
@@ -348,7 +348,7 @@ priv fn allowed_rows(mut v: ui.View<Msg>, look: Look, s: State, all: Vec<str>, n
         for i in first..std.num.min(first + fit, all.len()) {
             v.row_ix(i, ui.Box { h: px(36.0), gap: 8.0, align: .Center, pad: ui.Insets { left: 10.0, top: 0.0, right: 4.0, bottom: 0.0 }, style: v.style(ui.Style { radius: 8.0, bg: .Some(white(0.04)) }) }) { v =>
                 line(mut v, "t", all[i], .Fill, type_of(12.5, MONO, TEXT))
-                icon(mut v, look, "x", .Close, "$what: ${all[i]}", .Settings(back(i)), 26.0, 12.0)
+                icon(mut v, look, "x", .Close, "$what 行：${all[i]}", .Settings(back(i)), 26.0, 12.0)
             }
             gap(mut v, "g$i", 4.0)
         }
@@ -361,63 +361,63 @@ priv fn allowed_rows(mut v: ui.View<Msg>, look: Look, s: State, all: Vec<str>, n
 
 priv fn draw_agent_settings(mut v: ui.View<Msg>, look: Look, s: State, h: f32) {
     let hard = s.settings.effort
-    named(mut v, "How hard it thinks")
-    segments(mut v, "hard", [("Quick", hard == "low", .Settings(.ThinkAll("low"))), ("Normal", hard.is_empty(), .Settings(.ThinkAll(""))), ("Thorough", hard == "high", .Settings(.ThinkAll("high")))])
+    named(mut v, "思考强度")
+    segments(mut v, "hard", [("快速", hard == "low", .Settings(.ThinkAll("low"))), ("标准", hard.is_empty(), .Settings(.ThinkAll(""))), ("深入", hard == "high", .Settings(.ThinkAll("high")))])
     gap(mut v, "g", 6.0)
     let to = s.in_use()
-    let says = match hard { "low" => "It answers sooner and costs less.", "high" => "It thinks longer before it answers, and costs more.", _ => "Each service decides by itself." }
+    let says = match hard { "low" => "回答更快，消耗更少。", "high" => "回答前思考更久，消耗也更高。", _ => "由各家服务自行决定。" }
     let deaf = !hard.is_empty() && !agent.takes_effort(to.url, to.model)
-    lines(mut v, "says", if deaf { "$says Nobody said that ${if to.model.is_empty() { "the model on this computer" } else { to.model }} can do that, so it isn't told." } else { says }, type_of(12.5, REGULAR, FAINT))
+    lines(mut v, "says", if deaf { "$says 尚不确定 ${if to.model.is_empty() { "本机模型" } else { to.model }} 是否支持该功能，因此未开启此项设置。" } else { says }, type_of(12.5, REGULAR, FAINT))
     gap(mut v, "g2", 18.0)
     if s.lore_allowed() is .Some(yes) {
-        named(mut v, "This project")
-        switch_row(mut v, "lore", "The agent follows the project's own instructions, as in AGENTS.md", yes, .Settings(.Lore(!yes)))
+        named(mut v, "当前项目")
+        switch_row(mut v, "lore", "智能体将遵循项目自带的指令文件（如 AGENTS.md）", yes, .Settings(.Lore(!yes)))
         gap(mut v, "g3", 18.0)
     }
     let guests = s.guests_let_in()
     let room = std.num.max(((h - if guests.is_empty() { 230.0f32 } else { 290.0 } - if s.lore_allowed().is_some() { 60.0f32 } else { 0.0 }) / 40.0).to_u64(), 2)
     let few = std.num.min(guests.len(), std.num.max(room / 2, 1))
-    named(mut v, "Commands that run in this project without a question")
+    named(mut v, "在当前项目中免确认直接运行的命令")
     let commands = s.allowed_commands()
-    v.col("commands", ui.Box { h: .Hug }) { v => allowed_rows(mut v, look, s, commands, if s.root.is_empty() { "No folder is open." } else { "None. Every command is shown to you first." }, std.num.max(room - few, 1), "Ask again for this command") { i => .Unallow(commands[i].clone()) } }
+    v.col("commands", ui.Box { h: .Hug }) { v => allowed_rows(mut v, look, s, commands, if s.root.is_empty() { "当前未打开文件夹。" } else { "暂无。每条命令执行前都会先给你确认。" }, std.num.max(room - few, 1), "改回每次询问确认") { i => .Unallow(commands[i].clone()) } }
     if guests.is_empty() { return }
     gap(mut v, "g4", 14.0)
-    named(mut v, "Other people's agents that may work in a folder")
+    named(mut v, "获准在文件夹中工作的外部智能体")
     let rows: Vec<str> = []
     for (_, name, root) in guests { rows.push("$name in $root") }
-    v.col("guests", ui.Box { h: .Hug }) { v => allowed_rows(mut v, look, s, rows, "", few, "Ask again before this one works there") { i => .Dismiss { who: guests[i].0.clone(), root: guests[i].2.clone() } } }
+    v.col("guests", ui.Box { h: .Hug }) { v => allowed_rows(mut v, look, s, rows, "", few, "撤销免确认授权") { i => .Dismiss { who: guests[i].0.clone(), root: guests[i].2.clone() } } }
 }
 
 priv fn draw_editor_settings(mut v: ui.View<Msg>, look: Look, s: State, h: f32) {
     let x = s.settings.start
-    named(mut v, "When Scarlet starts, it shows")
-    switch_row(mut v, "files", "Files", x.files, .Settings(.Start(AtStart { files: !x.files, ..x })))
-    switch_row(mut v, "agent", "Agent", x.agent, .Settings(.Start(AtStart { agent: !x.agent, ..x })))
-    switch_row(mut v, "shells", "Terminal", x.shells, .Settings(.Start(AtStart { shells: !x.shells, ..x })))
+    named(mut v, "启动 Scarlet 时默认显示")
+    switch_row(mut v, "个文件", "文件", x.files, .Settings(.Start(AtStart { files: !x.files, ..x })))
+    switch_row(mut v, "agent", "智能体", x.agent, .Settings(.Start(AtStart { agent: !x.agent, ..x })))
+    switch_row(mut v, "shells", "终端", x.shells, .Settings(.Start(AtStart { shells: !x.shells, ..x })))
     gap(mut v, "g", 18.0)
-    named(mut v, "Folders where language servers may run")
-    lines(mut v, "why", "A language server finds mistakes and definitions. It may run code of the project, so each folder is asked about once.", type_of(12.5, REGULAR, FAINT))
+    named(mut v, "允许运行语言服务器的文件夹")
+    lines(mut v, "why", "语言服务器用于查找语法错误和定义跳转，可能执行项目代码，因此每个文件夹首次使用时需征得同意。", type_of(12.5, REGULAR, FAINT))
     gap(mut v, "g2", 8.0)
-    allowed_rows(mut v, look, s, s.serve.trusted, "None so far.", std.num.max(((h - 280.0) / 40.0).to_u64(), 2), "No language servers in") { i => .Distrust(s.serve.trusted[i].clone()) }
+    allowed_rows(mut v, look, s, s.serve.trusted, "暂无记录。", std.num.max(((h - 280.0) / 40.0).to_u64(), 2), "没有语言服务器的目录") { i => .Distrust(s.serve.trusted[i].clone()) }
 }
 
 priv fn draw_about(mut v: ui.View<Msg>, look: Look, s: State) {
     title(mut v, "name", "Scarlet $VERSION", .Fill, EMPTY_PT)
     gap(mut v, "g", 4.0)
-    lines(mut v, "what", "A small, fast code editor with an agent that works on your project. It is open source, and everyone may help.", type_of(13.0, REGULAR, DIM))
+    lines(mut v, "what", "一款小巧快速的代码编辑器，内置协助处理项目的智能体。开源免费，欢迎共同改进。", type_of(13.0, REGULAR, DIM))
     gap(mut v, "g2", 16.0)
-    let rows: Vec<(str, str)> = [("Home page", HOME_PAGE)]
-    if !s.shelf.is_empty() { rows.push(("Settings, chats and agents are kept in", s.shelf.clone())) }
+    let rows: Vec<(str, str)> = [("项目主页", HOME_PAGE)]
+    if !s.shelf.is_empty() { rows.push(("设置、对话记录和自定义智能体保存在", s.shelf.clone())) }
     for i in 0..rows.len() {
         let (name, x) = rows[i].clone()
         named(mut v, name)
         v.row_ix(i, ui.Box { h: px(36.0), gap: 8.0, align: .Center, pad: ui.Insets { left: 10.0, top: 0.0, right: 4.0, bottom: 0.0 }, style: v.style(ui.Style { radius: 8.0, bg: .Some(white(0.04)) }) }) { v =>
             line(mut v, "t", x, .Fill, type_of(12.5, MONO, TEXT))
-            copier(mut v, look, s, "c", x, "Copy")
+            copier(mut v, look, s, "c", x, "复制")
         }
         gap(mut v, "g$name", 10.0)
     }
-    lines(mut v, "keys", if std.os.target() is .Windows | .Linux { "Keys are never in there. They are kept in ${store_name()}." } else { "Keys are never in there. On this system they are forgotten when Scarlet closes." }, type_of(12.5, REGULAR, FAINT))
+    lines(mut v, "keys", if std.os.target() is .Windows | .Linux { "配置目录中绝不保存密钥，密钥统一保存在 ${store_name()}." } else { "Keys are never in there. On this system they are forgotten when Scarlet closes." }, type_of(12.5, REGULAR, FAINT))
 }
 
 /// The menu in the panel: the models of the service that answers, then the other services, and the way to the settings.
@@ -427,10 +427,10 @@ fn model_choices(s: State) -> Vec<Choice> {
     for x in s.settings.mine { if x.id != s.settings.at || s.settings.guest.is_some() { others.push(x.clone()) } }
     let most = std.num.max(((s.h - 80.0) / 30.0).to_u64(), 4) - 2
     others.truncate(most / 2)
-    if s.chat.models.is_empty() { out.push(Choice { label: if s.settings.why.is_empty() { "Looking for models" } else { s.settings.why.clone() }, msg: .Close, quiet: true }) }
+    if s.chat.models.is_empty() { out.push(Choice { label: if s.settings.why.is_empty() { "正在获取模型列表" } else { s.settings.why.clone() }, msg: .Close, quiet: true }) }
     for m in s.chat.models { if out.len() + others.len() < most { out.push(Choice { label: m.clone(), msg: .Chat(.Model(m.clone())), sign: if m == s.model() { .Some(.Check) } else { .None } }) } }
-    if s.chat.models.len() > out.len() && s.owned(s.settings.at).is_some() && s.settings.guest.is_none() { out.push(Choice { label: "All ${s.chat.models.len()} models", msg: .Settings(.Browse), sign: .Some(.Search) }) }
+    if s.chat.models.len() > out.len() && s.owned(s.settings.at).is_some() && s.settings.guest.is_none() { out.push(Choice { label: "全部 ${s.chat.models.len()} 个模型", msg: .Settings(.Browse), sign: .Some(.Search) }) }
     for i in 0..others.len() { out.push(Choice { label: called(others[i].to), msg: .Settings(.Use(others[i].id)), line: i == 0 }) }
-    out.push(Choice { label: "Settings", msg: .Settings(.Open), sign: .Some(.Settings), line: true })
+    out.push(Choice { label: "设置", msg: .Settings(.Open), sign: .Some(.Settings), line: true })
     out
 }

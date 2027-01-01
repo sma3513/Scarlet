@@ -53,79 +53,79 @@ pub struct Command { pub name: str, pub msg: Msg }
 
 pub fn commands(s: State) -> Vec<Command> {
     let out: Vec<Command> = [
-        Command { name: "Go to file", msg: .Pick(.Open(.Files)) }
-        Command { name: "Search in project", msg: .Pick(.Open(.Words)) }
-        Command { name: "Open folder", msg: .Files(.Choose) }
-        Command { name: "New file", msg: .Files(.New { dir: s.here(), folder: false }) }
-        Command { name: "New folder", msg: .Files(.New { dir: s.here(), folder: true }) }
-        Command { name: if s.files.shown { "Hide the files" } else { "Show the files" }, msg: .Toggle(.Files) }
-        Command { name: if s.agent.shown { "Hide the agent" } else { "Show the agent" }, msg: .Toggle(.Agent) }
-        Command { name: if s.shells.shown { "Hide the terminals" } else { "Show the terminals" }, msg: .Shell(.Turn) }
-        Command { name: "New terminal", msg: .Shell(.New) }
-        Command { name: "Ask the agent", msg: .Chat(.Go) }
-        Command { name: "New chat", msg: .Chat(.New) }
-        Command { name: "See what is sent", msg: .Chat(.Show) }
-        Command { name: "Choose who answers", msg: .Crew(.Menu) }
-        Command { name: "Choose the model", msg: .Chat(.Models) }
-        Command { name: "Earlier chats", msg: .MenuOpen { x: s.w, y: 40.0, of: .Talks } }
-        Command { name: "Choose the model that checks", msg: .Team(.Checkers) }
-        Command { name: "New agent", msg: .Crew(.New) }
-        Command { name: "Set the key", msg: .Key(.Open) }
-        Command { name: "Settings", msg: .Settings(.Open) }
-        Command { name: "Quit", msg: .Files(.Leave) }
+        Command { name: "跳转到文件", msg: .Pick(.Open(.Files)) }
+        Command { name: "在项目内搜索", msg: .Pick(.Open(.Words)) }
+        Command { name: "打开文件夹", msg: .Files(.Choose) }
+        Command { name: "新建文件", msg: .Files(.New { dir: s.here(), folder: false }) }
+        Command { name: "新建文件夹", msg: .Files(.New { dir: s.here(), folder: true }) }
+        Command { name: if s.files.shown { "隐藏文件栏" } else { "显示文件栏" }, msg: .Toggle(.Files) }
+        Command { name: if s.agent.shown { "隐藏智能体面板" } else { "显示智能体面板" }, msg: .Toggle(.Agent) }
+        Command { name: if s.shells.shown { "隐藏终端面板" } else { "显示终端面板" }, msg: .Shell(.Turn) }
+        Command { name: "新建终端", msg: .Shell(.New) }
+        Command { name: "询问智能体", msg: .Chat(.Go) }
+        Command { name: "新对话", msg: .Chat(.New) }
+        Command { name: "查看发送内容", msg: .Chat(.Show) }
+        Command { name: "选择谁来回答", msg: .Crew(.Menu) }
+        Command { name: "选择使用的模型", msg: .Chat(.Models) }
+        Command { name: "历史对话", msg: .MenuOpen { x: s.w, y: 40.0, of: .Talks } }
+        Command { name: "选择负责检查问题的模型", msg: .Team(.Checkers) }
+        Command { name: "新建智能体", msg: .Crew(.New) }
+        Command { name: "设置密钥", msg: .Key(.Open) }
+        Command { name: "设置", msg: .Settings(.Open) }
+        Command { name: "退出", msg: .Files(.Leave) }
     ]
-    if s.lore_allowed() is .Some(yes) { out.push(Command { name: if yes { "Don't follow this project's instructions" } else { "Follow this project's instructions" }, msg: .Guest(.Lore(!yes)) }) }
+    if s.lore_allowed() is .Some(yes) { out.push(Command { name: if yes { "不遵循本项目的指令文件" } else { "遵循本项目的指令文件" }, msg: .Guest(.Lore(!yes)) }) }
     for x in s.guest_commands() { out.push(x.clone()) }
-    if !s.has_guest() { out.push(Command { name: if s.team.plan { "Don't plan first" } else { "Plan first" }, msg: .Team(.Plan) }) }
-    if s.who() is .Some(p) { if !p.project { out.push(Command { name: "Edit ${p.name}", msg: .Crew(.Edit(p.id)) }) } }
+    if !s.has_guest() { out.push(Command { name: if s.team.plan { "直接执行（不先出方案）" } else { "先出方案" }, msg: .Team(.Plan) }) }
+    if s.who() is .Some(p) { if !p.project { out.push(Command { name: "编辑 ${p.name}", msg: .Crew(.Edit(p.id)) }) } }
     let (changed, _, _) = s.changes()
     if s.shells.shown && s.has_shell() {
-        out.push(Command { name: "Clear the terminal", msg: .Shell(.Clear) })
-        out.push(Command { name: "End this terminal", msg: .Shell(.EndHere) })
+        out.push(Command { name: "清空终端屏幕", msg: .Shell(.Clear) })
+        out.push(Command { name: "关闭此终端", msg: .Shell(.EndHere) })
     }
     if s.git.now.is_some() {
-        out.push(Command { name: if s.git.shown && s.files.shown { "Back to the files" } else { "List the changes" }, msg: .Git(.Show) })
-        out.push(Command { name: "Stage all changes", msg: .Git(.PutAll(true)) })
-        out.push(Command { name: "Unstage all changes", msg: .Git(.PutAll(false)) })
-        if s.can_commit() { out.push(Command { name: "Commit", msg: .Git(.Commit) }) }
+        out.push(Command { name: if s.git.shown && s.files.shown { "返回文件列表" } else { "查看改动列表" }, msg: .Git(.Show) })
+        out.push(Command { name: "暂存全部改动", msg: .Git(.PutAll(true)) })
+        out.push(Command { name: "取消暂存全部改动", msg: .Git(.PutAll(false)) })
+        if s.can_commit() { out.push(Command { name: "提交", msg: .Git(.Commit) }) }
         if s.has_tab() { if !s.tabs[s.at].marks.is_empty() {
-            out.push(Command { name: if s.tabs[s.at].compared { "Hide what changed" } else { "Show what changed" }, msg: .Git(.Compare) })
-            if changed == 0 { for (name, way) in [("Next change", Way.Ahead), ("Previous change", Way.Back)] { out.push(Command { name: name.clone(), msg: .Review(.Go(way)) }) } }
+            out.push(Command { name: if s.tabs[s.at].compared { "隐藏改动对比" } else { "显示改动对比" }, msg: .Git(.Compare) })
+            if changed == 0 { for (name, way) in [("下一处改动", Way.Ahead), ("上一处改动", Way.Back)] { out.push(Command { name: name.clone(), msg: .Review(.Go(way)) }) } }
         } }
     }
     for x in s.listed_ways() { out.push(Command { name: x.name.clone(), msg: x.msg.clone() }) }
-    if s.chat.busy { out.push(Command { name: "Stop the reply", msg: .Chat(.Stop) }) }
-    if s.has_tab() && !s.root.is_empty() { out.push(Command { name: "Check this file", msg: .Team(.Check(.File)) }) }
-    if s.git.now.is_some() { out.push(Command { name: "Check my changes since the last commit", msg: .Team(.Check(.Commit)) }) }
-    if changed > 0 { out.push(Command { name: "Check the changes", msg: .Team(.Check(.Changes)) }) }
+    if s.chat.busy { out.push(Command { name: "停止正在生成的回复", msg: .Chat(.Stop) }) }
+    if s.has_tab() && !s.root.is_empty() { out.push(Command { name: "检查当前文件的问题", msg: .Team(.Check(.File)) }) }
+    if s.git.now.is_some() { out.push(Command { name: "检查上次提交以来的代码改动", msg: .Team(.Check(.Commit)) }) }
+    if changed > 0 { out.push(Command { name: "审查当前改动", msg: .Team(.Check(.Changes)) }) }
     for x in s.team_commands() { out.push(x.clone()) }
     if changed > 0 {
-        for (name, msg) in [("Next change", ReviewMsg.Go(.Ahead)), ("Previous change", ReviewMsg.Go(.Back)), (if s.to_go().is_empty() { "Accept all changes" } else { "Accept all changes and delete ${agent.count_of(s.to_go().len(), "file")}" }, ReviewMsg.All(true)), ("Reject all changes", ReviewMsg.All(false))] { out.push(Command { name: name.clone(), msg: .Review(msg) }) }
+        for (name, msg) in [("下一处改动", ReviewMsg.Go(.Ahead)), ("上一处改动", ReviewMsg.Go(.Back)), (if s.to_go().is_empty() { "接受全部改动" } else { "接受全部改动并删除 ${agent.count_of(s.to_go().len(), "个文件")}" }, ReviewMsg.All(true)), ("拒绝全部改动", ReviewMsg.All(false))] { out.push(Command { name: name.clone(), msg: .Review(msg) }) }
         if s.has_tab() { if !s.tabs[s.at].blocks.is_empty() {
             let id = s.tabs[s.at].id
-            for (name, msg) in [("Accept this change", ReviewMsg.Here(true)), ("Reject this change", ReviewMsg.Here(false)), ("Accept all in this file", ReviewMsg.File { id, yes: true }), ("Reject all in this file", ReviewMsg.File { id, yes: false })] { out.push(Command { name: name.clone(), msg: .Review(msg) }) }
+            for (name, msg) in [("接受这处改动", ReviewMsg.Here(true)), ("拒绝这处改动", ReviewMsg.Here(false)), ("接受此文件全部改动", ReviewMsg.File { id, yes: true }), ("拒绝此文件全部改动", ReviewMsg.File { id, yes: false })] { out.push(Command { name: name.clone(), msg: .Review(msg) }) }
         } else if s.tabs[s.at].is_proposed() {
             let t = s.tabs[s.at]
-            let (yes, no) = match t.fate { .Goes => ("Delete the file", "Keep the file"), .Moves(_) => ("Rename as proposed", "Don't rename"), _ => ("Accept the new file", "Reject the new file") }
+            let (yes, no) = match t.fate { .Goes => ("删除文件", "保留文件"), .Moves(_) => ("Rename as proposed", "不重命名"), _ => ("Accept the new file", "Reject the new file") }
             for (name, y) in [(yes, true), (no, false)] { out.push(Command { name: name.clone(), msg: .Review(.File { id: t.id, yes: y }) }) }
         } }
     }
     if s.server_here() is .Some(k) {
         let x = s.serve.all[k].stand
-        if able(x).is_some() { for (name, msg) in [("Go to definition", ServeMsg.Go), ("What is this?", ServeMsg.Say), ("Offer what fits here", ServeMsg.Offer), ("Format this file", ServeMsg.Form)] { out.push(Command { name: name.clone(), msg: .Serve(msg.clone()) }) } }
+        if able(x).is_some() { for (name, msg) in [("跳转到定义", ServeMsg.Go), ("这是什么？", ServeMsg.Say), ("补全此处合适的代码", ServeMsg.Offer), ("格式化此文件", ServeMsg.Form)] { out.push(Command { name: name.clone(), msg: .Serve(msg.clone()) }) } }
         let l = project.lang_name(LANGS[k])
-        if is_up(x) { out.push(Command { name: "Stop the server for $l", msg: .Serve(.Stop) }) } else if x is .Missing { out.push(Command { name: "Look again for a server for $l", msg: .Serve(.Again) }) } else { out.push(Command { name: "Start the server for $l", msg: .Serve(.Start) }) }
-        if !s.tabs[s.at].faults.is_empty() { for (name, way) in [("Next problem", Way.Ahead), ("Previous problem", Way.Back)] { out.push(Command { name: name.clone(), msg: .Serve(.Fault(way)) }) } }
+        if is_up(x) { out.push(Command { name: "停止 $l", msg: .Serve(.Stop) }) } else if x is .Missing { out.push(Command { name: "重新查找 $l", msg: .Serve(.Again) }) } else { out.push(Command { name: "启动 $l", msg: .Serve(.Start) }) }
+        if !s.tabs[s.at].faults.is_empty() { for (name, way) in [("下一个问题", Way.Ahead), ("上一个问题", Way.Back)] { out.push(Command { name: name.clone(), msg: .Serve(.Fault(way)) }) } }
     }
     if s.has_tab() {
-        out.push(Command { name: "Change these lines", msg: .Quick(.Open) })
+        out.push(Command { name: "修改选中代码行", msg: .Quick(.Open) })
         for (name, msg) in [
-            ("Save", Msg.Files(.Save)), ("Save all", Msg.Files(.SaveAll)), ("Close tab", Msg.Files(.CloseHere)), ("Next tab", Msg.Files(.Turn(.Ahead))), ("Previous tab", Msg.Files(.Turn(.Back)))
-            ("Find in file", Msg.FindOpen), ("Undo", Msg.Undo), ("Redo", Msg.Redo), ("Cut", Msg.Cut), ("Copy", Msg.Copy), ("Paste", Msg.Paste), ("Choose all", Msg.All), ("Comment lines", Msg.Comment)
+            ("保存", Msg.Files(.Save)), ("全部保存", Msg.Files(.SaveAll)), ("关闭标签页", Msg.Files(.CloseHere)), ("下一个标签页", Msg.Files(.Turn(.Ahead))), ("上一个标签页", Msg.Files(.Turn(.Back)))
+            ("在文件中查找", Msg.FindOpen), ("撤销", Msg.Undo), ("重做", Msg.Redo), ("剪切", Msg.Cut), ("复制", Msg.Copy), ("粘贴", Msg.Paste), ("全选", Msg.All), ("注释/取消注释选中行", Msg.Comment)
         ] { out.push(Command { name: name.clone(), msg: msg.clone() }) }
         if project.rel_of(s.root, s.tabs[s.at].path) is .Some(rel) {
-            out.push(Command { name: "Rename this file", msg: .Files(.Rename(rel.clone())) })
-            out.push(Command { name: "Delete this file", msg: .Files(.Delete(rel)) })
+            out.push(Command { name: "重命名当前文件", msg: .Files(.Rename(rel.clone())) })
+            out.push(Command { name: "删除当前文件", msg: .Files(.Delete(rel)) })
         }
     }
     out
@@ -134,47 +134,47 @@ pub fn commands(s: State) -> Vec<Command> {
 /// The keys that do the same, for tooltips, menus and the picker.
 pub fn key_of(name: str) -> str {
     match name {
-        "Hide the files" | "Show the files" => "Ctrl+B"
-        "Hide the agent" | "Show the agent" => "Ctrl+Alt+B"
-        "Ask the agent" => "Ctrl+L"
-        "Settings" => "Ctrl+,"
-        "Plan first" | "Don't plan first" => "Shift+Tab"
-        "Hide the terminals" | "Show the terminals" => "Ctrl+`"
-        "New terminal" => "Ctrl+Shift+`"
-        "List the changes" | "Back to the files" => "Ctrl+Shift+G"
-        "Show what changed" | "Hide what changed" => "Ctrl+Alt+G"
-        "Change these lines" => "Ctrl+K"
-        "Next change" => "F7"
-        "Previous change" => "Shift+F7"
-        "Accept this change" => "Ctrl+Alt+Y"
-        "Reject this change" => "Ctrl+Alt+N"
-        "Next problem" => "F8"
-        "Previous problem" => "Shift+F8"
-        "Go to definition" => "F12"
-        "What is this?" => "Ctrl+Alt+H"
-        "Offer what fits here" => "Ctrl+Space"
-        "Format this file" => "Ctrl+Alt+F"
-        "Go to file" => "Ctrl+P"
-        "Commands" => "Ctrl+Shift+P"
-        "Search in project" => "Ctrl+Shift+F"
-        "Open folder" => "Ctrl+O"
-        "New file" => "Ctrl+N"
-        "Save" => "Ctrl+S"
-        "Save all" => "Ctrl+Shift+S"
-        "Close tab" => "Ctrl+W"
-        "Next tab" => "Ctrl+Tab"
-        "Previous tab" => "Ctrl+Shift+Tab"
-        "Find in file" => "Ctrl+F"
-        "Undo" => "Ctrl+Z"
-        "Redo" => "Ctrl+Y"
-        "Cut" => "Ctrl+X"
-        "Copy" => "Ctrl+C"
-        "Paste" => "Ctrl+V"
-        "Choose all" => "Ctrl+A"
-        "Comment lines" => "Ctrl+/"
-        "Send" => "Enter"
-        "Next" => "F3"
-        "Previous" => "Shift+F3"
+        "隐藏文件栏" | "显示文件栏" => "Ctrl+B"
+        "隐藏智能体面板" | "显示智能体面板" => "Ctrl+Alt+B"
+        "询问智能体" => "Ctrl+L"
+        "设置" => "Ctrl+,"
+        "先出方案" | "直接执行（不先出方案）" => "Shift+Tab"
+        "隐藏终端面板" | "显示终端面板" => "Ctrl+`"
+        "新建终端" => "Ctrl+Shift+`"
+        "查看改动列表" | "返回文件列表" => "Ctrl+Shift+G"
+        "显示改动对比" | "隐藏改动对比" => "Ctrl+Alt+G"
+        "修改选中代码行" => "Ctrl+K"
+        "下一处改动" => "F7"
+        "上一处改动" => "Shift+F7"
+        "接受这处改动" => "Ctrl+Alt+Y"
+        "拒绝这处改动" => "Ctrl+Alt+N"
+        "下一个问题" => "F8"
+        "上一个问题" => "Shift+F8"
+        "跳转到定义" => "F12"
+        "这是什么？" => "Ctrl+Alt+H"
+        "补全此处合适的代码" => "Ctrl+Space"
+        "格式化此文件" => "Ctrl+Alt+F"
+        "跳转到文件" => "Ctrl+P"
+        "命令面板" => "Ctrl+Shift+P"
+        "在项目内搜索" => "Ctrl+Shift+F"
+        "打开文件夹" => "Ctrl+O"
+        "新建文件" => "Ctrl+N"
+        "保存" => "Ctrl+S"
+        "全部保存" => "Ctrl+Shift+S"
+        "关闭标签页" => "Ctrl+W"
+        "下一个标签页" => "Ctrl+Tab"
+        "上一个标签页" => "Ctrl+Shift+Tab"
+        "在文件中查找" => "Ctrl+F"
+        "撤销" => "Ctrl+Z"
+        "重做" => "Ctrl+Y"
+        "剪切" => "Ctrl+X"
+        "复制" => "Ctrl+C"
+        "粘贴" => "Ctrl+V"
+        "全选" => "Ctrl+A"
+        "注释/取消注释选中行" => "Ctrl+/"
+        "发送" => "Enter"
+        "下一个" => "F3"
+        "上一个" => "Shift+F3"
         _ => ""
     }
 }

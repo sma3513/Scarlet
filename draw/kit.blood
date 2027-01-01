@@ -183,7 +183,7 @@ fn float(mut v: ui.View<Msg>, key: str, x: f32, y: f32, w: f32, h: f32, body: (m
 fn behind(mut v: ui.View<Msg>, dark: f32, key: str = "behind", on: bool = true) {
     v.col(key, ui.Box { h: .Fill, style: v.style(ui.Style { overlay: true, bg: .Some(ink(0x050304, dark)) }) }) { v =>
         if !on { return }
-        unseen(mut v, "b", "Close", ui.Style { bg: .Some(clear()), hover_bg: .Some(clear()), pressed_bg: .Some(clear()) }, .Close)
+        unseen(mut v, "b", "关闭", ui.Style { bg: .Some(clear()), hover_bg: .Some(clear()), pressed_bg: .Some(clear()) }, .Close)
         v.key(.Escape, ui.Mods {}, .Close)
     }
 }

@@ -14,19 +14,19 @@ fn draw_shells(mut v: ui.View<Msg>, look: Look, s: State) {
                     v.on_click(.Shell(.Show(x.id)))
                     sign(mut v, look, "i", if x.over { .Warning } else { .Terminal }, 16.0, 14.0, if x.over { AMBER } else if on { TEXT } else { FAINT })
                     word(mut v, "n", if s.shells.all.len() > 1 { "${x.name} ${x.id}" } else { x.name }, type_of(12.5, if on { MEDIUM } else { REGULAR }, if on { TEXT } else { DIM }))
-                    icon(mut v, look, "c", .Close, "End this terminal", .Shell(.End(x.id)), 22.0, 11.0)
+                    icon(mut v, look, "c", .Close, "关闭此终端", .Shell(.End(x.id)), 22.0, 11.0)
                 }
             }
-            icon(mut v, look, "new", .Plus, "New terminal", .Shell(.New), 26.0, 14.0)
+            icon(mut v, look, "new", .Plus, "新建终端", .Shell(.New), 26.0, 14.0)
             v.space()
-            icon(mut v, look, "hide", .ChevronDown, "Hide the terminals", .Shell(.Turn), 26.0, 13.0)
+            icon(mut v, look, "hide", .ChevronDown, "隐藏终端面板", .Shell(.Turn), 26.0, 13.0)
         }
         v.stack("screen", ui.Box { h: .Fill, style: v.style(ui.Style { clip_children: true }) }) { v =>
             if !s.has_shell() { return }
             let x = s.shells.all[s.shells.at]
             ui.terminal.view_pane(x.pane, mut v)
             if x.pane.overlay is .Find(f) { own_sign(mut v, look, s.mid_w(), f.query.len()) }
-            unseen(mut v, "keys", "Terminal ${x.name}", ui.Style { bg: .Some(clear()), hover_bg: .Some(clear()), pressed_bg: .Some(clear()) }, .Focus)
+            unseen(mut v, "keys", "终端 ${x.name}", ui.Style { bg: .Some(clear()), hover_bg: .Some(clear()), pressed_bg: .Some(clear()) }, .Focus)
             // Only somebody who holds a button, or a program that asked for it, wants to know every move.
             let follows = !(x.pane.drag is .None) || !(x.pane.term.modes().mouse_tracking is .None)
             v.on_input { move e => shell_input(e, follows) }

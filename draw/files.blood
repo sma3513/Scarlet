@@ -2,17 +2,17 @@
 namespace scarlet
 
 fn draw_files(mut v: ui.View<Msg>, look: Look, s: State, w: f32) {
-    v.col("files", ui.Box { w: px(w), h: .Fill, style: v.style(ui.Style { clip_children: true }) }) { v =>
+    v.col("个文件", ui.Box { w: px(w), h: .Fill, style: v.style(ui.Style { clip_children: true }) }) { v =>
         v.row("head", ui.Box { h: px(TABS_H), gap: 2.0, align: .Center, pad: ui.Insets { left: 18.0, top: 0.0, right: 8.0, bottom: 0.0 } }) { v =>
             let listed = s.git.shown
-            title(mut v, "t", if listed { "Changes" } else if s.folder.is_empty() { "Scarlet" } else { s.folder }, .Fill)
-            if s.git.now.is_some() { icon(mut v, look, "git", .Branch, if listed { "Back to the files" } else { "List the changes" }, .Git(.Show), 28.0, 16.0, listed) }
+            title(mut v, "t", if listed { "改动" } else if s.folder.is_empty() { "Scarlet" } else { s.folder }, .Fill)
+            if s.git.now.is_some() { icon(mut v, look, "git", .Branch, if listed { "返回文件列表" } else { "查看改动列表" }, .Git(.Show), 28.0, 16.0, listed) }
             if listed { return }
-            if !s.folder.is_empty() { icon(mut v, look, "new", .Plus, "New file", .Files(.New { dir: s.here(), folder: false })) }
-            icon(mut v, look, "open", .FolderOpen, "Open folder", .Files(.Choose))
+            if !s.folder.is_empty() { icon(mut v, look, "new", .Plus, "新建文件", .Files(.New { dir: s.here(), folder: false })) }
+            icon(mut v, look, "open", .FolderOpen, "打开文件夹", .Files(.Choose))
         }
         if s.folder.is_empty() {
-            empty(mut v, look, "none", w, .FolderOpen, "No folder open", "Its files will be listed here.") { _v => }
+            empty(mut v, look, "none", w, .FolderOpen, "尚未打开文件夹", "打开文件夹后，文件会显示在这里。") { _v => }
             return
         }
         if s.git.shown {
@@ -49,7 +49,7 @@ priv fn draw_row(mut v: ui.View<Msg>, look: Look, s: State, r: project.Row, i: u
         if kind is .Some(k) { draw_kind(mut v, look, k, r.dir) }
     }
     v.describe_label(r.name)
-    let state = if s.git.kinds.get_cloned(r.rel) is .Some(k) { say_kind(k) } else if r.ignored { "left out by Git" } else { "" }
+    let state = if s.git.kinds.get_cloned(r.rel) is .Some(k) { say_kind(k) } else if r.ignored { "被 Git 忽略" } else { "" }
     v.describe((if on { ui.SELECTED } else { ui.SELECTABLE }) | (if r.dir && r.open { ui.EXPANDED } else { 0u8 }), if r.dir { "${if r.open { "open folder" } else { "folder" }}${if state.is_empty() { "" } else { ", $state" }}" } else { state })
     let (rel, dir) = (r.rel.clone(), r.dir)
     v.on_input { move e => if e.kind is .Down { button: .Right, .. } { .Send(.MenuOpen { x: e.rect.x + e.x, y: e.rect.y + e.y, of: .Row { rel: rel.clone(), dir } }) } else { .Pass } }
@@ -59,7 +59,7 @@ const NAMING_H: f32 = 62.0
 
 /// The name of something new, or another name.
 priv fn draw_naming(mut v: ui.View<Msg>, look: Look, n: Naming) {
-    let what = if !n.was.is_empty() { "Rename ${project.name_of(n.was)}" } else if n.folder { "New folder" } else { "New file" }
+    let what = if !n.was.is_empty() { "Rename ${project.name_of(n.was)}" } else if n.folder { "新建文件夹" } else { "新建文件" }
     v.col("naming", ui.Box { h: px(NAMING_H), gap: 4.0, pad: ui.Insets { left: 12.0, top: 0.0, right: 12.0, bottom: 6.0 } }) { v =>
         line(mut v, "t", if n.dir.is_empty() || !n.was.is_empty() { what } else { "$what in ${n.dir}" }, .Fill, type_of(12.0, MEDIUM, FAINT))
         field(mut v, look, "q", what, n.text, .Some(if n.folder { .Folder } else { .File }), { mut v =>

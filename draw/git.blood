@@ -45,7 +45,7 @@ fn draw_branch(mut v: ui.View<Msg>, look: Look, s: State) {
         let n = r.changes.len() + r.more
         if n > 0 { word(mut v, "c", "$n", type_of(12.0, REGULAR, FAINT)) }
     }
-    tip(mut v, if clash { "Conflicts to settle" } else if s.git.shown && s.files.shown { "Back to the files" } else { "List the changes" }, hot)
+    tip(mut v, if clash { "待解决的冲突" } else if s.git.shown && s.files.shown { "返回文件列表" } else { "查看改动列表" }, hot)
 }
 /// How many lines of the open file are new and gone. It shows them.
 fn draw_marked(mut v: ui.View<Msg>, t: Tab) {
@@ -56,9 +56,9 @@ fn draw_marked(mut v: ui.View<Msg>, t: Tab) {
         v.on_click(.Git(.Compare))
         draw_counts(mut v, more, less, 12.0)
     }
-    v.describe_label(if t.compared { "Hide what changed" } else { "Show what changed" })
+    v.describe_label(if t.compared { "隐藏改动对比" } else { "显示改动对比" })
     holds(mut v, say_counts(more, less))
-    tip(mut v, if t.compared { "Hide what changed" } else { "Show what changed" }, hot)
+    tip(mut v, if t.compared { "隐藏改动对比" } else { "显示改动对比" }, hot)
 }
 
 /// Beside the numbers: green for new lines, amber for changed ones, and a red minus where lines are gone.
@@ -84,7 +84,7 @@ fn draw_listed(mut v: ui.View<Msg>, look: Look, s: State) {
     draw_commit(mut v, look, s, r)
     let rows = s.git_rows()
     if rows.is_empty() {
-        empty(mut v, look, "none", s.width_of(.Files), .Check, "Nothing changed", "All files are as they were at the last commit.") { _v => }
+        empty(mut v, look, "none", s.width_of(.Files), .Check, "暂无改动", "所有文件与上次提交保持一致。") { _v => }
         return
     }
     let room = std.f32.max(s.h - TABS_H - COMMIT_H - 8.0, TREE_ROW)
@@ -107,9 +107,9 @@ priv fn draw_commit(mut v: ui.View<Msg>, look: Look, s: State, r: project.RepoSt
     let n: u64 = 0
     for x in r.changes { if x.staged.is_some() { n += 1 } }
     v.col("commit", ui.Box { h: px(COMMIT_H), gap: 8.0, pad: ui.Insets { left: 12.0, top: 0.0, right: 12.0, bottom: 10.0 } }) { v =>
-        field(mut v, look, "q", "What is this change?", s.git.message, .None, { mut v => v.on_key(.Enter, ui.Mods {}, .Git(.Commit)) }) { move t => .Git(.Message(t)) }
+        field(mut v, look, "q", "填写本次提交说明", s.git.message, .None, { mut v => v.on_key(.Enter, ui.Mods {}, .Git(.Commit)) }) { move t => .Git(.Message(t)) }
         v.row("b", ui.Box { h: px(32.0), gap: 8.0, align: .Center }) { v =>
-            let label = if !s.git.busy.is_empty() { s.git.busy.clone() } else if n == 0 { "Commit" } else if n == 1 { "Commit 1 file" } else { "Commit $n files" }
+            let label = if !s.git.busy.is_empty() { s.git.busy.clone() } else if n == 0 { "提交" } else if n == 1 { "Commit 1 file" } else { "Commit $n 个文件" }
             pill(mut v, look, "go", label, .Git(.Commit), .Some(.Check), if s.can_commit() { .Main } else { .Resting })
             // Why it can't be pressed.
             let why = if !s.git.busy.is_empty() { "" } else if r.changes.any({ x => x.open == .Some(.Clash) }) { "Conflicts first" } else if n == 0 && r.words.is_empty() { "Nothing staged" } else { "" }
@@ -121,18 +121,18 @@ priv fn draw_commit(mut v: ui.View<Msg>, look: Look, s: State, r: project.RepoSt
 priv fn draw_part(mut v: ui.View<Msg>, look: Look, part: Part, n: u64, i: u64) {
     v.row_ix(i, ui.Box { h: px(TREE_ROW), gap: 6.0, align: .Center, pad: ui.Insets { left: 6.0, top: 0.0, right: 2.0, bottom: 0.0 } }) { v =>
         line(mut v, "t", match part {
-            .Clash => "Conflicts"
-            .Staged => "Staged"
-            .Open => "Not staged"
+            .Clash => "冲突文件"
+            .Staged => "已暂存"
+            .Open => "未暂存"
         }, .Fill, type_of(12.0, HALF, DIM))
         word(mut v, "n", "$n", type_of(12.0, REGULAR, FAINT))
-        if part is .Clash { v.spacer("a", px(24.0), px(1.0)) } else { icon(mut v, look, "a", if part is .Staged { .Minus } else { .Plus }, if part is .Staged { "Unstage all" } else { "Stage all" }, .Git(.PutAll(part is .Open)), 24.0, 12.0) }
+        if part is .Clash { v.spacer("a", px(24.0), px(1.0)) } else { icon(mut v, look, "a", if part is .Staged { .Minus } else { .Plus }, if part is .Staged { "全部取消暂存" } else { "全部暂存" }, .Git(.PutAll(part is .Open)), 24.0, 12.0) }
     }
     v.describe_label("${match part {
-        .Clash => "Conflicts"
-        .Staged => "Staged"
-        .Open => "Not staged"
-    }}, ${agent.count_of(n, "file")}")
+        .Clash => "冲突文件"
+        .Staged => "已暂存"
+        .Open => "未暂存"
+    }}, ${agent.count_of(n, "个文件")}")
 }
 
 priv fn draw_change(mut v: ui.View<Msg>, look: Look, s: State, x: project.Change, part: Part, i: u64) {
@@ -149,7 +149,7 @@ priv fn draw_change(mut v: ui.View<Msg>, look: Look, s: State, x: project.Change
         line(mut v, "d", if room - w > 24.0 { dir } else { "" }, .Fill, type_of(12.0, REGULAR, FAINT))
         draw_kind(mut v, look, kind, false)
         let take = !(part is .Staged)
-        icon(mut v, look, "a", if take { .Plus } else { .Minus }, if part is .Clash { "Settled: stage it" } else if take { "Stage" } else { "Unstage" }, .Git(.Put { rel: x.rel.clone(), take }), 24.0, 12.0)
+        icon(mut v, look, "a", if take { .Plus } else { .Minus }, if part is .Clash { "冲突已解决，标记暂存" } else if take { "暂存" } else { "取消暂存" }, .Git(.Put { rel: x.rel.clone(), take }), 24.0, 12.0)
     }
     v.describe_label(x.rel)
     chosen(mut v, here, say_kind(kind))
